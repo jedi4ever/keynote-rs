@@ -69,11 +69,12 @@ pub fn slide_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) -> Strin
     // slide's aspect ratio; the slide scales to it: `tan(atan2(a, b))` is a / b for lengths.
     let (w, h) = (size.width, size.height);
     let mut out = format!(
-        "<div class=\"frame\" id=\"s{number}\" data-slide=\"{number}\" style=\"--r:{ratio};aspect-ratio:{w} / {h}\">\
+        "<div class=\"frame{skipped}\" id=\"s{number}\" data-slide=\"{number}\" style=\"--r:{ratio};aspect-ratio:{w} / {h}\">\
 <section class=\"slide\" style=\"width:{w}px;height:{h}px;transform:scale(tan(atan2(100cqw,{w}px)));{}\">",
         escape(&background),
         ratio = w / h.max(1.0),
         number = index + 1,
+        skipped = if slide.skipped { " skipped" } else { "" },
     );
     // The master's objects lie under the slide's own.
     if let Some(master) = slide.master.and_then(|m| deck.masters().get(m)) {

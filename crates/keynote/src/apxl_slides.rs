@@ -92,6 +92,7 @@ fn read_slide(index: usize, context: &Context<'_, '_>, master: Option<usize>) ->
         background: None,
         comments: comments(slide),
         master,
+        skipped: false,
     })
 }
 

@@ -59,3 +59,10 @@ body.present .deck { position: fixed; inset: 0; height: 100vh; padding: 0; overf
 body.present .frame { display: none; }
 body.present .frame.current { display: block; margin: 0; box-shadow: none; outline: none; width: min(100cqw, calc(100cqh * var(--r))); }
 body.present .media img { cursor: default; }
+
+/* Skipped slides: dimmed when shown, gone when hidden (toggle H). */
+.frame.skipped { opacity: .45; }
+.frame.skipped::after { content: "skipped"; position: absolute; top: 6px; right: 8px; background: #a33; color: #fff; font: 12px sans-serif; padding: 1px 6px; border-radius: 3px; }
+body.no-skipped .frame.skipped { display: none; }
+body.present .frame.skipped { opacity: 1; }
+body.present .frame.skipped::after { display: none; }

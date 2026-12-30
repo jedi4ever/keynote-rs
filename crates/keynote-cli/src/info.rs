@@ -9,6 +9,11 @@ pub(crate) fn run(path: &Path, out: &mut dyn Write) -> Result<(), Failure> {
     writeln!(out, "container: {:?}", deck.shape())?;
     writeln!(out, "entries: {}", deck.entry_names().count())?;
     writeln!(out, "slides: {}", deck.slides().len())?;
+    writeln!(
+        out,
+        "skipped slides: {}",
+        deck.slides().iter().filter(|s| s.skipped).count()
+    )?;
     writeln!(out, "masters: {}", deck.masters().len())?;
     if let Some(xml) = deck.apxl() {
         writeln!(out, "apxl bytes: {}", xml.len())?;

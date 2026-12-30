@@ -27,6 +27,8 @@ pub struct Slide {
     pub comments: Vec<Comment>,
     /// Index into [`crate::Presentation::masters`] of the master this slide is based on.
     pub master: Option<usize>,
+    /// Skipped in the show (Keynote's "Skip Slide"); still in the file. Keynote 6+ so far.
+    pub skipped: bool,
 }
 
 /// A master slide (a layout slides are based on).

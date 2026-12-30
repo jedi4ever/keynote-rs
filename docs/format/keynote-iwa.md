@@ -94,3 +94,10 @@ Type identifiers are `MessageInfo.type`; fields are protobuf field numbers. Refe
 | libetonyek prints radial gradients with start and end colours swapped; an image fill whose data is not in the file becomes grey `#a8a8a8` | corpus: dir 6-9 `slide-bg.key` |
 | Masters live in `Index/TemplateSlide-*.iwa` and carry drawables (slide field 7) like slides; their placeholders are prompts | private set census (counts only) |
 | Shapes (2011) field 1 = shape {1 drawable, 2 style ref, 3 path source {1 h-flip, 2 v-flip, 5 bezier source {2 natural size, 3 path {1: elements {1 kind (1 move, 4 curve, 5 close...), 2 points}}}}}: not read yet | corpus: dir 9 `editable-shapes.key` |
+
+## Skipped slides
+
+| Fact | Source |
+| --- | --- |
+| Slide node (4) field 4 = 1: the slide is skipped ("Skip Slide"); always written, 0 otherwise | private set census, counts only (6,528 of 15,406 nodes); not in the public corpus |
+| Slide node field 8 = 1 on slides with speaker notes | corpus: dir 7-9 `notes2.key` (the 4 slides with notes) |

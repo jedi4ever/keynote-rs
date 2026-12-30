@@ -21,19 +21,35 @@ const TREE_ROOT_NODE_FIELD: u32 = 1;
 const TREE_NODE_LIST_FIELD: u32 = 2;
 const NODE_CHILD_FIELD: u32 = 1;
 const NODE_SLIDE_FIELD: u32 = 2;
+const NODE_SKIPPED_FIELD: u32 = 4;
 const MAX_TREE_DEPTH: usize = 64;
 
 /// The slides in presentation order: document -> show -> slide tree. Newer files list the
 /// slide nodes flat (tree field 2); Keynote 6 nests them under one root node (tree field 1,
 /// children in node field 1), read depth first.
 pub(crate) fn slide_order(store: &ObjectStore) -> Vec<SlideRef> {
+    walk_slides(store).slides
+}
+
+/// The slides marked skipped (hidden) in the show: slide node field 4 is 1.
+pub(crate) fn skipped_slides(store: &ObjectStore) -> HashSet<u64> {
+    walk_slides(store).skipped
+}
+
+fn walk_slides(store: &ObjectStore) -> Walk<'_> {
     let Some(tree) = slide_tree(store) else {
-        return Vec::new();
+        return Walk {
+            store,
+            seen: HashSet::new(),
+            slides: Vec::new(),
+            skipped: HashSet::new(),
+        };
     };
     let mut walk = Walk {
         store,
         seen: HashSet::new(),
         slides: Vec::new(),
+        skipped: HashSet::new(),
     };
     let flat = tree
         .repeated_messages(TREE_NODE_LIST_FIELD)
@@ -50,7 +66,7 @@ pub(crate) fn slide_order(store: &ObjectStore) -> Vec<SlideRef> {
     for node in roots {
         walk.node(node, 0);
     }
-    walk.slides
+    walk
 }
 
 /// The master slides: show field 2 -> theme (type 10) -> repeated field 2 -> slide nodes.
@@ -70,6 +86,7 @@ pub(crate) fn master_order(store: &ObjectStore) -> Vec<SlideRef> {
         store,
         seen: HashSet::new(),
         slides: Vec::new(),
+        skipped: HashSet::new(),
     };
     let nodes: Vec<u64> = theme
         .repeated_messages(THEME_MASTER_NODES_FIELD)
@@ -107,6 +124,7 @@ struct Walk<'s> {
     store: &'s ObjectStore,
     seen: HashSet<u64>,
     slides: Vec<SlideRef>,
+    skipped: HashSet<u64>,
 }
 
 impl Walk<'_> {
@@ -131,6 +149,9 @@ impl Walk<'_> {
                 .is_some_and(|o| o.type_id() == Some(SLIDE_TYPE))
             {
                 self.slides.push(SlideRef::Object(slide));
+                if node.varint(NODE_SKIPPED_FIELD) == Some(1) {
+                    self.skipped.insert(slide);
+                }
             }
         }
         let children: Vec<u64> = node

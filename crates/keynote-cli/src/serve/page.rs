@@ -87,7 +87,7 @@ pub(crate) fn page(names: &[String], deck: Option<(&str, &Presentation)>) -> Str
         out.push_str(
             "<button data-action=\"prev\" title=\"Previous (←)\">‹</button><span class=\"counter\"></span>\
 <button data-action=\"next\" title=\"Next (→)\">›</button><button data-action=\"present\" title=\"Present (P)\">Present</button>\
-<button data-toggle=\"info\" title=\"Info (I)\">Info</button><button data-toggle=\"notes\" title=\"Notes (N)\">Notes</button>",
+<button data-toggle=\"skipped\" title=\"Show skipped slides (H)\">Skipped</button><button data-toggle=\"info\" title=\"Info (I)\">Info</button><button data-toggle=\"notes\" title=\"Notes (N)\">Notes</button>",
         );
     }
     let _ = write!(

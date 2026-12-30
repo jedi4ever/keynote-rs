@@ -14,8 +14,8 @@
     },
     set(key, on) { try { localStorage.setItem('kn.' + key, on ? '1' : '0'); } catch (e) { /* private mode */ } },
   };
-  const panes = ['files', 'info', 'notes'];
-  for (const pane of panes) body.classList.toggle('no-' + pane, !remember.get(pane, pane !== 'notes'));
+  const panes = ['files', 'info', 'notes', 'skipped'];
+  for (const pane of panes) body.classList.toggle('no-' + pane, !remember.get(pane, pane !== 'notes' && pane !== 'skipped'));
   let recentre = () => {};
   /* Toggling a pane resizes the slides: keep the current one in view. */
   const toggle = (pane) => {
@@ -75,7 +75,7 @@
   const show = () => {
     frames.forEach((frame, index) => frame.classList.toggle('current', index === current));
     const counter = $('.counter');
-    if (counter) counter.textContent = frames.length ? (current + 1) + ' / ' + frames.length : '';
+    if (counter) counter.textContent = frames.length ? (current + 1) + ' / ' + frames.length + (frames[current].classList.contains('skipped') ? ' (skipped)' : '') : '';
     const frame = frames[current];
     const info = $('.info-pane');
     const notes = $('.notes-pane');
@@ -89,9 +89,17 @@
   };
 
   let following = true; /* scroll tracking is off while a keyboard jump scrolls */
-  const go = (index) => {
+  const hidden = (index) => body.classList.contains('no-skipped') && frames[index].classList.contains('skipped');
+  /* The nearest shown slide from `index` in direction `step` (or back the other way). */
+  const shown = (index, step) => {
+    const clamp = (i) => Math.max(0, Math.min(frames.length - 1, i));
+    for (let i = clamp(index); i >= 0 && i < frames.length; i += step) if (!hidden(i)) return i;
+    for (let i = clamp(index); i >= 0 && i < frames.length; i -= step) if (!hidden(i)) return i;
+    return clamp(index);
+  };
+  const go = (index, step = index >= current ? 1 : -1) => {
     if (!frames.length) return;
-    current = Math.max(0, Math.min(frames.length - 1, index));
+    current = shown(index, step);
     show();
     if (!presenting()) {
       following = false;
@@ -118,9 +126,18 @@
   if ('IntersectionObserver' in window && deck) {
     const observer = new IntersectionObserver((entries) => {
       if (!following || presenting()) return;
-      const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (!visible) return;
-      const index = frames.indexOf(visible.target);
+      if (!entries.some((e) => e.isIntersecting)) return;
+      /* The shown slide nearest the middle of the slide area. */
+      const box = deck.getBoundingClientRect();
+      const middle = box.top + box.height / 2;
+      let index = -1;
+      let best = Infinity;
+      frames.forEach((frame, i) => {
+        const r = frame.getBoundingClientRect();
+        if (r.height === 0 || r.bottom < box.top || r.top > box.bottom) return;
+        const distance = Math.abs(r.top + r.height / 2 - middle);
+        if (distance < best) { best = distance; index = i; }
+      });
       if (index >= 0 && index !== current) { current = index; show(); }
     }, { root: deck, threshold: [0.55] });
     frames.forEach((frame) => observer.observe(frame));
@@ -163,7 +180,8 @@
     const keys = {
       ArrowRight: () => go(current + 1), ArrowDown: () => go(current + 1), PageDown: () => go(current + 1),
       ' ': () => (onVideo ? null : go(current + 1)), ArrowLeft: () => go(current - 1), ArrowUp: () => go(current - 1),
-      PageUp: () => go(current - 1), Home: () => go(0), End: () => go(frames.length - 1),
+      PageUp: () => go(current - 1), Home: () => go(0, 1), End: () => go(frames.length - 1, -1),
+      h: () => toggle('skipped'),
       p: () => present(!presenting()), Escape: () => presenting() && present(false),
       b: () => toggle('files'), i: () => toggle('info'), n: () => toggle('notes'),
     };

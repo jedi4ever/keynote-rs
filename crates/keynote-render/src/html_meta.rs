@@ -25,9 +25,10 @@ pub(crate) fn meta_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) ->
     let master = slide.master.and_then(|m| deck.masters().get(m));
     let _ = write!(
         out,
-        "<div class=\"slide-meta\"><h3>Slide {} of {}</h3><dl>",
+        "<div class=\"slide-meta\"><h3>Slide {} of {}{}</h3><dl>",
         index + 1,
-        deck.slides().len()
+        deck.slides().len(),
+        if slide.skipped { " (skipped)" } else { "" }
     );
     if let Some(name) = master.and_then(|m| m.name.as_deref()) {
         let _ = write!(out, "<dt>Master</dt><dd>{}</dd>", escape(name));
