@@ -21,3 +21,4 @@
 | 0017 | [Static web player and embedding](0017-static-web-player.md) | accepted |
 | 0018 | [Desktop app: Tauri around the web player](0018-desktop-app-tauri.md) | accepted |
 | 0019 | [Browser end-to-end tests with WebDriver](0019-browser-end-to-end-tests.md) | accepted |
+| 0021 | [Keynote 2-5 list levels follow Keynote's thumbnails](0021-keynote-2-5-list-levels.md) | accepted |

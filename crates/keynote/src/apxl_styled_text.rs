@@ -90,7 +90,8 @@ pub(crate) fn styled_paragraphs<'a>(owner: &'a Element, styles: Option<&Styles<'
             ..Paragraph::default()
         };
         if let Some(styles) = styles {
-            crate::apxl_list::apply(styles, &paragraph_chain, &mut template);
+            let stored = p.attribute("list-level").and_then(|l| l.parse().ok());
+            crate::apxl_list::apply(styles, &paragraph_chain, stored.unwrap_or(0), &mut template);
         }
         let mut walker = Walker {
             styles,

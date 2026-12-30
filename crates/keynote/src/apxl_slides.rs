@@ -6,7 +6,7 @@ use crate::apxl_bullets::bullet_blocks;
 use crate::apxl_drawables::Context;
 use crate::apxl_geometry::{attribute_frame, Ids};
 use crate::apxl_masters::Masters;
-use crate::apxl_media::collect_media;
+use crate::apxl_page::PageContent;
 use crate::apxl_styles::Styles;
 use crate::apxl_text::{content_block, notes_paragraphs, storage_blocks_all, NOT_SLIDE_TEXT};
 use crate::deck_parts::DeckParts;
@@ -21,12 +21,20 @@ pub(crate) fn slides(xml: &[u8], limits: &Limits) -> Result<DeckParts, KeynoteEr
     let styles = Styles::build(&root);
     let version = root.attribute("version").and_then(|v| v.parse::<u64>().ok());
     let relative_groups = version.is_none_or(|v| v >= 2_005_000_000);
-    let masters = Masters::read(&root);
+    let mut masters = Masters::read(&root);
     let size = |s: &Element| Size::checked(s.attribute("w")?.parse().ok()?, s.attribute("h")?.parse().ok()?);
     let slide_size = root.child("size").and_then(size).or_else(|| {
         let theme = root.find("theme")?;
         Size::parse_pair(theme.attribute("slide-size")?)
     });
+    masters.read_content(&Context {
+        slide: &root,
+        master: None,
+        ids: &ids,
+        styles: &styles,
+        relative_groups,
+        limits,
+    })?;
     let mut slides = Vec::new();
     if let Some(list) = root.find("slide-list") {
         for (index, slide) in list.elements().filter(|e| e.name == "slide").enumerate() {
@@ -51,10 +59,7 @@ pub(crate) fn slides(xml: &[u8], limits: &Limits) -> Result<DeckParts, KeynoteEr
 
 fn read_slide(index: usize, context: &Context<'_, '_>, master: Option<usize>) -> Result<Slide, KeynoteError> {
     let slide = context.slide;
-    let mut text = Vec::new();
-    let mut tables = Vec::new();
-    let mut media = Vec::new();
-    let mut shapes = Vec::new();
+    let mut page_content = PageContent::default();
     // Keynote 1 text boxes and shapes live in `drawables`, framed by their attributes.
     if let Some(drawables) = slide.child("drawables") {
         for drawable in drawables
@@ -66,34 +71,30 @@ fn read_slide(index: usize, context: &Context<'_, '_>, master: Option<usize>) ->
                 .elements()
                 .filter(|c| c.name == "content")
                 .map(content_block);
-            text.extend(blocks.map(|b| b.at(frame)));
+            page_content.add_text(blocks.map(|b| b.at(frame)));
         }
     }
     if let Some(bullets) = slide.child("bullets") {
-        text.extend(bullet_blocks(context, bullets));
+        page_content.add_text(bullet_blocks(context, bullets));
     }
-    // Keynote 2-5 objects live in the page layers.
+    // Keynote 2-5 objects live in the page layers, back to front.
     if let Some(page) = slide.child("page") {
         let mut layers = Vec::new();
         page.find_all("drawables", &mut layers);
         for drawable in layers.into_iter().flat_map(Element::elements) {
-            text.extend(context.drawable_blocks(drawable));
-            context.collect_tables(drawable, &mut tables)?;
-            collect_media(context, drawable, &mut media);
-            crate::apxl_shape::collect_shapes(context, drawable, &mut shapes);
+            page_content.add(context, drawable)?;
         }
     }
     let notes = slide.child("notes").map(notes_paragraphs).unwrap_or_default();
-    text.retain(|block| !block.is_empty());
     Ok(Slide {
         reference: SlideRef::XmlElement(index),
-        text,
+        text: page_content.text,
         notes,
-        tables,
-        media,
-        shapes,
-        order: Vec::new(),
-        background: None,
+        tables: page_content.tables,
+        media: page_content.media,
+        shapes: page_content.shapes,
+        order: page_content.order,
+        background: crate::apxl_background::background(context),
         comments: comments(slide),
         master,
         skipped: false,

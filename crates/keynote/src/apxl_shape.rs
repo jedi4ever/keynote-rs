@@ -7,15 +7,16 @@
 use crate::apxl_drawables::Context;
 use crate::apxl_geometry::own_frame;
 use crate::iwa_shape_kinds as kinds;
-use crate::iwa_shape_turn::place;
+use crate::iwa_shape_turn::{place, Turn};
 use crate::xml_tree::Element;
 use crate::{Frame, PathOp, Shape};
 
 const MAX_DEPTH: usize = 32;
 
-/// Shapes in a drawable (a shape, or a group holding them), in document order.
+/// Shapes in a drawable (a shape, or a group holding them), in document order. A group's
+/// flip and turn (its `sf:geometry`) apply to its children about the group's centre.
 pub(crate) fn collect_shapes(context: &Context<'_, '_>, drawable: &Element, out: &mut Vec<Shape>) {
-    walk(context, drawable, out, (0.0, 0.0), 0);
+    walk(context, drawable, out, (0.0, 0.0), &mut Vec::new());
 }
 
 fn walk(
@@ -23,19 +24,44 @@ fn walk(
     element: &Element,
     out: &mut Vec<Shape>,
     offset: (f64, f64),
-    depth: usize,
+    turns: &mut Vec<Option<Turn>>,
 ) {
     match element.name.as_str() {
-        "shape" => out.extend(read(context, element, offset)),
-        "group" if depth < MAX_DEPTH => {
-            let group = own_frame(element, context.ids).filter(|_| context.relative_groups);
-            let origin = group.map_or(offset, |g| (offset.0 + g.x, offset.1 + g.y));
-            for child in element.elements() {
-                walk(context, child, out, origin, depth + 1);
+        "shape" => out.extend(read(context, element, offset).map(|mut shape| {
+            for turn in turns.iter().rev().flatten() {
+                shape.path = turn.apply(&shape.path);
             }
+            shape
+        })),
+        "group" if turns.len() < MAX_DEPTH => {
+            let frame = own_frame(element, context.ids).map(|g| Frame {
+                x: g.x + offset.0,
+                y: g.y + offset.1,
+                ..g
+            });
+            let turn = frame.and_then(|f| {
+                let (horizontal, vertical, degrees) = transform(element.child("geometry"));
+                Turn::of_group(&f, horizontal, vertical, degrees)
+            });
+            let origin = match frame.filter(|_| context.relative_groups) {
+                Some(g) => (g.x, g.y),
+                None => offset,
+            };
+            turns.push(turn);
+            for child in element.elements() {
+                walk(context, child, out, origin, turns);
+            }
+            turns.pop();
         }
         _ => {}
     }
+}
+
+/// `sf:horizontalFlip`, `sf:verticalFlip` and `sf:angle` (degrees) of a geometry.
+fn transform(geometry: Option<&Element>) -> (bool, bool, f64) {
+    let flag = |key: &str| geometry.and_then(|g| g.attribute(key)) == Some("true");
+    let degrees = geometry.and_then(|g| number(g, "angle")).unwrap_or(0.0);
+    (flag("horizontalFlip"), flag("verticalFlip"), degrees)
 }
 
 fn number(element: &Element, key: &str) -> Option<f64> {
@@ -114,12 +140,8 @@ fn read(context: &Context<'_, '_>, element: &Element, offset: (f64, f64)) -> Opt
     if frame.width <= 0.0 && frame.height <= 0.0 {
         return None;
     }
-    let geometry = element.child("geometry");
-    let flip = (
-        geometry.and_then(|g| g.attribute("horizontalFlip")) == Some("true"),
-        geometry.and_then(|g| g.attribute("verticalFlip")) == Some("true"),
-    );
-    let degrees = geometry.and_then(|g| number(g, "angle")).unwrap_or(0.0);
+    let (horizontal, vertical, degrees) = transform(element.child("geometry"));
+    let flip = (horizontal, vertical);
     let source = element.child("path").and_then(|p| p.elements().next());
     let (path, size, kind) = source.and_then(natural).unwrap_or_else(|| {
         let (w, h) = (frame.width, frame.height);

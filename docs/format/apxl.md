@@ -76,6 +76,7 @@
 | Fact | Source |
 | --- | --- |
 | `sf:p sf:list-level` is the level from 1; the label comes from the paragraph style's `listStyle` (`sf:liststyle-ref`) | corpus: dir 3-5 `bullets.key` |
+| The per-level arrays start with the title level: `sf:list-level` N reads item N (no `list-level`: item 0). libetonyek reads item N - 1 (upstream issue 7) | Keynote's thumbnails: dir 5 `bullets.key` slide 1 (bullets on level 1, item 0 is `none`), `styles.key`, `styles2.key`, `text-format.key` slide 2 (ADR 0021) |
 | `sf:liststyle` properties are per-level arrays: `listLabelTypes` (`sf:list-label-typeinfo sf:type` none, text, image; text holds `sf:text-label sf:type="bullet" sf:format`), `listLabelIndents`, `listTextIndents`, `listLabelGeometries` (`sf:scale`); items may be `*-ref`s | corpus: dir 4 `bullets.key` (`SFWPListStyle-41`) |
 | `spaceBefore`, `spaceAfter` in points; `lineSpacing` `sf:linespacing sf:mode="relative" sf:amt` | corpus: dir 3-5 (446 `lineSpacing` properties) |
 | libetonyek writes empty list items for skipped levels (2 -> 5); they hold no text | corpus: dir 3-5 `styles2.key` |
@@ -99,3 +100,15 @@
 | Fact | Source |
 | --- | --- |
 | Graphic style `shadow`: `sf:shadow` (`sf:angle` degrees, `sf:offset`, `sf:radius` blur, `sf:opacity`, `sf:disabled="true"` or `sf:is-null` when off) holding `sf:color`, or `sf:shadow-ref` | corpus: dir 2-5 (341 shown, 384 disabled) vs libetonyek `draw:shadow` |
+
+## Themes and masters
+
+| Fact | Source |
+| --- | --- |
+| A Keynote 2-5 slide or master names its `sf:slide-style` with `key:style-ref sfa:IDREF`; the style's `fill` property is the background (`sf:color`, gradients, `sf:textured-fill` holding a `sf:filtered-image` with `sf:unfiltered`/`-ref` data). A slide's style inherits the master's through `sf:parent-ident="slideStyleID"` | corpus: dir 5 `styles2.key` (`BGSlideStyle-17` -> master `BGSlideStyle-2`); libetonyek `startSlide draw:fill` for 279 of 284 Keynote 2-9 decks (`reports/backgrounds.md`) |
+| Keynote 2-4 copy theme pictures into the package (`theme-files/*.jpg`); Keynote 5 names them under `Shared/` and does not store them (they come with the application), so their pixels are not in the file | corpus: dir 2-4 vs dir 5 `styles2.key`, `masters.key` (`Shared/Stockbook_hires.jpg`, `Shared/Happy Girls.jpg`; libetonyek prints `draw:fill: none` for dir 5 `styles2.key`) |
+| Keynote shows those missing theme pictures (dir 5 `styles2.key`'s light blue paper, `masters.key` slides 8-12 photos); we leave a missing background unset and a missing shape picture as a grey stand-in | Keynote's thumbnails, dir 5 |
+| A slide's `page/layers` are `BGSlideBackgroundLayer`, a `proxy-master-layer` (type `BGMasterSlideLayer`, `layer-ref` to the master's layer) and `BGSlideForegroundLayer`, back to front | corpus: dir 5 `styles2.key`, `masters.key` |
+| A master's `BGMasterSlideLayer` holds what every slide shows (groups, shapes, lines, pictures; placeholder refs are prompts); `BGMasterSlidePrototypeLayer` holds media placeholders (`sf:placeholder="true"`) and shapes copied onto new slides, not drawn on slides | corpus: dir 4 `themes.key` (49 media, 34 shapes, 78 groups in master layers; 120 media placeholders in prototype layers), dir 5 `masters.key` (slide 8 holds its own copy of the master's photo placeholder) |
+| Drawables in a layer are drawn in stored order, later on top | corpus: Keynote 6+ (`Slide.order`); dir 5 thumbnails |
+| A group's `sf:geometry` `sf:verticalFlip` / `sf:horizontalFlip` / `sf:angle` mirror and turn its children about the group's centre | dir 2-5 `shape-transformations.key` slide 4: group 199 x 188 at (276, 220) flipped vertically; libetonyek draws the child square (0, 0) at y 308-408 pt and the diamond (99, 88) at y 220-320 |

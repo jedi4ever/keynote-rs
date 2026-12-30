@@ -1,4 +1,4 @@
-//! Slide backgrounds vs libetonyek's `startSlide` fill (Keynote 6+ folders only so far):
+//! Slide backgrounds vs libetonyek's `startSlide` fill (Keynote 2 onwards):
 //! solid colour, gradient (kind + the set of end colours; libetonyek reverses radial ones),
 //! picture (data hash) or none.
 
@@ -33,13 +33,13 @@ fn key(fill: Option<&Fill>, deck: &mut Presentation) -> String {
             };
             format!("gradient {kind} {}", colors.join(" "))
         }
-        Some(Fill::Image { entry, .. }) => {
-            let data = entry
-                .as_deref()
-                .and_then(|e| deck.read_entry(e).ok())
-                .unwrap_or_default();
-            format!("bitmap {}", hash(&data))
-        }
+        // A picture whose data is not in the package (a Keynote 5 theme asset under
+        // `Shared/`) is printed as no fill by libetonyek.
+        Some(Fill::Image { entry, .. }) => match entry.as_deref().and_then(|e| deck.read_entry(e).ok()) {
+            Some(data) => format!("bitmap {}", hash(&data)),
+            None if deck.generation() == keynote::Generation::Apxl2 => "none".into(),
+            None => format!("bitmap {}", hash(&[])),
+        },
     }
 }
 
@@ -79,9 +79,9 @@ fn oracle(path: &Path) -> Option<Vec<String>> {
     Some(out)
 }
 
-/// `None` without a trace or outside Keynote 6+.
+/// `None` without a trace or for Keynote 1.
 pub(crate) fn compare_deck(deck: &mut Presentation, path: &Path) -> Option<(bool, Option<String>)> {
-    if deck.generation() != keynote::Generation::Iwa {
+    if deck.generation() == keynote::Generation::Apxl1 {
         return None;
     }
     let theirs = oracle(path)?;

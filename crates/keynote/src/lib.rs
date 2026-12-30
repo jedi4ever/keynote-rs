@@ -9,6 +9,8 @@
 //! ```
 #![warn(missing_docs)]
 
+mod apxl_assets;
+mod apxl_background;
 mod apxl_bullets;
 mod apxl_cell_value;
 mod apxl_drawables;
@@ -17,6 +19,7 @@ mod apxl_list;
 mod apxl_masters;
 mod apxl_media;
 mod apxl_obsolete_table;
+mod apxl_page;
 mod apxl_shape;
 mod apxl_shape_style;
 mod apxl_slides;

@@ -64,6 +64,19 @@ impl Turn {
         })
     }
 
+    /// A group at `frame` flipped left to right (`horizontal`), top to bottom (`vertical`)
+    /// and turned by `degrees`; `None` when it does none of these. A vertical flip is a
+    /// horizontal one turned by 180 degrees.
+    pub(crate) fn of_group(frame: &Frame, horizontal: bool, vertical: bool, degrees: f64) -> Option<Self> {
+        let degrees = if vertical { degrees + 180.0 } else { degrees };
+        let flip = horizontal != vertical;
+        (flip || degrees.rem_euclid(360.0).abs() > 1e-9).then_some(Self {
+            centre: (frame.x + frame.width / 2.0, frame.y + frame.height / 2.0),
+            flip,
+            degrees,
+        })
+    }
+
     /// `path` flipped and turned like the group.
     pub(crate) fn apply(&self, path: &[PathOp]) -> Vec<PathOp> {
         let (cx, cy) = self.centre;

@@ -83,6 +83,8 @@ fn iwa_paragraphs_take_levels_and_labels_from_the_storage_and_list_style() {
     assert_eq!(second.label_indent, Some(60.0));
 }
 
+/// The label arrays hold the title level first: `sf:list-level` N reads item N (Keynote
+/// draws a bullet on level 1 of dir 5 `bullets.key`, whose item 0 is `none`).
 #[test]
 fn keynote_4_5_paragraphs_take_labels_from_the_list_style_of_their_paragraph_style() {
     let xml = br#"<key:presentation xmlns:key="k" xmlns:sf="s" xmlns:sfa="a" key:version="92008102400">
@@ -101,13 +103,13 @@ fn keynote_4_5_paragraphs_take_labels_from_the_list_style_of_their_paragraph_sty
       </sf:stylesheet>
       <key:slide-list><key:slide><key:page><sf:layers><sf:layer><sf:drawables>
       <sf:shape><sf:text><sf:text-storage><sf:text-body>
-        <sf:p sf:style="P1">title</sf:p><sf:p sf:style="P1" sf:list-level="2">point</sf:p>
+        <sf:p sf:style="P1">title</sf:p><sf:p sf:style="P1" sf:list-level="1">point</sf:p>
       </sf:text-body></sf:text-storage></sf:text></sf:shape>
       </sf:drawables></sf:layer></sf:layers></key:page></key:slide></key:slide-list></key:presentation>"#;
     let deck = open_bytes(zip_package(&[("index.apxl", xml)], false)).unwrap();
     assert_eq!(
         labels(&deck),
-        vec![(0, None), (1, Some(ListLabel::Bullet("❖".into())))]
+        vec![(0, None), (0, Some(ListLabel::Bullet("❖".into())))]
     );
     let point = &deck.slides()[0].text[0].styled[1];
     assert_eq!((point.label_indent, point.space_before), (Some(25.0), Some(12.0)));

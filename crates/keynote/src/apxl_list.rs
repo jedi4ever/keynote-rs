@@ -3,7 +3,8 @@
 //! A paragraph style's `listStyle` names a `sf:liststyle`; its properties are per-level
 //! arrays: `listLabelTypes` (`sf:list-label-typeinfo sf:type` none, text, image; a text label
 //! holds `sf:text-label sf:type="bullet" sf:format`), `listLabelIndents`, `listTextIndents`
-//! and `listLabelGeometries` (`sf:scale`). The level is `sf:list-level` on the `sf:p`.
+//! and `listLabelGeometries` (`sf:scale`). Item 0 is the title level: a paragraph with
+//! `sf:list-level` N reads item N (none: item 0).
 
 use crate::apxl_styles::{lookup, number, Styles};
 use crate::xml_tree::Element;
@@ -30,8 +31,8 @@ fn label(styles: &Styles<'_>, info: &Element) -> Option<ListLabel> {
 }
 
 /// Sets level-dependent list properties and spacing of `paragraph` from its paragraph style
-/// `chain` (nearest first).
-pub(crate) fn apply(styles: &Styles<'_>, chain: &[&Element], paragraph: &mut Paragraph) {
+/// `chain` (nearest first); `level` is the stored `sf:list-level` (0 when absent).
+pub(crate) fn apply(styles: &Styles<'_>, chain: &[&Element], level: usize, paragraph: &mut Paragraph) {
     paragraph.space_before = lookup(chain, "spaceBefore", number);
     paragraph.space_after = lookup(chain, "spaceAfter", number);
     paragraph.line_spacing = lookup(chain, "lineSpacing", |v| {
@@ -47,7 +48,6 @@ pub(crate) fn apply(styles: &Styles<'_>, chain: &[&Element], paragraph: &mut Par
     } else {
         list_chain
     };
-    let level = usize::try_from(paragraph.level).unwrap_or(0);
     paragraph.label = item(styles, &list_chain, "listLabelTypes", level).and_then(|info| label(styles, info));
     if paragraph.label.is_none() {
         return;
