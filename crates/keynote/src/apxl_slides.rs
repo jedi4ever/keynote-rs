@@ -2,9 +2,9 @@
 
 use iwork_core::Limits;
 
-use crate::apxl_text::{content_block, notes_paragraphs, storage_blocks, NOT_SLIDE_TEXT};
+use crate::apxl_text::{content_block, notes_paragraphs, storage_blocks, storage_blocks_all, NOT_SLIDE_TEXT};
 use crate::xml_tree::{self, Element};
-use crate::{apxl_tables, KeynoteError, Slide, SlideRef, Table, TextBlock};
+use crate::{apxl_tables, Comment, KeynoteError, Slide, SlideRef, Table, TextBlock};
 
 /// Slides are the `slide` children of `slide-list`, in order.
 pub(crate) fn slides(xml: &[u8], limits: &Limits) -> Result<Vec<Slide>, KeynoteError> {
@@ -55,12 +55,48 @@ fn read_slide(index: usize, slide: &Element, limits: &Limits) -> Result<Slide, K
     }
     let notes = slide.child("notes").map(notes_paragraphs).unwrap_or_default();
     text.retain(|block| !block.is_empty());
+    let comments = comments(slide);
     Ok(Slide {
         reference: SlideRef::XmlElement(index),
         text,
         notes,
         tables,
+        comments,
     })
+}
+
+/// Comments are `SFDStickyNoteInfo` (Keynote 3) or `sticky-note` (Keynote 4-5) elements
+/// holding a text storage: page drawables first, then the slide's own `sticky-notes` list.
+fn comments(slide: &Element) -> Vec<Comment> {
+    let mut notes = Vec::new();
+    for holder in ["page", "sticky-notes"] {
+        if let Some(holder) = slide.child(holder) {
+            find_comments(holder, &mut notes);
+        }
+    }
+    let text = |note: &Element| {
+        storage_blocks_all(note)
+            .into_iter()
+            .flat_map(|b| b.paragraphs)
+            .collect()
+    };
+    notes
+        .into_iter()
+        .map(|note| Comment {
+            author: None,
+            paragraphs: text(note),
+        })
+        .collect()
+}
+
+fn find_comments<'a>(element: &'a Element, out: &mut Vec<&'a Element>) {
+    for child in element.elements() {
+        if child.name == "sticky-note" || child.name == "SFDStickyNoteInfo" {
+            out.push(child);
+        } else {
+            find_comments(child, out);
+        }
+    }
 }
 
 /// Tables in a drawable (a table, or a group holding tables), in document order. A table

@@ -4,12 +4,15 @@ use iwork_core::protobuf::Message;
 use iwork_core::{Limits, ObjectStore};
 
 use crate::iwa_table::{self, TABLE_INFO_TYPE};
-use crate::{KeynoteError, Table, TextBlock};
+use crate::{Comment, KeynoteError, Table, TextBlock};
 
 const PLACEHOLDER_TYPE: u32 = 7;
 const NOTE_TYPE: u32 = 15;
 const STORAGE_TYPE: u32 = 2001;
 const SHAPE_TYPE: u32 = 2011;
+const COMMENT_TYPE: u32 = 2014;
+const COMMENT_INFO_TYPE: u32 = 3056;
+const AUTHOR_TYPE: u32 = 212;
 const GROUP_TYPE: u32 = 3008;
 const SLIDE_DRAWABLES_FIELD: u32 = 7;
 const SLIDE_NOTE_FIELD: u32 = 27;
@@ -46,6 +49,7 @@ pub(crate) struct SlideContent {
     pub text: Vec<TextBlock>,
     pub notes: Vec<String>,
     pub tables: Vec<Table>,
+    pub comments: Vec<Comment>,
 }
 
 struct Walk<'s> {
@@ -85,6 +89,13 @@ pub(crate) fn slide_content(
 }
 
 impl Walk<'_> {
+    /// Comment field 2 -> comment info (3056) field 3 -> author (212) field 1.
+    fn author(&self, comment: &Message<'_>) -> Option<String> {
+        let info = payload(self.store, reference(comment, 2)?, COMMENT_INFO_TYPE)?;
+        let author = payload(self.store, reference(&info, 3)?, AUTHOR_TYPE)?;
+        author.string(1).map(str::to_owned)
+    }
+
     fn drawable(&mut self, id: u64, depth: usize) -> Result<(), KeynoteError> {
         let Some(object) = self.store.get(id) else {
             return Ok(());
@@ -101,6 +112,17 @@ impl Walk<'_> {
                 for child in references(&message, GROUP_CHILDREN_FIELD) {
                     self.drawable(child, depth + 1)?;
                 }
+                None
+            }
+            Some(COMMENT_TYPE) => {
+                let paragraphs = message
+                    .message(PLACEHOLDER_SHAPE_FIELD)
+                    .and_then(|shape| reference(&shape, SHAPE_STORAGE_FIELD))
+                    .and_then(|storage| storage_text(self.store, storage))
+                    .map(|block| block.paragraphs)
+                    .unwrap_or_default();
+                let author = self.author(&message);
+                self.content.comments.push(Comment { author, paragraphs });
                 None
             }
             Some(TABLE_INFO_TYPE) => {

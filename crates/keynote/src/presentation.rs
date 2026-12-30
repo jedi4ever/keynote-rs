@@ -126,6 +126,7 @@ fn iwa_slides(store: &ObjectStore, limits: &Limits) -> Result<Vec<Slide>, Keynot
             text: content.text,
             notes: content.notes,
             tables: content.tables,
+            comments: content.comments,
         });
     }
     Ok(slides)

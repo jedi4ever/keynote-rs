@@ -17,7 +17,7 @@
 | Keynote 4-5: text lives in `key:title-placeholder` / `key:body-placeholder`; a placeholder shows only if the page layer's `sf:drawables` holds a `*-placeholder-ref` with its `ID` | corpus: dir 4 `notes1.key`, `styles2.key` |
 | Inline drawables (`sf:shape`, groups) carry `sf:text/sf:text-storage` | corpus: dir 3 `text-box.key` |
 | Paragraphs are `sf:p` in `sf:text-body` (possibly inside `sf:layout`); `sf:tab` tab, `sf:lnbr` line break, `sf:br` paragraph break (usually closing the `p`) | libetonyek output: dir 3 `text-long.key` (`insertLineBreak` only for `lnbr`) |
-| Comments: `key:sticky-notes` (Keynote 4-5) and `SFDStickyNoteInfo` drawables (Keynote 3) | corpus: dir 3 and 4 `comment.key` |
+| Comments: `sticky-note` (Keynote 4-5) or `SFDStickyNoteInfo` (Keynote 3) elements with a text storage, as page drawables or in the slide's `sticky-notes` list; Keynote 4-5 comment text starts with the author and time as typed text | corpus: dir 3, 4 `comment*.key`, 4 `media.key` (slide-level list) |
 | Notes: `key:notes` text storage (Keynote 2-5), `notes/content` (Keynote 1) | corpus: `notes1.key` per dir |
 | Tables (`sf:table-info`, `sf:tabular-info`) are left out of slide text for now | ADR 0009 |
 | Reading text this way matches libetonyek for 158 of 162 APXL files; the 4 others are hand-indented test files (whitespace between inline elements, see upstream-issues) | `reports/text.md` |

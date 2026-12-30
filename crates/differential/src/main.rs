@@ -2,6 +2,7 @@
 //! Slide counts go to `reports/slides.md`, slide text to `reports/text.md`; each is gated by
 //! its `reports/*-baseline.txt`.
 
+mod comment_compare;
 mod corpus;
 mod oracle_tables;
 mod oracle_text;
@@ -29,6 +30,7 @@ fn main() -> ExitCode {
     let mut rows = Vec::new();
     let mut text_rows = Vec::new();
     let mut table_rows = Vec::new();
+    let mut comment_rows = Vec::new();
     for (folder, path) in corpus_files(root) {
         let oracle = oracle_slide_count(&path);
         let opened = keynote::open(&path);
@@ -40,6 +42,14 @@ fn main() -> ExitCode {
             Err(error) => Outcome::Failed(error.to_string()),
         };
         if let (Ok(deck), Some(theirs)) = (&opened, oracle_text::oracle_slides(&path)) {
+            if let Some((verdict, example)) = comment_compare::compare_deck(deck.slides(), &theirs) {
+                comment_rows.push(comment_compare::CommentRow {
+                    folder: folder.clone(),
+                    path: path.clone(),
+                    verdict,
+                    example,
+                });
+            }
             let (verdict, example) = text_compare::compare_deck(deck.slides(), &theirs);
             text_rows.push(text_report::TextRow {
                 folder: folder.clone(),
@@ -86,7 +96,13 @@ fn main() -> ExitCode {
         table_report::matches(&table_rows),
         "reports/tables-baseline.txt",
     );
-    if slides_ok && text_ok && tables_ok {
+    let comments_ok = gate(
+        "comment matches",
+        &comment_compare::write(Path::new("reports/comments.md"), &comment_rows),
+        comment_compare::matches(&comment_rows),
+        "reports/comments-baseline.txt",
+    );
+    if slides_ok && text_ok && tables_ok && comments_ok {
         ExitCode::SUCCESS
     } else {
         ExitCode::FAILURE

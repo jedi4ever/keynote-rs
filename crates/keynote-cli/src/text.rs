@@ -4,13 +4,16 @@ use std::path::Path;
 use crate::Failure;
 
 /// Prints every slide as `--- slide N ---`, its text blocks (one paragraph per line, a blank
-/// line between blocks) and, with `--notes`, its speaker notes after `notes:`.
+/// line between blocks), with `--notes` its speaker notes after `notes:`, and with
+/// `--comments` each comment after `comment:` or `comment (AUTHOR):`.
 pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
     let mut notes = false;
+    let mut comments = false;
     let mut path = None;
     for arg in args {
         match arg.as_str() {
             "--notes" => notes = true,
+            "--comments" => comments = true,
             flag if flag.starts_with('-') => return Err(Failure::Usage(format!("unknown option `{flag}`"))),
             file if path.is_none() => path = Some(Path::new(file)),
             _ => return Err(Failure::Usage("`kn text` takes one FILE".into())),
@@ -32,6 +35,17 @@ pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
             writeln!(out, "notes:")?;
             for paragraph in &slide.notes {
                 writeln!(out, "{}", paragraph.replace('\u{2028}', "\n"))?;
+            }
+        }
+        if comments {
+            for comment in &slide.comments {
+                match &comment.author {
+                    Some(author) => writeln!(out, "comment ({author}):")?,
+                    None => writeln!(out, "comment:")?,
+                }
+                for paragraph in &comment.paragraphs {
+                    writeln!(out, "{}", paragraph.replace('\u{2028}', "\n"))?;
+                }
             }
         }
     }

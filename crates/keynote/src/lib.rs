@@ -31,5 +31,5 @@ pub use error::KeynoteError;
 pub use generation::Generation;
 pub use iwork_core::Limits;
 pub use presentation::{open, open_bytes, open_bytes_with, open_with, Presentation};
-pub use slides::{Slide, SlideRef, TextBlock};
+pub use slides::{Comment, Slide, SlideRef, TextBlock};
 pub use table::{Cell, CellValue, Table};

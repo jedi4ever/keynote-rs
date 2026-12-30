@@ -19,7 +19,8 @@
    (ADR 0009, `docs/format/*`).
 7. Tables: one model for every generation (ADR 0010, `docs/format/apxl-tables.md`,
    `keynote-iwa.md`).
-8. `make differential` compares slide count, slide text and tables with libetonyek's
-   `.raw` traces.
+8. Comments: sticky notes (XML) and type-2014 drawables with authors (IWA).
+9. `make differential` compares slide count, slide text, tables and comments with
+   libetonyek's `.raw` traces.
 
 Limits: every size read from a file is checked against `Limits` before allocating.

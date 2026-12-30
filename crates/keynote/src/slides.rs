@@ -19,6 +19,17 @@ pub struct Slide {
     pub notes: Vec<String>,
     /// The slide's tables, in stored order.
     pub tables: Vec<crate::Table>,
+    /// The slide's comments (sticky notes), in stored order.
+    pub comments: Vec<Comment>,
+}
+
+/// A comment on a slide.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Comment {
+    /// Who wrote it, when stored (Keynote 6+).
+    pub author: Option<String>,
+    /// Its paragraphs; empty for an empty comment.
+    pub paragraphs: Vec<String>,
 }
 
 /// The paragraphs of one text-bearing object. A tab is `\t`, a line break inside a

@@ -7,12 +7,15 @@ use std::path::Path;
 pub(crate) struct OracleSlide {
     pub text: Vec<String>,
     pub notes: Vec<String>,
+    /// Paragraphs of each comment.
+    pub comments: Vec<Vec<String>>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
 enum Part {
     Text,
     Notes,
+    Comment,
     Skipped,
 }
 
@@ -35,7 +38,13 @@ pub(crate) fn oracle_slides(path: &Path) -> Option<Vec<OracleSlide>> {
             "endSlide" => slides.extend(slide.take()),
             "startNotes" => part = Part::Notes,
             // Tables are compared separately later, so their cell text is left out here.
-            "startComment" | "startMasterSlide" | "startTableObject" => part = Part::Skipped,
+            "startComment" => {
+                if let Some(slide) = slide.as_mut() {
+                    slide.comments.push(Vec::new());
+                }
+                part = Part::Comment;
+            }
+            "startMasterSlide" | "startTableObject" => part = Part::Skipped,
             "endNotes" | "endComment" | "endMasterSlide" | "endTableObject" => part = Part::Text,
             // List items are paragraphs too (`openListElement` .. `closeListElement`).
             "openParagraph" | "openListElement" => open.push(String::new()),
@@ -54,6 +63,11 @@ pub(crate) fn oracle_slides(path: &Path) -> Option<Vec<OracleSlide>> {
                     match part {
                         Part::Text => slide.text.push(text),
                         Part::Notes => slide.notes.push(text),
+                        Part::Comment => slide
+                            .comments
+                            .last_mut()
+                            .into_iter()
+                            .for_each(|c| c.push(text.clone())),
                         Part::Skipped => {}
                     }
                 }

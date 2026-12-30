@@ -14,10 +14,10 @@ Keynote) without Keynote, LibreOffice or a Mac, as a Rust library and the `kn` c
 | You have | You get (today) |
 | --- | --- |
 | A Keynote 1 deck (`presentation.apxl`) | slides, slide text and speaker notes as plain text |
-| A Keynote 2-5 / iWork '05-'09 deck (`index.apxl`) | the same, plus tables (values, merges) |
-| A Keynote 6+ deck (`Index/*.iwa`) | the same (table merges not yet), plus every stored object with decoded protobuf fields |
+| A Keynote 2-5 / iWork '05-'09 deck (`index.apxl`) | the same, plus tables (values, merges) and comments |
+| A Keynote 6+ deck (`Index/*.iwa`) | the same with comment authors (table merges not yet), plus every stored object with decoded protobuf fields |
 
-Not yet: comments, styles, images, Keynote 1 tables; then a native renderer (PDF, SVG, HTML,
+Not yet: master slides, styles, images, Keynote 1 tables; then a native renderer (PDF, SVG, HTML,
 Markdown). See the [roadmap](docs/specs/roadmap.md). Pages and Numbers can reuse the `iwork-core` layer later.
 
 ## Quick start
@@ -27,7 +27,7 @@ make corpus            # fetch the public test corpus (not committed)
 make differential      # compare with libetonyek's output
 cargo build --release
 target/release/kn info talk.key
-target/release/kn text --notes talk.key
+target/release/kn text --notes --comments talk.key
 target/release/kn table talk.key
 target/release/kn dump --fields talk.key
 ```
@@ -50,7 +50,9 @@ target/release/kn dump --fields talk.key
   - slide text and notes equal for **282/286** files ([report](reports/text.md)); the other 4
     are hand-indented test files where libetonyek drops whitespace (a reference quirk);
   - tables equal (size, covered cells, spans, values) for **34/34** files with tables
-    ([report](reports/tables.md)).
+    ([report](reports/tables.md));
+  - comments equal for **21/25** files with comments ([report](reports/comments.md)); the other
+    4 are Keynote 3 comments and an old trace, which libetonyek does not print.
 
 ## Internals
 

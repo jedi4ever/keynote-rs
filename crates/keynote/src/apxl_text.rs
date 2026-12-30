@@ -23,6 +23,13 @@ pub(crate) fn storage_blocks(element: &Element) -> Vec<TextBlock> {
     storages.into_iter().map(storage_block).collect()
 }
 
+/// One block per `text-storage` below `element`, including ones inside comments.
+pub(crate) fn storage_blocks_all(element: &Element) -> Vec<TextBlock> {
+    let mut storages = Vec::new();
+    element.find_all("text-storage", &mut storages);
+    storages.into_iter().map(storage_block).collect()
+}
+
 fn collect_storages<'a>(element: &'a Element, out: &mut Vec<&'a Element>) {
     for child in element.elements() {
         if child.name == "text-storage" {

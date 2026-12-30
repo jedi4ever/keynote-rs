@@ -39,3 +39,10 @@ Type identifiers are `MessageInfo.type`; fields are protobuf field numbers. Refe
 | Types: 0 empty, 1 covered, 2 number / 10 currency (decimal128), 3 text (string id), 5 date (seconds), 6 bool, 7 duration, 4 formula placeholder, 8 formula error, 9 rich text | cupertino 14.2 |
 | String table entries: `{1: key, 2: refcount, 3: string}` | cupertino 14.3; corpus |
 | Merges are formulas in the model's merge owner (field 47), not the merge region map | cupertino 14.4; not read yet |
+
+## Comments
+
+| Fact | Source |
+| --- | --- |
+| A comment is a slide drawable of type 2014; field 1 is its shape, whose field 2 references the text storage | corpus: dir 6-9 `comment*.key` |
+| Comment field 2 references type 3056; its field 3 references the author (type 212, field 1 = name, in `AnnotationAuthorStorage.iwa`) | corpus: dir 9 `comment2.key` (two authors) |

@@ -41,23 +41,24 @@ Example:
   kn info talk.key
 ";
 
-const TEXT: &str = "\\
+const TEXT: &str = "\
 kn text - the text of every slide
 
-Usage: kn text [--notes] FILE
+Usage: kn text [--notes] [--comments] FILE
 
 Prints `--- slide N ---` before each slide (hidden slides included), then the text of its
 visible placeholders, text boxes and shapes in stored order: one paragraph per line, a
-blank line between objects. Tables and comments are not printed yet.
+blank line between objects. Tables are printed by `kn table`.
 
 Options:
-  --notes   Also print the speaker notes, after a `notes:` line
+  --notes      Also print the speaker notes, after a `notes:` line
+  --comments   Also print comments, each after `comment:` or `comment (AUTHOR):`
 
 Example:
   kn text --notes talk.key > talk.txt
 ";
 
-const TABLE: &str = "\\
+const TABLE: &str = "\
 kn table - every table as tab-separated rows
 
 Usage: kn table FILE

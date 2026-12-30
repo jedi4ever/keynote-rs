@@ -96,3 +96,12 @@ fn info_and_dump_read_an_iwa_deck() {
     assert!(!dump.contains("#1 "), "filtered by type");
     std::fs::remove_file(path).unwrap();
 }
+
+#[test]
+fn help_pages_start_with_their_title() {
+    for command in ["info", "text", "table", "dump"] {
+        let (code, text) = kn(&["help", command]);
+        assert_eq!(code, 0);
+        assert!(text.starts_with(&format!("kn {command} - ")), "{command}: {text}");
+    }
+}
