@@ -23,3 +23,12 @@ pub(crate) fn shape_frame(message: &Message<'_>) -> Option<Frame> {
 pub(crate) fn drawable_frame(message: &Message<'_>) -> Option<Frame> {
     frame(&message.message(1)?.message(1)?)
 }
+
+/// `frame` moved by `(dx, dy)` (group offsets).
+pub(crate) fn shifted(frame: crate::Frame, (dx, dy): (f64, f64)) -> crate::Frame {
+    crate::Frame {
+        x: frame.x + dx,
+        y: frame.y + dy,
+        ..frame
+    }
+}

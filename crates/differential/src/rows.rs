@@ -19,6 +19,7 @@ pub(crate) struct Rows {
     media: Vec<crate::media_compare::MediaRow>,
     backgrounds: Vec<crate::media_compare::MediaRow>,
     lists: Vec<crate::media_compare::MediaRow>,
+    shapes: Vec<crate::media_compare::MediaRow>,
 }
 
 impl Rows {
@@ -35,16 +36,18 @@ impl Rows {
         if let Ok(deck) = &mut opened {
             self.compare(&folder, &path, deck);
             let theirs = crate::oracle_media::oracle_media(&path);
-            if let Some((same, example)) = theirs.and_then(|t| crate::media_compare::compare_deck(deck, &t)) {
-                self.media.push((folder.clone(), path.clone(), same, example));
-            }
-            if let Some((same, example)) = crate::list_compare::compare_deck(deck, &path) {
-                self.lists.push((folder.clone(), path.clone(), same, example));
-            }
-            if let Some((same, example)) = crate::background_compare::compare_deck(deck, &path) {
-                self.backgrounds
-                    .push((folder.clone(), path.clone(), same, example));
-            }
+            let row = |r: Option<(bool, Option<String>)>| {
+                r.map(|(same, ex)| (folder.clone(), path.clone(), same, ex))
+            };
+            self.media.extend(row(
+                theirs.and_then(|t| crate::media_compare::compare_deck(deck, &t))
+            ));
+            self.shapes
+                .extend(row(crate::shape_compare::compare_deck(deck, &path)));
+            self.lists
+                .extend(row(crate::list_compare::compare_deck(deck, &path)));
+            self.backgrounds
+                .extend(row(crate::background_compare::compare_deck(deck, &path)));
         }
         self.slides.push(Row {
             folder,
@@ -155,35 +158,30 @@ impl Rows {
                 self.media.iter().filter(|r| r.2).count(),
                 "media",
             ),
-            (
-                "lists",
-                crate::media_compare::write_titled(
-                    Path::new("reports/lists.md"),
-                    "List items vs libetonyek",
-                    "Per file (masters excluded) every list item with a visible label: level and label kind.",
-                    "lists",
-                    &self.lists,
-                ),
-                self.lists.iter().filter(|r| r.2).count(),
-                "lists",
-            ),
-            (
-                "background",
-                crate::media_compare::write_titled(
-                    Path::new("reports/backgrounds.md"),
-                    "Slide backgrounds vs libetonyek",
-                    "Keynote 6+ files; per slide the fill kind and its colours (or picture hash).",
-                    "backgrounds",
-                    &self.backgrounds,
-                ),
-                self.backgrounds.iter().filter(|r| r.2).count(),
-                "backgrounds",
-            ),
         ];
+        let titled = [
+            ("shapes", "Shape paths vs libetonyek", SHAPES, &self.shapes),
+            ("lists", "List items vs libetonyek", LISTS, &self.lists),
+            (
+                "backgrounds",
+                "Slide backgrounds vs libetonyek",
+                BACKGROUNDS,
+                &self.backgrounds,
+            ),
+        ]
+        .map(|(name, title, about, rows)| {
+            let path = format!("reports/{name}.md");
+            let summary = crate::media_compare::write_titled(Path::new(&path), title, about, name, rows);
+            (name, summary, rows.iter().filter(|r| r.2).count(), name)
+        });
         let mut ok = true;
-        for (what, summary, matches, name) in gates {
+        for (what, summary, matches, name) in gates.into_iter().chain(titled) {
             ok &= crate::gate::gate(what, &summary, matches, &format!("reports/{name}-baseline.txt"));
         }
         ok
     }
 }
+
+const SHAPES: &str = "Per Keynote 6+ file (masters excluded) every shape's path in whole points, in order.";
+const LISTS: &str = "Per file (masters excluded) every list item with a visible label: level and label kind.";
+const BACKGROUNDS: &str = "Keynote 6+ files; per slide the fill kind and its colours (or picture hash).";

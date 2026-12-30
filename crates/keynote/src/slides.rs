@@ -21,6 +21,8 @@ pub struct Slide {
     pub tables: Vec<crate::Table>,
     /// The slide's pictures and movies, in stored order.
     pub media: Vec<crate::Media>,
+    /// Drawn shapes, in drawing order.
+    pub shapes: Vec<crate::Shape>,
     /// The slide's background (its own, else its master's), when known.
     pub background: Option<crate::Fill>,
     /// The slide's comments (sticky notes), in stored order.
@@ -45,6 +47,8 @@ pub struct Master {
     pub text: Vec<TextBlock>,
     /// Pictures and movies shown on every slide using it. Keynote 6+ so far.
     pub media: Vec<crate::Media>,
+    /// Drawn shapes, in drawing order.
+    pub shapes: Vec<crate::Shape>,
 }
 
 /// A comment on a slide.

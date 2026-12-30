@@ -1,0 +1,97 @@
+//! Shapes as HTML: the fill is a box clipped to the path (so colour, gradient and picture
+//! fills reuse the background CSS), the border an SVG path on top.
+
+use std::fmt::Write as _;
+
+use keynote::{PathOp, Shape};
+
+use crate::html_fill::{fill_css, rgba};
+
+/// Slack around the frame for the SVG canvas (borders, rotated corners).
+const PAD: f64 = 4.0;
+
+/// The path as SVG `d`, relative to `(ox, oy)`.
+fn svg_path(path: &[PathOp], ox: f64, oy: f64) -> String {
+    let mut svg = String::new();
+    for op in path {
+        let _ = match *op {
+            PathOp::Move(px, py) => write!(svg, "M{:.2} {:.2}", px - ox, py - oy),
+            PathOp::Line(px, py) => write!(svg, "L{:.2} {:.2}", px - ox, py - oy),
+            PathOp::Curve(ax, ay, bx, by, px, py) => write!(
+                svg,
+                "C{:.2} {:.2} {:.2} {:.2} {:.2} {:.2}",
+                ax - ox,
+                ay - oy,
+                bx - ox,
+                by - oy,
+                px - ox,
+                py - oy
+            ),
+            PathOp::Close => write!(svg, "Z"),
+        };
+    }
+    svg
+}
+
+/// Left, top, right, bottom of every point of the path (control points included).
+fn extent(path: &[PathOp]) -> Option<(f64, f64, f64, f64)> {
+    let mut points = Vec::new();
+    for op in path {
+        match *op {
+            PathOp::Move(px, py) | PathOp::Line(px, py) => points.push((px, py)),
+            PathOp::Curve(ax, ay, bx, by, px, py) => points.extend([(ax, ay), (bx, by), (px, py)]),
+            PathOp::Close => {}
+        }
+    }
+    let fold = |f: fn(f64, f64) -> f64, start: f64, pick: fn(&(f64, f64)) -> f64| {
+        points.iter().map(pick).fold(start, f)
+    };
+    let left = fold(f64::min, f64::MAX, |p| p.0);
+    let top = fold(f64::min, f64::MAX, |p| p.1);
+    let right = fold(f64::max, f64::MIN, |p| p.0);
+    let bottom = fold(f64::max, f64::MIN, |p| p.1);
+    (left <= right).then_some((left, top, right, bottom))
+}
+
+pub(crate) fn shape_html(shape: &Shape, url: &dyn Fn(&str) -> String, out: &mut String) {
+    if shape.fill.is_none() && shape.stroke.is_none() {
+        return;
+    }
+    let Some((left, top, right, bottom)) = extent(&shape.path) else {
+        return;
+    };
+    let pad = PAD + shape.stroke.as_ref().map_or(0.0, |s| s.width);
+    let (width, height) = (right - left + 2.0 * pad, bottom - top + 2.0 * pad);
+    let (left, top) = (left - pad, top - pad);
+    let path = svg_path(&shape.path, left, top);
+    let opacity = shape
+        .opacity
+        .map(|o| format!("opacity:{o:.3};"))
+        .unwrap_or_default();
+    let _ = write!(
+        out,
+        "<div class=\"shape\" style=\"left:{left:.2}px;top:{top:.2}px;width:{width:.2}px;height:{height:.2}px;{opacity}\">"
+    );
+    if let Some(fill) = &shape.fill {
+        let _ = write!(
+            out,
+            "<div class=\"shape-fill\" style=\"{}clip-path:path('{path}')\"></div>",
+            fill_css(fill, url)
+        );
+    }
+    if let Some(stroke) = &shape.stroke {
+        let dashes = if stroke.dashes.is_empty() {
+            String::new()
+        } else {
+            let list: Vec<String> = stroke.dashes.iter().map(|v| format!("{v:.2}")).collect();
+            format!(" stroke-dasharray=\"{}\"", list.join(" "))
+        };
+        let _ = write!(
+            out,
+            "<svg width=\"{width:.2}\" height=\"{height:.2}\"><path d=\"{path}\" fill=\"none\" stroke=\"{}\" stroke-width=\"{:.2}\"{dashes}/></svg>",
+            rgba(&stroke.color),
+            stroke.width
+        );
+    }
+    out.push_str("</div>");
+}

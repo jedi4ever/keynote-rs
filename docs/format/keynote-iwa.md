@@ -129,3 +129,13 @@ Type identifiers are `MessageInfo.type`; fields are protobuf field numbers. Refe
 | --- | --- |
 | Shape style (2025) field 11: 1 shrink text to fit, 2 vertical alignment (0 top, 1 middle, 2 bottom), 6 insets `{1..4}` points; nearest set value along the parents wins | corpus: dir 9 `text-format.key` (bottom, top, middle, middle and `shrink-to-fit: true` as libetonyek prints; insets 3 pt placeholders, 4 pt text boxes = `fo:padding: 4pt`) |
 | A text box may have size 0 x 0: its text is placed by alignment around the stored point (middle = centred on it) and the box grows to the text | private census: a 0 x 0 middle-aligned box at y 1036 on a 1080-high slide shows fully inside in Keynote's thumbnail |
+
+## Shapes
+
+| Fact | Source |
+| --- | --- |
+| Shape (2011) field 1: 1 drawable (1 geometry: 1 position, 2 size, 3 flags with 4 = flipped horizontally, 4 angle in degrees counter-clockwise about the box centre), 2 style (2025), 3 path source | corpus: dir 9 `shape-transformations.key` vs libetonyek (270 deg arrow points down, 29 deg square corners within 0.5 pt) |
+| Path source: 1 / 2 flips, then one of 3 point path `{1: type, 2: point, 3: size}` (1 arrow, 10 double arrow: point = head length, shaft inset as a fraction of the height; 100 star: points, inner radius ratio), 4 scalar path `{1: type, 2: value, 3: size}` (0 rounded rectangle, value = corner radius; 1 regular polygon, value = sides, first vertex top centre), 5 bezier `{2: size, 3: path}`, 6 callout, 8 editable bezier (nodes `{1 in, 2 point, 3 out}`) | corpus: dir 9 `point-shapes.key`, `scalar-shapes.key`, `polygons.key` vs libetonyek paths |
+| Path elements `{1: type (1 move, 2 line, 4 curve with 3 points, 5 close), 2: points}` | corpus: dir 9 `polygons.key` |
+| Shape style properties (1 -> 11): 1 fill (as slide fills), 2 stroke `{1: colour, 2: width, 6: pattern {1: 0 dashed, 1 solid, 2 none; 3: count; 4: dashes}}`, 3 opacity | corpus: dir 9 `shape-style.key` (12 none, 9 solid, 5 dashed patterns vs libetonyek's `draw:stroke`) |
+| Open: a bezier whose points span less than its stored size (dir 9 `shapes-move.key`), callouts, connection lines | |

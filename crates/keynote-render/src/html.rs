@@ -23,7 +23,7 @@ width:min(calc(100cqw - 32px),calc((100cqh - 32px) * var(--r)))}\
 .box{position:absolute;box-sizing:border-box;margin:0;white-space:pre-wrap;overflow-wrap:break-word;display:flex;flex-direction:column}\
 .box.auto{white-space:pre}.box>.flow{flex:none}.box.middle{justify-content:center}.box.bottom{justify-content:flex-end}\
 .box p{margin:0}.box .label{display:inline-block;white-space:nowrap;line-height:0}.auto{width:max-content}\
-.media{position:absolute;overflow:hidden}.media img,.media video{position:absolute;object-fit:fill}\
+.media{position:absolute;overflow:hidden}.shape{position:absolute;pointer-events:none}.shape-fill,.shape svg{position:absolute;left:0;top:0;width:100%;height:100%}.shape svg{overflow:visible}.media img,.media video{position:absolute;object-fit:fill}\
 table.kn{position:absolute;border-collapse:collapse;table-layout:fixed}\
 table.kn td{border:1px solid #999;padding:2px 4px;font-size:14px;overflow:hidden}\
 ";
@@ -55,6 +55,9 @@ pub fn slide_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) -> Strin
     );
     // The master's objects lie under the slide's own.
     if let Some(master) = slide.master.and_then(|m| deck.masters().get(m)) {
+        for shape in &master.shapes {
+            crate::html_shape::shape_html(shape, url, &mut out);
+        }
         for media in &master.media {
             media_html(media, url, &mut out);
         }
@@ -78,6 +81,10 @@ pub fn slide_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) -> Strin
 }
 
 fn slide_content(slide: &Slide, url: &dyn Fn(&str) -> String, out: &mut String) {
+    // Shapes first: most are boxes behind text and pictures (z-order is not read yet).
+    for shape in &slide.shapes {
+        crate::html_shape::shape_html(shape, url, out);
+    }
     for media in &slide.media {
         media_html(media, url, out);
     }

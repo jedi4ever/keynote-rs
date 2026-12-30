@@ -55,6 +55,7 @@ pub(crate) struct SlideContent {
     pub notes: Vec<String>,
     pub tables: Vec<Table>,
     pub media: Vec<Media>,
+    pub shapes: Vec<crate::Shape>,
     pub comments: Vec<Comment>,
 }
 
@@ -128,12 +129,17 @@ impl Walk<'_> {
         let frame = text_shape
             .as_ref()
             .and_then(iwa_geometry::shape_frame)
-            .map(|f| shifted(f, offset));
+            .map(|f| iwa_geometry::shifted(f, offset));
         let style = text_shape
             .as_ref()
             .and_then(|shape| crate::iwa_opacity::style_ref(shape, true));
         let opacity = crate::iwa_opacity::opacity(self.store, style);
         let layout = crate::iwa_text_layout::layout(self.store, style);
+        if let (Some(SHAPE_TYPE), Some(shape), Some(frame)) = (object.type_id(), text_shape.as_ref(), frame) {
+            self.content
+                .shapes
+                .extend(crate::iwa_shape::read(self.store, shape, self.data, frame));
+        }
         let storage = match object.type_id() {
             Some(PLACEHOLDER_TYPE | SHAPE_TYPE) => text_shape
                 .as_ref()
@@ -170,7 +176,7 @@ impl Walk<'_> {
             }
             Some(TABLE_INFO_TYPE) => {
                 let table = iwa_table::read_table(self.store, id, self.limits)?;
-                let frame = iwa_geometry::drawable_frame(&message).map(|f| shifted(f, offset));
+                let frame = iwa_geometry::drawable_frame(&message).map(|f| iwa_geometry::shifted(f, offset));
                 self.content.tables.extend(table.map(|t| Table { frame, ..t }));
                 None
             }
@@ -186,13 +192,5 @@ impl Walk<'_> {
                 }),
         );
         Ok(())
-    }
-}
-
-fn shifted(frame: crate::Frame, (dx, dy): (f64, f64)) -> crate::Frame {
-    crate::Frame {
-        x: frame.x + dx,
-        y: frame.y + dy,
-        ..frame
     }
 }

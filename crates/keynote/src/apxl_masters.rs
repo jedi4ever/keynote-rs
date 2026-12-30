@@ -24,6 +24,7 @@ impl<'a> Masters<'a> {
                 name: m.attribute("name").map(str::to_owned),
                 text: Vec::new(),
                 media: Vec::new(),
+                shapes: Vec::new(),
             })
             .collect();
         let ids = elements

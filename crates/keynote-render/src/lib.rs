@@ -13,6 +13,7 @@ mod html_fill;
 mod html_media;
 mod html_meta;
 mod html_paragraph;
+mod html_shape;
 mod html_table;
 mod html_text_box;
 mod markdown;

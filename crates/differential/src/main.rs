@@ -17,6 +17,7 @@ mod oracle_tables;
 mod oracle_text;
 mod report;
 mod rows;
+mod shape_compare;
 mod style_compare;
 mod table_compare;
 mod table_report;

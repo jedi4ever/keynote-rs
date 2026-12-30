@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use iwork_core::protobuf::Message;
 use iwork_core::ObjectStore;
 
-use crate::{iwa_geometry, Frame, Media, MediaKind};
+use crate::{iwa_geometry, Media, MediaKind};
 
 pub(crate) const IMAGE_TYPE: u32 = 3005;
 pub(crate) const MOVIE_TYPE: u32 = 3007;
@@ -50,18 +50,10 @@ impl DataMap {
     }
 }
 
-fn shifted(frame: Frame, (dx, dy): (f64, f64)) -> Frame {
-    Frame {
-        x: frame.x + dx,
-        y: frame.y + dy,
-        ..frame
-    }
-}
-
 /// A picture: field 1 drawable (geometry), data in field 11, else 12 (both observed on
 /// nearly every picture), field 5 the mask (3006) whose geometry is the visible part.
 pub(crate) fn image(store: &ObjectStore, message: &Message<'_>, data: &DataMap, offset: (f64, f64)) -> Media {
-    let frame = iwa_geometry::drawable_frame(message).map(|f| shifted(f, offset));
+    let frame = iwa_geometry::drawable_frame(message).map(|f| iwa_geometry::shifted(f, offset));
     let crop = message
         .message(5)
         .and_then(|r| r.varint(1))
@@ -89,7 +81,7 @@ pub(crate) fn image(store: &ObjectStore, message: &Message<'_>, data: &DataMap, 
 /// and forth), field 28 start automatically. Private-set census: 1,861 movies with data,
 /// field 28 set on 1,761.
 pub(crate) fn movie(store: &ObjectStore, message: &Message<'_>, data: &DataMap, offset: (f64, f64)) -> Media {
-    let frame = iwa_geometry::drawable_frame(message).map(|f| shifted(f, offset));
+    let frame = iwa_geometry::drawable_frame(message).map(|f| iwa_geometry::shifted(f, offset));
     Media {
         kind: MediaKind::Movie,
         frame,

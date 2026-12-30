@@ -27,6 +27,7 @@ pub(crate) fn slides(
             name: id.and_then(|id| name(store, id)),
             text: content.text,
             media: content.media,
+            shapes: content.shapes,
         });
     }
     let mut slides = Vec::new();
@@ -50,6 +51,7 @@ pub(crate) fn slides(
             notes: content.notes,
             tables: content.tables,
             media: content.media,
+            shapes: content.shapes,
             background,
             comments: content.comments,
             master,
