@@ -22,7 +22,7 @@ mpl.rcParams["svg.fonttype"] = "none"  # keep text as text in the SVG
 mpl.rcParams["svg.hashsalt"] = "keynote-rs"  # stable ids, so re-runs give the same file
 mpl.rcParams["font.size"] = 9
 
-START, LAST, END = t("12-30 07:00"), t("12-30 22:12"), t("12-30 22:30")
+START, LAST, END = t("12-30 07:00"), t("12-30 22:34"), t("12-30 22:50")
 
 
 def spread(values: list[float], gap: float, low: float) -> list[float]:
@@ -91,7 +91,7 @@ def thumbnails(ax) -> None:
     label(ax, (x, y), y, name, "#6741d9")
     ax.text(
         x - (END - START) * 0.012,
-        y,
+        y - 40,
         f"{PRIVATE['partial']:,} partial, {PRIVATE['different']:,} different\n"
         f"median difference {PRIVATE['median_percent']} %",
         ha="right",

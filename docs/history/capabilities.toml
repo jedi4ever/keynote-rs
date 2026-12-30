@@ -114,7 +114,7 @@ name = "Font fallbacks"
 steps = [{ at = "2026-12-30 14:59", state = "done" }]
 
 [[group.capability]]
-name = "Callouts and line ends"
+name = "Callouts, line ends"
 steps = [{ at = "2026-12-30 20:20", state = "done" }]
 
 [[group.capability]]
@@ -122,7 +122,7 @@ name = "Drawing order"
 steps = [{ at = "2026-12-30 14:41", state = "partial" }, { at = "2026-12-30 21:27", state = "done" }]
 
 [[group.capability]]
-name = "Font weights by name"
+name = "Font weight by name"
 steps = [{ at = "2026-12-30 21:24", state = "done" }]
 
 [[group.capability]]
@@ -181,8 +181,12 @@ name = "Diff overlay"
 steps = [{ at = "2026-12-30 18:22", state = "done" }]
 
 [[group.capability]]
-name = "Builds in present mode"
+name = "Present-mode builds"
 steps = [{ at = "2026-12-30 20:24", state = "done" }]
+
+[[group.capability]]
+name = "kn media (extract)"
+steps = [{ at = "2026-12-30 22:34", state = "done" }]
 
 [[group]]
 title = "Prove and ship"
@@ -224,5 +228,5 @@ name = "Browser tests"
 steps = [{ at = "2026-12-30 18:22", state = "done" }]
 
 [[group.capability]]
-name = "History and timelapse"
+name = "History, timelapse"
 steps = [{ at = "2026-12-30 17:36", state = "done" }]

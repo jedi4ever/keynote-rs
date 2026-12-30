@@ -93,15 +93,20 @@ points = [
   { at = "2026-12-30 21:27", matching = 633, of = 689 },
 ]
 
-# The private set (65 decks), measured once on the final build: counts only.
+# The private set (65 decks): counts only. `earlier` runs used substitute fonts on the
+# measuring machine; the last one has the real Mac fonts installed there.
 [private]
-at = "2026-12-30 16:52"
+at = "2026-12-30 21:27"
 decks = 65
 slides = 14449
-close = 6884
-partial = 6810
-different = 755
-median_percent = 3.1
+close = 10596
+partial = 3201
+different = 652
+median_percent = 2.1
+earlier = [
+  { at = "2026-12-30 16:52", close = 6884 },
+  { at = "2026-12-30 18:25", close = 6940 },
+]
 
 # A measurement fix, not a renderer change: one private deck (85 slides) before and after
 # thumbnails were read through their colour profile (Display P3).

@@ -2,7 +2,7 @@
 
 This is the story of keynote-rs from the first commit to today, told through the
 measurements that drove it. The whole thing happened on one day: the first commit landed on
-30 December 2026 at 07:19 UTC, the 37th at 16:52. AI agents wrote it, each change kept
+30 December 2026 at 07:19 UTC, the 54th at 22:34. AI agents wrote it, each change kept
 only if a number went up and nothing else went down (`make differential` refuses to drop
 below `reports/*-baseline.txt`).
 
@@ -20,9 +20,9 @@ Two rulers, and two sets of decks:
 
 ## The timelapse
 
-![A 36-second timelapse of the day: 35 capability tiles in four columns (read the deck, draw the slide, show and share, prove and ship) turn from grey to amber to green at the commit that landed them; on the right, eleven counters of facts matching libetonyek fill in through the morning, and three bars show slides close to Keynote's thumbnails: the public test set from 601 to 625 of 689, one private deck jumping from 6 to 37 of 85 when thumbnails were read through their colour profile, and the private set at 6,884 of 14,449. It ends with 31 of 35 green.](media/timelapse.gif)
+![A timelapse of the day: 52 capability tiles in four columns (read the deck, draw the slide, show and share, prove and ship) turn from grey to amber to green at the commit that landed them; on the right, counters of facts matching libetonyek fill in through the morning, and three bars show slides close to Keynote's thumbnails: the public test set from 601 to 633 of 689, one private deck jumping from 6 to 37 of 85 when thumbnails were read through their colour profile, and the private set going from 6,884 to 10,596 of 14,449 in the evening.](media/timelapse.gif)
 
-The whole day as a 36-second film ([MP4](media/timelapse.mp4), [last frame](media/timelapse.png)):
+The whole day as a short film ([MP4](media/timelapse.mp4), [last frame](media/timelapse.png)):
 a tile turns amber when part of it landed and green when it was done, at the time of the
 commit on `main`. Regenerate with `make history-timelapse` (the checklist and captions are in
 [history/capabilities.toml](history/capabilities.toml) and
@@ -30,7 +30,7 @@ commit on `main`. Regenerate with `make history-timelapse` (the checklist and ca
 
 ## The progress chart
 
-![Top: facts matching libetonyek's output, one line per fact, each starting when its comparison was written: slide count 286 of 286 at 07:26, text 282, tables 34 of 34, comments 21 of 25, masters 284, geometry 283, styles 284 by 09:51, pictures and movies 24 of 29 and backgrounds 118 of 122 by 11:12, lists 25 of 30 at 13:01, shape paths from 24 of 50 at 14:15 to 91 of 111 at 14:53. Bottom: rendered slides close to Keynote's thumbnails, public test set from 601 to 625 of 689 between 12:17 and 16:33; an arrow at 14:45 for one private deck going from 6 to 37 of 85 slides with the colour-profile fix; the private set at 6,884 of 14,449 at the end. Dashed lines mark the milestones.](media/progress.svg)
+![Top: facts matching libetonyek's output, one line per fact, each starting when its comparison was written: slide count 286 of 286 at 07:26, text 282, tables 34 of 34, comments 21 of 25, masters 284, geometry 283, styles 284 by 09:51, pictures and movies 24 of 29 and backgrounds 118 of 122 by 11:12, lists 25 of 30 at 13:01, shape paths from 24 of 50 at 14:15 to 104 of 111 at 20:20, backgrounds 279 of 284 and table cell styles 148 of 224 cells in the evening. Bottom: rendered slides close to Keynote's thumbnails, public test set from 601 to 633 of 689 between 12:17 and 21:27; an arrow at 14:45 for one private deck going from 6 to 37 of 85 slides with the colour-profile fix; the private set at 6,884, 6,940 and then 10,596 of 14,449 once the measuring machine had the real fonts. Dashed lines mark the milestones.](media/progress.svg)
 
 Each line is one measurement; it starts when its comparison existed and steps at the commit
 that moved it. Regenerate with `make history-chart` (the data is in
@@ -70,6 +70,22 @@ Metric-compatible free fonts, list labels that no longer overlap text, dashed st
 second measurement fix (long decks printed in one go lost pictures; now they print in
 batches of 15), shadows (**625** of 689), the MIT licence, `curl | sh` install with
 `kn update` and a release workflow, and master photo placeholders that Keynote never draws.
+
+## Act 5, evening: everything else, in parallel (17:17-22:34)
+
+The single thread became teams of agents, each in its own worktree, merged one at a time
+behind the same gates. First the ways in: a library layer whose guide is compiled as tests,
+help that generates its own reference, a WebAssembly player that needs no server, a desktop
+app around it, and this history. Then the remaining gaps, six agents at once: charts,
+callouts and arrow heads (shape paths **104** of 111), builds and transitions that play in
+present mode, table styling, Keynote 2-5 themes, and fonts chosen by the face's name.
+
+The evening's biggest number was again a ruler fix. The private decks are set almost
+entirely in Helvetica Neue, more than half of it Medium, and the measuring machine had been
+drawing all of it in a substitute. With the real fonts installed there and the font weights
+read from the face names, the private set went from 6,940 to **10,596** of 14,449 slides
+close; the top third of the slide, where titles sit, fell from 5.0 % to 2.9 % difference.
+A title-shift probe then showed 95 % of titles with no sideways offset at all.
 
 ## The timeline
 
@@ -119,6 +135,22 @@ Times are UTC, 30 December 2026.
 | 16:39 | Licence: MIT only | |
 | 16:46 | Install with curl, `kn update`, release workflow | |
 | 16:52 | Master photo placeholders are not drawn | private set: 6,884 of 14,449 close |
+| | ***Act 5: everything else, in parallel*** | |
+| 17:17 | `make macos`: one universal binary; steadier update tests | |
+| 17:34 | Library layer with doctested guide, CLI reference from the help text, `kn html --single-file` | |
+| 17:36 | Web player (WebAssembly) with embedding; this history, chart and timelapse | |
+| 18:22 | Diff overlay (D) in the viewer; browser tests in Rust | 7 browser tests |
+| 18:25 | Desktop app: Tauri around the web player | private set: 6,940 close |
+| 20:19 | Painted title placeholders; title-shift probe | |
+| 20:20 | Callouts, arrow heads, group flips; charts as SVG | shapes: **104/111** |
+| 20:24 | Builds and transitions, played in present mode | thumbnails: 626/689 |
+| 20:55 | Movie play button centred on the part that shows | |
+| 21:24 | Font weight from the face name; print pages shrink text to fit | |
+| 21:25 | Table styling: fills, header rows, banded rows, grid lines | cell styles: 148/224 cells |
+| 21:27 | Keynote 2-5 themes: backgrounds, master objects, drawing order, bullet levels | backgrounds: 279/284; thumbnails: **633/689**; private set (real fonts): **10,596 close** |
+| 22:12 | TIFF pictures handed to browsers as PNG | |
+| 22:24 | Zero-width text boxes grow from their point by alignment | |
+| 22:34 | `kn media`: list or extract pictures, movies and sounds | |
 
 ## Where it stands
 
@@ -132,15 +164,16 @@ Times are UTC, 30 December 2026.
 | Geometry | 283 of 286 | |
 | Text styles | 284 of 286 (Keynote 1 styles not read yet) | |
 | Pictures and movies | 24 of 29 | |
-| Backgrounds (Keynote 6+) | 118 of 122 | |
-| Lists | 25 of 30 | |
-| Shape paths | 91 of 111 (callouts still drawn as boxes) | |
-| Slides close to Keynote's thumbnail | **625 of 689** (90.7 %) | **6,884 of 14,449** (47.6 %); 6,810 partial, 755 different; median difference 3.1 % |
+| Backgrounds | 279 of 284 | |
+| Lists (Keynote 6+; libetonyek picks Keynote 2-5 bullets one level off) | 16 of 21 | |
+| Shape paths | 104 of 111 | |
+| Table cell fills and borders | 148 of 224 cells (libetonyek bands the wrong rows) | |
+| Slides close to Keynote's thumbnail | **633 of 689** (91.9 %) | **10,596 of 14,449** (73.3 %); 3,201 partial, 652 different; median difference 2.1 % |
 
-The private set is the honest number: real decks are full of charts, tables with borders and
-theme pictures that the test set barely has. Half its slides are already close, and the
-median slide sits just above the 3 % line. The worst public slides are table borders and
-charts ([reports/thumbnails.md](../reports/thumbnails.md)).
+The private set is the honest number: real decks are full of pasted screenshots, movies and
+tables that the test set barely has. Nearly three quarters of its slides are close, and
+95.5 % are within 8 %. Its numbers are only comparable under the same fonts on the
+measuring machine: the runs before 21:27 drew Helvetica Neue in a substitute.
 
 Where libetonyek is wrong (and where we are), with reproductions ready to file:
 [learnings/upstream-issues.md](learnings/upstream-issues.md).
@@ -159,5 +192,12 @@ Where libetonyek is wrong (and where we are), with reproductions ready to file:
 - **The second ruler finds different work.** Facts matching libetonyek were mostly near the
   top by 11:12; Keynote's thumbnails then pointed at text box layout, shapes and shadows,
   each worth a few slides of the 689.
+- **Check what the ruler is drawn with.** The third measurement fix was fonts: the private
+  set gained 3,656 close slides when the measuring machine got the decks' real fonts and
+  the renderer picked the Medium face by name. Most of the "title placement" problem was
+  never placement.
+- **Parallel agents need a shared gate, not a shared plan.** Six branches merged in an
+  evening because each had to pass the same checks alone and again after every merge;
+  the breaks were all of one kind, a new field or variant the other branch had not seen.
 - **Report private data as counts.** 65 decks and 14,449 slides tell the story without a
   single file name leaving the test machine.

@@ -14,11 +14,17 @@ Keynote) without Keynote, LibreOffice or a Mac, as a Rust library and the `kn` c
 | You have | You get (today) |
 | --- | --- |
 | A Keynote 1 deck (`presentation.apxl`) | slides, slide text and speaker notes as plain text |
-| A Keynote 2-5 / iWork '05-'09 deck (`index.apxl`) | the same, plus tables (values, merges) and comments |
-| A Keynote 6+ deck (`Index/*.iwa`) | the same with comment authors (table merges not yet), plus every stored object with decoded protobuf fields |
+| A Keynote 2-5 / iWork '05-'09 deck (`index.apxl`) | text, notes, comments, tables, pictures and movies, shapes, charts, masters and themes, builds and transitions; rendered as HTML |
+| A Keynote 6+ deck (`Index/*.iwa`) | the same, plus every stored object with decoded protobuf fields |
 
-Not yet: styles, images, Keynote 1 tables; then a native renderer (PDF, SVG, HTML,
-Markdown). See the [roadmap](docs/specs/roadmap.md). Pages and Numbers can reuse the `iwork-core` layer later.
+Out of it: an HTML page per deck (folder or one file), Markdown, a print page to save as
+PDF, the pictures and movies, a viewer (`kn serve`), a
+[web player](https://jedi4ever.github.io/keynote-rs/) that runs in the browser, and a
+desktop app. The [capability table](#capabilities) shows what is done and what is partial.
+
+Not yet: Keynote 1 styles and tables, mixed formatting inside table cells, connection
+lines in Keynote 6+, 3D charts, a native PDF writer. See the
+[roadmap](docs/specs/roadmap.md). Pages and Numbers can reuse the `iwork-core` layer later.
 
 ## Install
 
@@ -75,7 +81,7 @@ target/release/kn dump --fields talk.key
 ## Capabilities
 
 <!-- capabilities:start -->
-44 of 52 capabilities done (✅ done, 🟡 partial; the same list as the [timelapse](docs/HISTORY.md), from [docs/history/capabilities.toml](docs/history/capabilities.toml)).
+45 of 53 capabilities done (✅ done, 🟡 partial; the same list as the [timelapse](docs/HISTORY.md), from [docs/history/capabilities.toml](docs/history/capabilities.toml)).
 
 | Read the deck | Draw the slide | Show and share | Prove and ship |
 |---|---|---|---|
@@ -88,11 +94,11 @@ target/release/kn dump --fields talk.key
 | 🟡 Text styles | 🟡 Shape paths | ✅ Markdown view | ✅ CLI reference |
 | ✅ Lists | ✅ Fills and strokes | ✅ PDF and zip export | ✅ macOS build |
 | ✅ Tables | ✅ Groups | ✅ Single-file HTML | ✅ Browser tests |
-| ✅ Comments | ✅ Shadows | ✅ Web player | ✅ History and timelapse |
+| ✅ Comments | ✅ Shadows | ✅ Web player | ✅ History, timelapse |
 | ✅ Masters | ✅ Font fallbacks | 🟡 Desktop app |  |
-| 🟡 Table styling | ✅ Callouts and line ends | ✅ Diff overlay |  |
-| 🟡 Charts | ✅ Drawing order | ✅ Builds in present mode |  |
-| 🟡 Builds and transitions | ✅ Font weights by name |  |  |
+| 🟡 Table styling | ✅ Callouts, line ends | ✅ Diff overlay |  |
+| 🟡 Charts | ✅ Drawing order | ✅ Present-mode builds |  |
+| 🟡 Builds and transitions | ✅ Font weight by name | ✅ kn media (extract) |  |
 |  | ✅ TIFF pictures |  |  |
 <!-- capabilities:end -->
 
@@ -118,12 +124,14 @@ target/release/kn dump --fields talk.key
   - text styles of every run equal for **284/286** files ([report](reports/styles.md));
     Keynote 1 styles are not read yet;
   - pictures and movies equal for **24/29** files with media ([report](reports/media.md));
-  - slide backgrounds equal for **118/122** Keynote 6+ files ([report](reports/backgrounds.md));
-  - list items (level and label) equal for **25/30** files with lists ([report](reports/lists.md));
-  - shape paths equal for **91/111** files with shapes ([report](reports/shapes.md)).
-- Rendered slides against Keynote's own thumbnails (`make thumbs`): **625 of 689** public
+  - slide backgrounds equal for **279/284** files ([report](reports/backgrounds.md));
+  - list items (level and label) equal for **16/21** Keynote 6+ files with lists
+    ([report](reports/lists.md)); for Keynote 2-5, libetonyek picks the bullet one level off;
+  - shape paths equal for **104/111** files with shapes ([report](reports/shapes.md));
+  - table cell fills and borders equal for **148/224** cells ([report](reports/cell-styles.md)).
+- Rendered slides against Keynote's own thumbnails (`make thumbs`): **633 of 689** public
   slides close ([report](reports/thumbnails.md)); on a private set of 65 decks (14,449
-  slides, counts only) 6,884 close, 6,810 partial, 755 different, median difference 3.1 %.
+  slides, counts only) 10,596 close, 3,201 partial, 652 different, median difference 2.1 %.
 - The `kn serve` viewer in a real headless Chrome (`make e2e`, [ADR 0019](docs/adrs/0019-browser-end-to-end-tests.md)):
   navigation, slide fit, the scroll-tracked info pane, the Markdown view and the thumbnail
   and diff overlays; `make check` runs the same tests and skips them without Chrome.
