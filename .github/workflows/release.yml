@@ -90,8 +90,141 @@ jobs:
           name: kn-universal2-apple-darwin
           path: dist/*.tar.gz
 
+  web:
+    # The web player, once: the desktop app on every OS wraps this web/dist (ADR 0018).
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: rustup target add wasm32-unknown-unknown
+      - name: wasm-bindgen-cli at the Cargo.lock version
+        run: |
+          version=$(sed -n '/^name = "wasm-bindgen"$/{n;s/^version = "\(.*\)"$/\1/p;}' Cargo.lock)
+          cargo install --locked wasm-bindgen-cli --version "$version"
+      - name: Binaryen wasm-opt (checksum pinned)
+        run: |
+          v=version_134.a; t=binaryen-$v-x86_64-linux.tar.gz
+          curl -fsSLO "https://github.com/WebAssembly/binaryen/releases/download/$v/$t"
+          echo "1d36402f83ccef82f7d53ed5cc4a1f55b73b4e9e141e469397cdcdc33d46f6dd  $t" | sha256sum -c
+          mkdir -p "$RUNNER_TEMP/binaryen" && tar xzf "$t" -C "$RUNNER_TEMP/binaryen"
+          echo "$RUNNER_TEMP/binaryen/binaryen-$v/bin" >> "$GITHUB_PATH"
+      - name: Page tests and build
+        run: make lint-web test-web web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
+          include-hidden-files: true
+          if-no-files-found: error
+
+  desktop:
+    # Keynote Viewer, Tauri v2 around web/dist (docs/desktop.md). The macOS app is ad-hoc
+    # signed unless the Developer ID secrets below exist; Windows installers are unsigned.
+    needs: web
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            args: --target universal-apple-darwin --bundles app,dmg
+          # The oldest supported Ubuntu runner: the AppImage and .deb then run on older glibc.
+          - os: ubuntu-22.04
+            args: --bundles deb,appimage
+          - os: windows-latest
+            args: --bundles msi,nsis
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAURI_CLI_VERSION: "2.13.1"
+      PYTHON: python3
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt
+          if [ "$RUNNER_OS" = macOS ]; then rustup target add aarch64-apple-darwin x86_64-apple-darwin; fi
+      - name: Linux libraries (webkit2gtk 4.1)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev patchelf xvfb
+      - name: Frontend (web/dist unchanged + the host page into desktop/dist)
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then export PYTHON=python; fi
+          scripts/build-desktop-frontend.sh
+      - name: Lint and unit tests
+        working-directory: desktop
+        run: |
+          cargo fmt -- --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked --quiet
+      - name: Signing (Developer ID when the secrets exist, else ad hoc)
+        if: runner.os == 'macOS'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          # The Tauri CLI signs with APPLE_CERTIFICATE (base64 .p12) + APPLE_SIGNING_IDENTITY
+          # and notarizes when APPLE_ID, APPLE_PASSWORD (app-specific) and APPLE_TEAM_ID are set.
+          if [ -n "$APPLE_CERTIFICATE" ]; then
+            for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+              if [ -n "${!name}" ]; then echo "$name=${!name}" >> "$GITHUB_ENV"; fi
+            done
+            echo "Developer ID signing"
+          else
+            echo "APPLE_SIGNING_IDENTITY=-" >> "$GITHUB_ENV"
+            echo "no APPLE_CERTIFICATE secret: ad-hoc signature (Gatekeeper: right-click > Open)"
+          fi
+      - name: Build the installers
+        working-directory: desktop
+        run: npx --yes "@tauri-apps/cli@$TAURI_CLI_VERSION" build --ci ${{ matrix.args }}
+      - name: Public corpus deck for the launch test
+        run: tools/corpus/fetch_corpus.sh
+      - name: Launch test (starts, the player shows a public deck's 6 slides)
+        # Gating on Linux (Xvfb); on the macOS and Windows runners a GUI start is best effort.
+        continue-on-error: ${{ runner.os != 'Linux' }}
+        run: |
+          deck=corpus/libetonyek-test/testset/Keynote/9/images.key
+          export KEYNOTE_VIEWER_SMOKE=1
+          case "$RUNNER_OS" in
+            Linux) xvfb-run -a desktop/target/release/keynote-viewer "$deck" 2>&1 | tee launch.log ;;
+            macOS)
+              app=$(ls -d desktop/target/universal-apple-darwin/release/bundle/macos/*.app)
+              codesign --verify --deep --verbose "$app"
+              lipo -info "$app/Contents/MacOS/keynote-viewer"
+              "$app/Contents/MacOS/keynote-viewer" "$deck" 2>&1 | tee launch.log ;;
+            Windows) desktop/target/release/keynote-viewer.exe "$deck" 2>&1 | tee launch.log ;;
+          esac
+          grep -q 'page opened: slides=6$' launch.log
+      - name: Collect
+        run: scripts/collect-desktop-bundles.sh "$GITHUB_REF_NAME" target/desktop-dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kn-desktop-${{ runner.os }}
+          path: target/desktop-dist/*
+          if-no-files-found: error
+
   publish:
-    needs: [version, linux, macos]
+    needs: [version, linux, macos, desktop]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
@@ -100,11 +233,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: dist
+          # kn-* only: the archives and the desktop installers, not the web-dist artifact.
+          pattern: kn-*
           merge-multiple: true
       - name: Checksums
         run: |
           cd dist
-          sha256sum -- *.tar.gz > SHA256SUMS
+          sha256sum -- *.tar.gz keynote-viewer-* > SHA256SUMS
           cat SHA256SUMS
       - name: Release
         env:
@@ -113,5 +248,5 @@ jobs:
           flags=""
           if [ "${{ needs.version.outputs.prerelease }}" = true ]; then flags="--prerelease"; fi
           # shellcheck disable=SC2086
-          gh release create "$GITHUB_REF_NAME" dist/*.tar.gz dist/SHA256SUMS \
+          gh release create "$GITHUB_REF_NAME" dist/*.tar.gz dist/keynote-viewer-* dist/SHA256SUMS \
             -R "$GITHUB_REPOSITORY" --generate-notes --verify-tag $flags

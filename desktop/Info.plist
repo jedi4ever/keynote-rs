@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged into the app's Info.plist by the Tauri bundler (macOS); replaces the document
+     types generated from tauri.conf.json's fileAssociations, so that both forms of a deck
+     open: the single zip file (Keynote 6 and later) and the package folder (Keynote 1 to 5,
+     which Finder shows as one document when its type conforms to com.apple.package). The
+     types are imported, not exported: when Keynote is installed its own declarations win.
+     docs/desktop.md, ADR 0018. -->
+<plist version="1.0">
+<dict>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>Keynote presentation</string>
+      <key>CFBundleTypeRole</key>
+      <string>Viewer</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>com.apple.iwork.keynote.sffkey</string>
+        <string>com.apple.iwork.keynote.key</string>
+      </array>
+    </dict>
+  </array>
+  <key>UTImportedTypeDeclarations</key>
+  <array>
+    <dict>
+      <key>UTTypeIdentifier</key>
+      <string>com.apple.iwork.keynote.sffkey</string>
+      <key>UTTypeDescription</key>
+      <string>Keynote presentation</string>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>public.data</string>
+        <string>public.composite-content</string>
+      </array>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array>
+          <string>key</string>
+        </array>
+      </dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key>
+      <string>com.apple.iwork.keynote.key</string>
+      <key>UTTypeDescription</key>
+      <string>Keynote presentation (package)</string>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>com.apple.package</string>
+        <string>public.composite-content</string>
+      </array>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array>
+          <string>key</string>
+        </array>
+      </dict>
+    </dict>
+  </array>
+</dict>
+</plist>

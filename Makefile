@@ -6,7 +6,7 @@ export CARGO_PROFILE_TEST_DEBUG = 0
 
 .PHONY: check fmt lint lint-md lint-python lint-shell doc test test-python file-size deny corpus differential macos cli-docs lint-web test-web web web-smoke
 
-check: fmt lint lint-md lint-python lint-shell file-size doc test test-python lint-web test-web readme-matrix-check
+check: fmt lint lint-md lint-python lint-shell file-size doc test test-python lint-web test-web readme-matrix-check desktop-static
 
 fmt:
 	cargo fmt --all -- --check
@@ -106,3 +106,34 @@ readme-matrix:
 
 readme-matrix-check:
 	$(PYTHON) tools/history/readme_matrix.py --check README.md
+
+# The desktop app (ADR 0018, docs/desktop.md): Tauri v2 around web/dist, its own cargo
+# workspace in desktop/. `make check` runs only what needs no webkit2gtk (desktop-static:
+# rustfmt, shellcheck, the host page's node tests). desktop-check and desktop need
+# webkit2gtk 4.1 (Linux) and web/dist; scripts/desktop-docker.sh does all of it in Docker.
+.PHONY: desktop-static desktop-frontend desktop-check desktop desktop-deny desktop-docker
+TAURI ?= npx --yes @tauri-apps/cli@2.13.1
+
+desktop-static:
+	rustfmt --check --edition 2021 desktop/build.rs desktop/src/*.rs
+	shellcheck scripts/build-desktop-frontend.sh scripts/desktop-*.sh scripts/collect-desktop-bundles.sh
+	for f in desktop/frontend/*.js desktop/test/*.js; do node --check $$f || exit 1; done
+	node --test --test-reporter=dot desktop/test/*.test.js
+
+desktop-frontend:
+	scripts/build-desktop-frontend.sh
+
+desktop-check: desktop-frontend
+	cd desktop && cargo fmt -- --check
+	cd desktop && cargo clippy --locked --all-targets -- -D warnings
+	cd desktop && cargo test --locked --quiet
+
+# The installers for this OS into desktop/target/release/bundle/.
+desktop: desktop-frontend
+	cd desktop && $(TAURI) build
+
+desktop-deny:
+	cargo deny --manifest-path desktop/Cargo.toml check
+
+desktop-docker:
+	scripts/desktop-docker.sh all

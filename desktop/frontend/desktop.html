@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>Keynote Viewer</title>
+<link rel="stylesheet" href="desktop.css">
+</head>
+<body>
+<!-- Keynote Viewer (ADR 0018): the web player, unchanged, in a frame; desktop.js sets its
+     src="index.html" after listening for the player's keynote:ready. -->
+<p id="desktop-error" class="desktop-error" role="alert" hidden></p>
+<iframe id="player" title="Keynote player" allow="fullscreen" allowfullscreen></iframe>
+<script src="desktop.js"></script>
+</body>
+</html>
