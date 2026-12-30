@@ -16,7 +16,8 @@
 #   bundle  the .deb and the AppImage; checks the .deb's contents and its .desktop entry
 #   launch  starts the packaged app under Xvfb with public corpus decks (scripts/desktop-launch-test.sh)
 #   all     setup web check bundle launch
-#   clean   removes BUILD_DIR (its files belong to root, so through a container)
+#   clean   removes BUILD_DIR (its files belong to root, so through a container) and
+#           desktop/target, desktop/dist and desktop/gen
 # Environment: KEYNOTE_DESKTOP_BUILD_DIR (default target/desktop-build), KEYNOTE_DESKTOP_CPUS
 # (6; also cargo's -j), KEYNOTE_DESKTOP_BASE_IMAGE (alpine:latest). Bundles and screenshots
 # land in BUILD_DIR/out.
@@ -96,6 +97,8 @@ for step in "${steps[@]}"; do
         clean)
             as_root "rm -rf /b/rootfs /b/home /b/tmp /b/out"
             rmdir "$dir" 2>/dev/null || true
+            # What the steps wrote into the repository (cargo, Tauri), owned by you.
+            rm -rf desktop/target desktop/dist desktop/gen
             ;;
         *)
             echo "unknown step $step (setup, icons, web, check, bundle, launch, all, clean)" >&2

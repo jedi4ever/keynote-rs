@@ -98,7 +98,7 @@ that folder on a disk you choose, not in Docker's image store. Containers are ca
 
 ```sh
 KEYNOTE_DESKTOP_BUILD_DIR=/big/disk/desktop-build scripts/desktop-docker.sh all
-# steps: setup (about 2.5 GB), web, check, bundle, launch; icons; clean
+# steps: setup, web, check, bundle, launch; icons; clean
 ```
 
 `launch` (`scripts/desktop-launch-test.sh`, needs `make corpus`) starts the app under Xvfb
@@ -107,7 +107,11 @@ zipped deck (`Keynote/9/images.key`) and with a package folder (`Keynote/2/image
 AppImage with the zipped deck, and the app without a deck. Each must report the player's
 answer (`page opened: slides=6`, or `page ready`) and exit 0; a screenshot of each lands in
 `BUILD_DIR/out/launch-*.png`, next to the bundles. `clean` removes the folder (its files
-belong to root, so through a container).
+belong to root, so through a container) and `desktop/target`, `desktop/dist`, `desktop/gen`.
+
+Measured on the test box (6 CPUs): the provisioned base tree is about 1.1 GB on disk
+(compressed ZFS), cargo and npm caches 0.3 GB, `desktop/target` 1.4 GB; the `.deb` is
+2.96 MiB (a 7.1 MiB binary), the AppImage 77.5 MiB (it carries WebKitGTK).
 
 ### Signing (hooks, not active)
 
