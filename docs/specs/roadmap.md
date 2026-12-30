@@ -13,7 +13,9 @@
 | Pictures and movies: data, crops, adjusted versions, posters (24/29) | done |
 | HTML renderer (`kn html`): positioned styled text, tables, pictures, movies | done |
 | Viewer (`kn serve`): deck list, rendered decks, media with byte ranges | done |
-| Master slide content, backgrounds, shapes and fills, rotation | next |
+| Backgrounds (118/122) and master content, Keynote 6+ | done |
+| Shapes: outlines, fills, strokes; rotation | next |
+| Backgrounds and master content for Keynote 1-5 | todo |
 | Keynote 1 text styles; paragraph levels, spacing, indents | todo |
 | Sizes of auto-growing text boxes (needs text layout, i.e. the renderer) | todo |
 | Keynote 6+ merged cells (no corpus file has one), rich-text cells | todo |

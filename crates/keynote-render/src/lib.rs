@@ -7,6 +7,7 @@
 mod escape;
 mod fonts;
 mod html;
+mod html_fill;
 mod html_media;
 mod html_table;
 

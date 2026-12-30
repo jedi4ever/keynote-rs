@@ -15,23 +15,33 @@ pub(crate) fn slides(
     exists: &dyn Fn(&str) -> bool,
 ) -> Result<DeckParts, KeynoteError> {
     let data = crate::iwa_media::DataMap::read(store, exists);
-    let masters: Vec<Master> = iwa_slide_tree::master_order(store)
-        .into_iter()
-        .map(|reference| Master {
+    let mut masters = Vec::new();
+    for reference in iwa_slide_tree::master_order(store) {
+        let id = object_id(reference);
+        let content = match id {
+            Some(id) => iwa_slide_text::slide_content(store, id, limits, &data, true)?,
+            None => iwa_slide_text::SlideContent::default(),
+        };
+        masters.push(Master {
             reference,
-            name: object_id(reference).and_then(|id| name(store, id)),
-        })
-        .collect();
+            name: id.and_then(|id| name(store, id)),
+            text: content.text,
+            media: content.media,
+        });
+    }
     let mut slides = Vec::new();
     for reference in iwa_slide_tree::slide_order(store) {
         let Some(id) = object_id(reference) else {
             continue;
         };
-        let content = iwa_slide_text::slide_content(store, id, limits, &data)?;
-        let master_id = store
-            .get(id)
-            .and_then(|o| o.message(0))
+        let content = iwa_slide_text::slide_content(store, id, limits, &data, false)?;
+        let message = store.get(id).and_then(|o| o.message(0));
+        let master_id = message
+            .as_ref()
             .and_then(|s| s.message(SLIDE_MASTER_FIELD)?.varint(1));
+        let background = message
+            .as_ref()
+            .and_then(|s| crate::iwa_fill::background(store, s, &data));
         let master = master_id.and_then(|m| masters.iter().position(|x| x.reference == SlideRef::Object(m)));
         slides.push(Slide {
             reference,
@@ -39,6 +49,7 @@ pub(crate) fn slides(
             notes: content.notes,
             tables: content.tables,
             media: content.media,
+            background,
             comments: content.comments,
             master,
         });

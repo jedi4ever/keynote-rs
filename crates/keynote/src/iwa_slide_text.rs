@@ -66,12 +66,14 @@ struct Walk<'s> {
 }
 
 /// The slide's text blocks and tables (visible drawables, slide field 7, in order; groups
-/// expanded) and its note paragraphs (slide field 27 -> note -> storage).
+/// expanded) and its note paragraphs (slide field 27 -> note -> storage). For a master,
+/// `prompts_out` leaves out placeholders (their text is only a prompt).
 pub(crate) fn slide_content(
     store: &ObjectStore,
     slide_id: u64,
     limits: &Limits,
     data: &DataMap,
+    prompts_out: bool,
 ) -> Result<SlideContent, KeynoteError> {
     let Some(slide) = store.get(slide_id).and_then(|o| o.message(0)) else {
         return Ok(SlideContent::default());
@@ -83,6 +85,9 @@ pub(crate) fn slide_content(
         content: SlideContent::default(),
     };
     for drawable in references(&slide, SLIDE_DRAWABLES_FIELD) {
+        if prompts_out && store.get(drawable).and_then(|o| o.type_id()) == Some(PLACEHOLDER_TYPE) {
+            continue;
+        }
         walk.drawable(drawable, 0, (0.0, 0.0))?;
     }
     let mut content = walk.content;

@@ -2,6 +2,7 @@
 //! Slide counts go to `reports/slides.md`, slide text to `reports/text.md`; each is gated by
 //! its `reports/*-baseline.txt`.
 
+mod background_compare;
 mod comment_compare;
 mod corpus;
 mod geometry_compare;

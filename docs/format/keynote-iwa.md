@@ -83,3 +83,14 @@ Type identifiers are `MessageInfo.type`; fields are protobuf field numbers. Refe
 | Mask (3006): its drawable geometry is the visible part, relative to the picture | corpus: dir 9 `images.key` #2899 (37.5, -12.5 + 475, 397 = libetonyek's 512.5, 384.5) |
 | Movie (3007): field 1 drawable, 14 movie data id (`.mov`/`.mp4`), 15 poster picture data id, 19 media style (3016). A second kind (fields 1, 15, 19, 30, 100) has a poster but no data | private set census (counts only) |
 | 3097: an empty object referenced from drawables (fields 10, 11 of the drawable) | private set census |
+
+## Fills and masters
+
+| Fact | Source |
+| --- | --- |
+| Slide (5) field 1 -> slide style (9); style field 11 = properties, whose field 1 is the background fill; parent style in style field 1 -> field 3 | corpus: dir 6 `black.key`, dir 9 `slide-bg.key` |
+| Fill: field 1 colour, field 2 gradient {1 kind (0 linear, 1 radial), 2 stops {1 colour, 2 position, 3 inflection}, 3 opacity, 5 {2 angle in radians}}, field 3 image {2 technique (2 = tile), 4 tile size, 6 data id} | corpus: dir 9 `slide-bg.key` (libetonyek: linear / radial / bitmap) |
+| A slide without its own fill shows its master's (slide field 17 -> master's style) | corpus: 118/122 Keynote 6+ decks match libetonyek's `startSlide` fill |
+| libetonyek prints radial gradients with start and end colours swapped; an image fill whose data is not in the file becomes grey `#a8a8a8` | corpus: dir 6-9 `slide-bg.key` |
+| Masters live in `Index/TemplateSlide-*.iwa` and carry drawables (slide field 7) like slides; their placeholders are prompts | private set census (counts only) |
+| Shapes (2011) field 1 = shape {1 drawable, 2 style ref, 3 path source {1 h-flip, 2 v-flip, 5 bezier source {2 natural size, 3 path {1: elements {1 kind (1 move, 4 curve, 5 close...), 2 points}}}}}: not read yet | corpus: dir 9 `editable-shapes.key` |

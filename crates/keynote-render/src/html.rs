@@ -4,6 +4,7 @@ use keynote::{Alignment, CharStyle, Frame, Paragraph, Presentation, Size, Slide,
 
 use crate::escape::escape;
 use crate::fonts::font_css;
+use crate::html_fill::{fill_css, rgba};
 use crate::html_media::media_html;
 use crate::html_table::table_html;
 
@@ -46,10 +47,26 @@ pub fn slide_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) -> Strin
         return String::new();
     };
     let size = deck.slide_size().unwrap_or(DEFAULT_SIZE);
+    let background = slide
+        .background
+        .as_ref()
+        .map(|f| fill_css(f, url))
+        .unwrap_or_default();
     let mut out = format!(
-        "<section class=\"slide\" style=\"width:{}px;height:{}px\">",
-        size.width, size.height
+        "<section class=\"slide\" style=\"width:{}px;height:{}px;{}\">",
+        size.width,
+        size.height,
+        escape(&background)
     );
+    // The master's objects lie under the slide's own.
+    if let Some(master) = slide.master.and_then(|m| deck.masters().get(m)) {
+        for media in &master.media {
+            media_html(media, url, &mut out);
+        }
+        for block in &master.text {
+            block_html(block, &mut out);
+        }
+    }
     slide_content(slide, url, &mut out);
     out.push_str("</section>");
     out
@@ -129,16 +146,7 @@ fn run_css(style: &CharStyle) -> String {
         css.push_str("font-style:italic;");
     }
     if let Some(c) = style.color {
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let byte = |v: f64| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
-        let _ = write!(
-            css,
-            "color:rgba({},{},{},{});",
-            byte(c.red),
-            byte(c.green),
-            byte(c.blue),
-            c.alpha.clamp(0.0, 1.0)
-        );
+        let _ = write!(css, "color:{};", rgba(&c));
     }
     css
 }

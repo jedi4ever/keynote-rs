@@ -22,6 +22,8 @@ impl<'a> Masters<'a> {
             .map(|(index, m)| Master {
                 reference: SlideRef::XmlElement(index),
                 name: m.attribute("name").map(str::to_owned),
+                text: Vec::new(),
+                media: Vec::new(),
             })
             .collect();
         let ids = elements

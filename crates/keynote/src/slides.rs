@@ -21,6 +21,8 @@ pub struct Slide {
     pub tables: Vec<crate::Table>,
     /// The slide's pictures and movies, in stored order.
     pub media: Vec<crate::Media>,
+    /// The slide's background (its own, else its master's), when known.
+    pub background: Option<crate::Fill>,
     /// The slide's comments (sticky notes), in stored order.
     pub comments: Vec<Comment>,
     /// Index into [`crate::Presentation::masters`] of the master this slide is based on.
@@ -28,12 +30,17 @@ pub struct Slide {
 }
 
 /// A master slide (a layout slides are based on).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Master {
     /// Where the master is stored (an XML element index counts the masters in order).
     pub reference: SlideRef,
     /// Its name, e.g. `Title & Bullets`.
     pub name: Option<String>,
+    /// Text shown on every slide using it (text boxes and shapes; placeholders, which are
+    /// only prompts, left out). Keynote 6+ so far.
+    pub text: Vec<TextBlock>,
+    /// Pictures and movies shown on every slide using it. Keynote 6+ so far.
+    pub media: Vec<crate::Media>,
 }
 
 /// A comment on a slide.

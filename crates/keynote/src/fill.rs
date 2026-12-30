@@ -1,0 +1,39 @@
+//! How an area is painted: slide backgrounds now, shape fills later.
+
+use crate::{Color, Size};
+
+/// Linear or radial.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GradientKind {
+    /// Along a line at `angle`.
+    Linear,
+    /// From the centre outwards.
+    Radial,
+}
+
+/// A paint.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Fill {
+    /// One colour.
+    Color(Color),
+    /// A gradient: stops as (position 0.0 to 1.0, colour), angle in radians
+    /// (counter-clockwise from the x axis, as stored).
+    Gradient {
+        /// Linear or radial.
+        kind: GradientKind,
+        /// Colour stops in order.
+        stops: Vec<(f64, Color)>,
+        /// Direction of a linear gradient.
+        angle: f64,
+    },
+    /// A picture: `entry` is the package entry; `tile` repeats it at `size`, otherwise it
+    /// is scaled to the area.
+    Image {
+        /// The picture's package entry, when stored.
+        entry: Option<String>,
+        /// Repeat the picture.
+        tile: bool,
+        /// Tile size in points, when stored.
+        size: Option<Size>,
+    },
+}

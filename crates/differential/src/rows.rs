@@ -17,6 +17,7 @@ pub(crate) struct Rows {
     geometry: Vec<(String, PathBuf, geometry_compare::Verdict, Option<String>)>,
     styles: Vec<(String, PathBuf, bool, Option<String>)>,
     media: Vec<crate::media_compare::MediaRow>,
+    backgrounds: Vec<crate::media_compare::MediaRow>,
 }
 
 impl Rows {
@@ -35,6 +36,10 @@ impl Rows {
             let theirs = crate::oracle_media::oracle_media(&path);
             if let Some((same, example)) = theirs.and_then(|t| crate::media_compare::compare_deck(deck, &t)) {
                 self.media.push((folder.clone(), path.clone(), same, example));
+            }
+            if let Some((same, example)) = crate::background_compare::compare_deck(deck, &path) {
+                self.backgrounds
+                    .push((folder.clone(), path.clone(), same, example));
             }
         }
         self.slides.push(Row {
@@ -145,6 +150,18 @@ impl Rows {
                 crate::media_compare::write(Path::new("reports/media.md"), &self.media),
                 self.media.iter().filter(|r| r.2).count(),
                 "media",
+            ),
+            (
+                "background",
+                crate::media_compare::write_titled(
+                    Path::new("reports/backgrounds.md"),
+                    "Slide backgrounds vs libetonyek",
+                    "Keynote 6+ files; per slide the fill kind and its colours (or picture hash).",
+                    "backgrounds",
+                    &self.backgrounds,
+                ),
+                self.backgrounds.iter().filter(|r| r.2).count(),
+                "backgrounds",
             ),
         ];
         let mut ok = true;

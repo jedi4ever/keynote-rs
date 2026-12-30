@@ -1,0 +1,86 @@
+//! Keynote 6+ fills and slide backgrounds (facts: `docs/format/keynote-iwa.md`, "Fills").
+
+use iwork_core::protobuf::Message;
+use iwork_core::ObjectStore;
+
+use crate::iwa_media::DataMap;
+use crate::{Color, Fill, GradientKind, Size};
+
+const SLIDE_STYLE_TYPE: u32 = 9;
+const SLIDE_STYLE_FIELD: u32 = 1;
+const SLIDE_MASTER_FIELD: u32 = 17;
+const MAX_PARENTS: usize = 32;
+
+/// A colour `{1: model, 3: r, 4: g, 5: b, 6: a}` (floats).
+pub(crate) fn color(message: &Message<'_>) -> Option<Color> {
+    let channel = |field: u32| message.float(field).map(f64::from);
+    Some(Color {
+        red: channel(3)?,
+        green: channel(4)?,
+        blue: channel(5)?,
+        alpha: channel(6).unwrap_or(1.0),
+    })
+}
+
+/// A fill `{1: colour | 2: gradient | 3: image}`. Gradient: 1 kind (0 linear, 1 radial),
+/// 2 stops {1 colour, 2 position}, 5 {2 angle}. Image: 2 technique (2 = tile), 4 size,
+/// 6 data id.
+pub(crate) fn fill(message: &Message<'_>, data: &DataMap) -> Option<Fill> {
+    if let Some(c) = message.message(1) {
+        return color(&c).map(Fill::Color);
+    }
+    if let Some(g) = message.message(2) {
+        let kind = if g.varint(1) == Some(1) {
+            GradientKind::Radial
+        } else {
+            GradientKind::Linear
+        };
+        let stops = g
+            .repeated_messages(2)
+            .filter_map(|s| Some((f64::from(s.float(2).unwrap_or(0.0)), color(&s.message(1)?)?)))
+            .collect();
+        let angle = g.message(5).and_then(|a| a.float(2)).map_or(0.0, f64::from);
+        return Some(Fill::Gradient { kind, stops, angle });
+    }
+    let image = message.message(3)?;
+    let size = image
+        .message(4)
+        .and_then(|s| Size::checked(f64::from(s.float(1)?), f64::from(s.float(2)?)));
+    Some(Fill::Image {
+        entry: data.entry(&image, 6),
+        tile: image.varint(2) == Some(2),
+        size,
+    })
+}
+
+/// The fill of a slide style or its parents (style field 1 -> field 3).
+fn style_fill(store: &ObjectStore, style: Option<u64>, data: &DataMap) -> Option<Fill> {
+    let mut next = style;
+    for _ in 0..MAX_PARENTS {
+        let message = store
+            .get(next?)
+            .filter(|o| o.type_id() == Some(SLIDE_STYLE_TYPE))?
+            .message(0)?;
+        if let Some(fill) = message
+            .message(11)
+            .and_then(|p| p.message(1))
+            .and_then(|f| fill(&f, data))
+        {
+            return Some(fill);
+        }
+        next = message
+            .message(1)
+            .and_then(|b| b.message(3))
+            .and_then(|r| r.varint(1));
+    }
+    None
+}
+
+/// A slide's background: its slide style (field 1), else its master's.
+pub(crate) fn background(store: &ObjectStore, slide: &Message<'_>, data: &DataMap) -> Option<Fill> {
+    let reference = |m: &Message<'_>, field: u32| m.message(field).and_then(|r| r.varint(1));
+    style_fill(store, reference(slide, SLIDE_STYLE_FIELD), data).or_else(|| {
+        let master = store.get(reference(slide, SLIDE_MASTER_FIELD)?)?.message(0)?;
+        style_fill(store, reference(&master, SLIDE_STYLE_FIELD), data)
+    })
+}

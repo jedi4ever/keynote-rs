@@ -4,7 +4,7 @@
 use iwork_core::protobuf::Message;
 use iwork_core::ObjectStore;
 
-use crate::{Alignment, CharStyle, Color, Paragraph};
+use crate::{Alignment, CharStyle, Paragraph};
 
 const PARAGRAPH_STYLE_TYPE: u32 = 2022;
 const CHARACTER_STYLE_TYPE: u32 = 2021;
@@ -44,16 +44,6 @@ fn chain(store: &ObjectStore, id: Option<u64>, type_id: u32) -> Vec<Message<'_>>
     out
 }
 
-fn color(message: &Message<'_>) -> Option<Color> {
-    let channel = |field: u32| message.float(field).map(f64::from);
-    Some(Color {
-        red: channel(3)?,
-        green: channel(4)?,
-        blue: channel(5)?,
-        alpha: channel(6).unwrap_or(1.0),
-    })
-}
-
 /// Fills unset properties of `style` from character properties (style field 11).
 fn fill(style: &mut CharStyle, styles: &[Message<'_>]) {
     for props in styles.iter().filter_map(|s| s.message(11)) {
@@ -61,7 +51,9 @@ fn fill(style: &mut CharStyle, styles: &[Message<'_>]) {
         style.italic = style.italic.or_else(|| props.varint(2).map(|v| v != 0));
         style.size = style.size.or_else(|| props.float(3).map(f64::from));
         style.font = style.font.take().or_else(|| props.string(5).map(str::to_owned));
-        style.color = style.color.or_else(|| props.message(7).as_ref().and_then(color));
+        style.color = style
+            .color
+            .or_else(|| props.message(7).as_ref().and_then(crate::iwa_fill::color));
     }
 }
 
