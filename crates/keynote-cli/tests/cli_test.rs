@@ -55,6 +55,7 @@ fn info_and_dump_read_an_iwa_deck() {
         info.contains("generation: iwa") && info.contains("objects: 2"),
         "{info}"
     );
+    assert!(info.contains("slides: 0"), "no show object, so no slides: {info}");
     let (code, dump) = kn(&["dump", "--type", "2001", "--fields", file]);
     assert_eq!(code, 0);
     assert!(
