@@ -72,6 +72,7 @@ mod tests {
             skipped: false,
             thumbnail: None,
             order: Vec::new(),
+            charts: Vec::new(),
         }
     }
 

@@ -34,8 +34,10 @@ pub struct Slide {
     /// Keynote's own small picture of the slide (a package entry), when stored.
     pub thumbnail: Option<String>,
     /// Drawing order of shapes, pictures, text and tables, back to front; empty when not
-    /// known (then: shapes, media, text, tables).
+    /// known (then: shapes, media, text, tables, charts).
     pub order: Vec<Layer>,
+    /// The slide's charts, in stored order.
+    pub charts: Vec<crate::Chart>,
 }
 
 /// One object in a slide's drawing order: an index into the slide's list of that kind.
@@ -49,6 +51,8 @@ pub enum Layer {
     Text(usize),
     /// `tables[i]`.
     Table(usize),
+    /// `charts[i]`.
+    Chart(usize),
 }
 
 /// A master slide (a layout slides are based on).

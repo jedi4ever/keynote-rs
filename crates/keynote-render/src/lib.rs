@@ -22,12 +22,20 @@
 //! The guide is `docs/library.md`.
 #![warn(missing_docs)]
 
+mod chart_plot;
+mod chart_scale;
+mod chart_svg;
 mod entries;
 mod escape;
 mod export;
 mod export_options;
 mod fonts;
 mod html;
+mod html_chart;
+mod html_chart_bars;
+mod html_chart_lines;
+mod html_chart_paint;
+mod html_chart_pie;
 mod html_fill;
 mod html_folder;
 mod html_line_end;
@@ -39,6 +47,7 @@ mod html_shape;
 mod html_table;
 mod html_text_box;
 mod markdown;
+mod markdown_chart;
 mod media_page;
 mod presentation_ext;
 mod single_file;

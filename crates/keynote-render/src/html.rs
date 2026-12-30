@@ -26,6 +26,7 @@ width:min(calc(100cqw - 32px),calc((100cqh - 32px) * var(--r)))}\
 .media{position:absolute;overflow:hidden}.shape{position:absolute;pointer-events:none}.shape-fill,.shape svg{position:absolute;left:0;top:0;width:100%;height:100%}.shape svg{overflow:visible}.media img,.media video{position:absolute;object-fit:fill}\
 table.kn{position:absolute;border-collapse:collapse;table-layout:fixed}\
 table.kn td{border:1px solid #999;padding:2px 4px;font-size:14px;overflow:hidden}\
+.chart{position:absolute}.chart svg{position:absolute;left:0;top:0;overflow:visible}\
 ";
 
 /// One slide: a `div.frame` (id `sN`, N from 1) holding the scaled `section.slide` and,
@@ -61,6 +62,7 @@ pub fn slide_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) -> Strin
             &master.media,
             &master.text,
             &[],
+            &[],
             url,
             &mut out,
         );
@@ -87,18 +89,21 @@ fn slide_content(slide: &Slide, url: &dyn Fn(&str) -> String, out: &mut String) 
         &slide.media,
         &slide.text,
         &slide.tables,
+        &slide.charts,
         url,
         out,
     );
 }
 
-/// Objects in drawing order when known, else shapes, media, text, tables.
+/// Objects in drawing order when known, else shapes, media, text, tables, charts.
+#[allow(clippy::too_many_arguments)] // one list per kind of object, as on `Slide`
 fn layers(
     order: &[Layer],
     shapes: &[keynote::Shape],
     media: &[keynote::Media],
     text: &[TextBlock],
     tables: &[keynote::Table],
+    charts: &[keynote::Chart],
     url: &dyn Fn(&str) -> String,
     out: &mut String,
 ) {
@@ -109,6 +114,7 @@ fn layers(
             .chain((0..media.len()).map(Layer::Media))
             .chain((0..text.len()).map(Layer::Text))
             .chain((0..tables.len()).map(Layer::Table))
+            .chain((0..charts.len()).map(Layer::Chart))
             .collect();
         &fallback
     } else {
@@ -123,6 +129,10 @@ fn layers(
             Layer::Media(i) => media.get(i).iter().for_each(|m| media_html(m, url, out)),
             Layer::Text(i) => text.get(i).iter().for_each(|b| block_html(b, out)),
             Layer::Table(i) => tables.get(i).iter().for_each(|t| out.push_str(&table_html(t))),
+            Layer::Chart(i) => charts
+                .get(i)
+                .iter()
+                .for_each(|c| crate::html_chart::chart_html(c, url, out)),
         }
     }
 }

@@ -11,6 +11,8 @@
 
 mod apxl_bullets;
 mod apxl_cell_value;
+mod apxl_chart;
+mod apxl_chart_style;
 mod apxl_drawables;
 mod apxl_geometry;
 mod apxl_list;
@@ -26,12 +28,16 @@ mod apxl_styles;
 mod apxl_tables;
 mod apxl_text;
 pub mod calendar;
+mod chart;
+mod chart_fill;
 mod deck_parts;
 mod error;
 mod fill;
 mod generation;
 mod geometry;
 mod iwa_cell_record;
+mod iwa_chart;
+mod iwa_chart_style;
 mod iwa_deck;
 mod iwa_fill;
 mod iwa_geometry;
@@ -68,6 +74,7 @@ mod text_style;
 mod xml_tree;
 
 pub use calendar::calendar;
+pub use chart::{Chart, ChartKind, ChartSeries, ChartStyle, ValueAxis};
 pub use error::KeynoteError;
 pub use fill::{Fill, GradientKind, PictureScale};
 pub use generation::Generation;

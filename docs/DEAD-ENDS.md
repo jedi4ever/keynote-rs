@@ -19,3 +19,13 @@ Failed approaches, each as *tried / observed / why*. ## `sf:br` as `\n`, then sp
 - Why: the distances are measured on the square box and the points then moved onto the
   corner arcs from their centres; that matches libetonyek's four public callouts aimed at the
   centre within 0.05 pt.
+
+## 3D chart colours from the texture package's diffuse colour
+
+- Tried: paint Keynote 5 3D charts with `SFCTextureBaseDiffuse{Red,Green,Blue}Key` of the
+  series' `SFC3DColumnFillProperty` texture package.
+- Observed: the diffuse colours are 0.9 or 1.0 grey for every series in dir 5
+  `charts.key`; the look of Keynote's 3D bars (stone, dark and light) comes from the layer
+  pictures (`theme-files/stone_marble_*.jpg`), which Keynote 5 does not store.
+- Why: the diffuse colour only tints the picture. 3D charts are drawn flat with their 2D
+  paint instead (ADR 0023).
