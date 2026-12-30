@@ -9,9 +9,10 @@ pub(crate) fn font_css(postscript: &str) -> String {
     let family = spaced(base);
     let variant = variant.to_ascii_lowercase();
     let mut css = format!(
-        "font-family:'{}','{}',{};",
+        "font-family:'{}','{}',{}{};",
         clean(postscript),
         clean(&family),
+        metric_twins(&family),
         generic(&family)
     );
     let weights = [
@@ -56,6 +57,23 @@ fn clean(name: &str) -> String {
         .collect()
 }
 
+/// Free fonts with the same widths as common Mac fonts, tried before the generic family so
+/// text wraps as in Keynote where the Mac font is missing (Linux, Windows).
+fn metric_twins(family: &str) -> &'static str {
+    let twins: [(&str, &str); 6] = [
+        ("Helvetica", "'Arial','Liberation Sans','Arimo',"),
+        ("Arial", "'Liberation Sans','Arimo',"),
+        ("Gill Sans", "'Gill Sans MT','Lato',"),
+        ("Times", "'Liberation Serif','Tinos',"),
+        ("Courier", "'Liberation Mono','Cousine',"),
+        ("Avenir", "'Nunito Sans','Lato',"),
+    ];
+    twins
+        .iter()
+        .find(|(name, _)| family.contains(name))
+        .map_or("", |(_, css)| css)
+}
+
 fn generic(family: &str) -> &'static str {
     let serif = [
         "Times",
@@ -86,19 +104,19 @@ mod tests {
     fn splits_postscript_names() {
         assert_eq!(
             font_css("GillSans-BoldItalic"),
-            "font-family:'GillSans-BoldItalic','Gill Sans',sans-serif;font-weight:700;font-style:italic;"
+            "font-family:'GillSans-BoldItalic','Gill Sans','Gill Sans MT','Lato',sans-serif;font-weight:700;font-style:italic;"
         );
         assert_eq!(
             font_css("HelveticaNeue"),
-            "font-family:'HelveticaNeue','Helvetica Neue',sans-serif;"
+            "font-family:'HelveticaNeue','Helvetica Neue','Arial','Liberation Sans','Arimo',sans-serif;"
         );
         assert_eq!(
             font_css("TimesNewRomanPSMT"),
-            "font-family:'TimesNewRomanPSMT','Times New Roman',serif;"
+            "font-family:'TimesNewRomanPSMT','Times New Roman','Liberation Serif','Tinos',serif;"
         );
         assert_eq!(
             font_css("Helvetica-Light"),
-            "font-family:'Helvetica-Light','Helvetica',sans-serif;font-weight:300;"
+            "font-family:'Helvetica-Light','Helvetica','Arial','Liberation Sans','Arimo',sans-serif;font-weight:300;"
         );
     }
 }
