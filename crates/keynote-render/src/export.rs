@@ -129,7 +129,7 @@ pub fn print_html(
 }
 
 /// The package entries the slides at `indices` load (their media, their masters' media,
-/// background pictures and thumbnails).
+/// shape, table cell and background pictures and thumbnails).
 #[must_use]
 pub fn used_entries_for(deck: &Presentation, indices: &[usize]) -> BTreeSet<String> {
     let mut entries = BTreeSet::new();
@@ -146,8 +146,10 @@ pub fn used_entries_for(deck: &Presentation, indices: &[usize]) -> BTreeSet<Stri
             .shapes
             .iter()
             .chain(master.into_iter().flat_map(|m| m.shapes.iter()));
+        let cells = slide.tables.iter().flat_map(|t| t.cells.iter());
         for fill in shapes
             .filter_map(|s| s.fill.as_ref())
+            .chain(cells.filter_map(|c| c.fill.as_ref()))
             .chain(slide.background.as_ref())
         {
             if let Fill::Image {

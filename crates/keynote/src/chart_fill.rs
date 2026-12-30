@@ -6,6 +6,7 @@ use crate::Fill;
 /// Keynote 5 files name their charts' theme pictures (`Charts/Fills/Images/...`) without
 /// storing them; such a fill paints with the series' own colour instead.
 pub(crate) fn drop_missing_pictures(parts: &mut DeckParts, exists: &dyn Fn(&str) -> bool) {
+    crate::table_style::drop_missing_pictures(&mut parts.slides, exists);
     let series = parts
         .slides
         .iter_mut()

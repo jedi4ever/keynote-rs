@@ -37,7 +37,8 @@ fn properties(store: &ObjectStore, id: Option<u64>) -> Vec<Message<'_>> {
     out
 }
 
-fn stroke(message: &Message<'_>) -> Option<Stroke> {
+/// A stroke (also a table cell border); `None` for the empty pattern or no width.
+pub(crate) fn stroke(message: &Message<'_>) -> Option<Stroke> {
     // Pattern `{1: type (0 dashed, 1 solid, 2 none), 3: dash count, 4: dashes}`.
     let pattern = message.message(6);
     let kind = pattern.as_ref().and_then(|p| p.varint(1)).unwrap_or(1);

@@ -59,11 +59,7 @@ mod tests {
     use crate::{Cell, CellValue, Table};
 
     fn cell(value: CellValue) -> Cell {
-        Cell {
-            value,
-            row_span: 1,
-            column_span: 1,
-        }
+        Cell::spanning(value, 1, 1)
     }
 
     #[test]
@@ -78,6 +74,7 @@ mod tests {
                 cell(CellValue::Duration(90.0)),
             ],
             frame: None,
+            style: crate::TableStyle::default(),
         };
         assert_eq!(table.to_tsv(), "a b c\t2.5\n2001-01-01T00:00:00Z\t90s\n");
         assert_eq!(table.row(1).map(<[Cell]>::len), Some(2));

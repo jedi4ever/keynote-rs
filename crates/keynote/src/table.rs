@@ -31,6 +31,33 @@ pub struct Cell {
     pub row_span: u32,
     /// Columns spanned, at least 1.
     pub column_span: u32,
+    /// The cell's background (own style, else its area's, else banded rows), when known.
+    pub fill: Option<crate::Fill>,
+    /// Text properties of the cell's style (its area's, or its own), as far as read.
+    pub text_style: crate::CharStyle,
+    /// Paragraph alignment of the cell's style, when read.
+    pub alignment: Option<crate::Alignment>,
+}
+
+impl Cell {
+    /// An unmerged, unstyled cell holding `value`.
+    #[must_use]
+    pub fn new(value: CellValue) -> Self {
+        Self::spanning(value, 1, 1)
+    }
+
+    /// An unstyled cell holding `value`, spanning `row_span` x `column_span` cells.
+    #[must_use]
+    pub fn spanning(value: CellValue, row_span: u32, column_span: u32) -> Self {
+        Self {
+            value,
+            row_span,
+            column_span,
+            fill: None,
+            text_style: crate::CharStyle::default(),
+            alignment: None,
+        }
+    }
 }
 
 /// A table: `rows` x `columns` cells in row-major order.
@@ -44,9 +71,22 @@ pub struct Table {
     pub cells: Vec<Cell>,
     /// Where the table sits on the slide, when known.
     pub frame: Option<crate::Frame>,
+    /// Header areas, sizes and grid lines, as far as read.
+    pub style: crate::TableStyle,
 }
 
 impl Table {
+    /// Sets the grid lines, without the segments inside merged cells.
+    pub(crate) fn set_lines(&mut self, mut lines: crate::GridLines) {
+        for (index, cell) in self.cells.iter().enumerate() {
+            let (row, column) = (index / self.columns.max(1), index % self.columns.max(1));
+            if cell.value != CellValue::Covered {
+                lines.clear_inside(row, column, cell.row_span as usize, cell.column_span as usize);
+            }
+        }
+        self.style.lines = Some(lines);
+    }
+
     /// The cell at `row`, `column` (0-based).
     #[must_use]
     pub fn cell(&self, row: usize, column: usize) -> Option<&Cell> {
@@ -79,11 +119,7 @@ impl TableGrid {
         if count == 0 {
             return Ok(None);
         }
-        let blank = Cell {
-            value: fill.clone(),
-            row_span: 1,
-            column_span: 1,
-        };
+        let blank = Cell::new(fill.clone());
         let cells = vec![blank; rows * columns];
         Ok(Some(Self {
             table: Table {
@@ -91,6 +127,7 @@ impl TableGrid {
                 columns,
                 cells,
                 frame: None,
+                style: crate::TableStyle::default(),
             },
         }))
     }

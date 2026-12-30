@@ -30,6 +30,7 @@ const DECIMAL: u32 = 0x1;
 const DOUBLE: u32 = 0x2;
 const SECONDS: u32 = 0x4;
 const STRING_ID: u32 = 0x8;
+const CELL_STYLE_ID: u32 = 0x20;
 const HEADER: usize = 12;
 
 /// A decoded record: the value, or the string-table key a text cell refers to.
@@ -39,9 +40,8 @@ pub(crate) enum Record {
     Text(u32),
 }
 
-/// Decodes one record; `None` for a malformed record (short, unknown flag bits, other
-/// storage version). Formula placeholders, errors and rich text are [`CellValue::Unread`].
-pub(crate) fn decode(record: &[u8]) -> Option<Record> {
+/// The header flags of a well-formed version-5 record whose flagged fields are all present.
+fn checked_flags(record: &[u8]) -> Option<u32> {
     let header = record.get(..HEADER)?;
     if header[0] != 5 {
         return None;
@@ -58,19 +58,48 @@ pub(crate) fn decode(record: &[u8]) -> Option<Record> {
             .filter(|f| flags & f.0 != 0)
             .map(|f| f.1)
             .sum::<usize>();
-    if record.len() < length {
+    (record.len() >= length).then_some(flags)
+}
+
+/// The bytes of optional field `bit` in a record checked by [`checked_flags`].
+fn field(record: &[u8], flags: u32, bit: u32) -> Option<&[u8]> {
+    let before: usize = FIELDS
+        .iter()
+        .take_while(|f| f.0 != bit)
+        .filter(|f| flags & f.0 != 0)
+        .map(|f| f.1)
+        .sum();
+    let size = FIELDS.iter().find(|f| f.0 == bit)?.1;
+    (flags & bit != 0).then(|| &record[HEADER + before..HEADER + before + size])
+}
+
+/// The cell style key (flag `0x20`, a key into the data store's style table), if any.
+pub(crate) fn cell_style_key(record: &[u8]) -> Option<u32> {
+    let flags = checked_flags(record)?;
+    Some(u32::from_le_bytes(
+        field(record, flags, CELL_STYLE_ID)?.try_into().ok()?,
+    ))
+}
+
+/// The cell style key of a pre-BNC (version 4) record: a 12-byte header with flags at 4-7;
+/// only records whose flags are exactly `0x2` (a cell style key at 12-15) are read.
+pub(crate) fn v4_cell_style_key(record: &[u8]) -> Option<u32> {
+    let header = record.get(..HEADER)?;
+    let flags = u32::from_le_bytes(header[4..8].try_into().ok()?);
+    if header[0] != 4 || flags != 0x2 {
         return None;
     }
-    let field = |bit: u32| -> Option<&[u8]> {
-        let before: usize = FIELDS
-            .iter()
-            .take_while(|f| f.0 != bit)
-            .filter(|f| flags & f.0 != 0)
-            .map(|f| f.1)
-            .sum();
-        let size = FIELDS.iter().find(|f| f.0 == bit)?.1;
-        (flags & bit != 0).then(|| &record[HEADER + before..HEADER + before + size])
-    };
+    Some(u32::from_le_bytes(
+        record.get(HEADER..HEADER + 4)?.try_into().ok()?,
+    ))
+}
+
+/// Decodes one record; `None` for a malformed record (short, unknown flag bits, other
+/// storage version). Formula placeholders, errors and rich text are [`CellValue::Unread`].
+pub(crate) fn decode(record: &[u8]) -> Option<Record> {
+    let flags = checked_flags(record)?;
+    let header = &record[..HEADER];
+    let field = |bit: u32| field(record, flags, bit);
     let double = |bytes: &[u8]| bytes.try_into().ok().map(f64::from_le_bytes);
     let value = match header[1] {
         0 => Record::Value(CellValue::Empty),
@@ -102,7 +131,7 @@ fn decimal128(bytes: &[u8]) -> Option<f64> {
 
 #[cfg(test)]
 mod tests {
-    use super::{decimal128, decode, Record};
+    use super::{cell_style_key, decimal128, decode, v4_cell_style_key, Record};
     use crate::CellValue;
 
     fn record(kind: u8, flags: u32, payload: &[u8]) -> Vec<u8> {
@@ -126,6 +155,15 @@ mod tests {
         assert_eq!(decode(&number), Some(Record::Value(CellValue::Number(12.5))));
         let truth = record(6, 0x2, &1.0f64.to_le_bytes());
         assert_eq!(decode(&truth), Some(Record::Value(CellValue::Bool(true))));
+        // corpus: dir 9 table-borders-colors.key, an empty cell with cell style key 2
+        let styled = record(0, 0x20, &[2, 0, 0, 0]);
+        assert_eq!(cell_style_key(&styled), Some(2));
+        assert_eq!(cell_style_key(&text), None);
+        // corpus: dir 6 table-borders-colors.key, a pre-BNC record with cell style key 2
+        let old = [4, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0];
+        assert_eq!(v4_cell_style_key(&old), Some(2));
+        assert_eq!(v4_cell_style_key(&old[..12]), None, "key cut off");
+        assert_eq!(v4_cell_style_key(&[4; 16]), None, "other flags");
     }
 
     #[test]

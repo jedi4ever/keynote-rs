@@ -6,7 +6,8 @@ use std::collections::HashMap;
 use iwork_core::protobuf::Message;
 use iwork_core::{Limits, ObjectStore};
 
-use crate::iwa_cell_record::{decode, Record};
+use crate::iwa_cell_record::{cell_style_key, decode, v4_cell_style_key, Record};
+use crate::iwa_media::DataMap;
 use crate::table::TableGrid;
 use crate::{Cell, CellValue, KeynoteError, Table};
 
@@ -29,6 +30,7 @@ fn reference(message: &Message<'_>, field: u32) -> Option<u64> {
 pub(crate) fn read_table(
     store: &ObjectStore,
     info_id: u64,
+    data_map: &DataMap,
     limits: &Limits,
 ) -> Result<Option<Table>, KeynoteError> {
     let model = payload(store, info_id, TABLE_INFO_TYPE)
@@ -45,8 +47,11 @@ pub(crate) fn read_table(
         return Ok(None);
     };
     let Some(data) = model.message(4) else {
-        return Ok(Some(grid.finish()));
+        let mut table = grid.finish();
+        crate::iwa_table_style::apply(store, &model, &[], data_map, &mut table);
+        return Ok(Some(table));
     };
+    let mut styled = Vec::new();
     let strings = string_table(store, reference(&data, 4));
     let tiles = data
         .message(3)
@@ -67,12 +72,14 @@ pub(crate) fn read_table(
             let Some(row) = row else {
                 return Ok(None);
             };
-            if place_row(&mut grid, row, &row_info, &strings).is_none() {
+            if place_row(&mut grid, row, &row_info, &strings, &mut styled).is_none() {
                 return Ok(None);
             }
         }
     }
-    Ok(Some(grid.finish()))
+    let mut table = grid.finish();
+    crate::iwa_table_style::apply(store, &model, &styled, data_map, &mut table);
+    Ok(Some(table))
 }
 
 /// `TableDataList` entries `{key = 1, string = 3}`.
@@ -86,25 +93,16 @@ fn string_table(store: &ObjectStore, list: Option<u64>) -> HashMap<u64, String> 
         .collect()
 }
 
-/// One `TileRowInfo`: records in field 6, signed 16-bit offsets per column in field 7
-/// (-1 = no record), times 4 when field 8 (wide offsets) is set. Rows without field 6
-/// (pre-BNC storage only) are left unread.
-fn place_row(
-    grid: &mut TableGrid,
-    row: usize,
-    info: &Message<'_>,
-    strings: &HashMap<u64, String>,
-) -> Option<()> {
-    let (Some(buffer), Some(offsets)) = (info.bytes(6), info.bytes(7)) else {
-        return grid.fill_row(row, &CellValue::Unread);
-    };
-    let scale = if info.varint(8).unwrap_or(0) != 0 { 4 } else { 1 };
+/// The records of one row: (column, bytes) from a buffer and signed 16-bit offsets per
+/// column (-1 = no record) times `scale`; a record runs to the next larger offset.
+fn row_records<'b>(buffer: &'b [u8], offsets: &[u8], scale: usize) -> Vec<(usize, &'b [u8])> {
     let starts: Vec<Option<usize>> = offsets
         .as_chunks::<2>()
         .0
         .iter()
         .map(|b| usize::try_from(i16::from_le_bytes(*b)).ok().map(|o| o * scale))
         .collect();
+    let mut out = Vec::new();
     for (column, start) in starts.iter().enumerate() {
         let Some(start) = *start else {
             continue;
@@ -115,7 +113,35 @@ fn place_row(
             .copied()
             .find(|e| *e > start)
             .unwrap_or(buffer.len());
-        let value = match buffer.get(start..end).and_then(decode) {
+        out.extend(buffer.get(start..end).map(|r| (column, r)));
+    }
+    out
+}
+
+/// One `TileRowInfo` (cell style keys go to `styled`): records in field 6, offsets in field
+/// 7, times 4 when field 8 (wide offsets) is set. Rows without field 6 (pre-BNC storage
+/// only, fields 3 / 4) are left unread but give their cell style keys.
+fn place_row(
+    grid: &mut TableGrid,
+    row: usize,
+    info: &Message<'_>,
+    strings: &HashMap<u64, String>,
+    styled: &mut Vec<(usize, usize, u32)>,
+) -> Option<()> {
+    let (Some(buffer), Some(offsets)) = (info.bytes(6), info.bytes(7)) else {
+        if let (Some(buffer), Some(offsets)) = (info.bytes(3), info.bytes(4)) {
+            for (column, record) in row_records(buffer, offsets, 1) {
+                styled.extend(v4_cell_style_key(record).map(|key| (row, column, key)));
+            }
+        }
+        return grid.fill_row(row, &CellValue::Unread);
+    };
+    let scale = if info.varint(8).unwrap_or(0) != 0 { 4 } else { 1 };
+    for (column, record) in row_records(buffer, offsets, scale) {
+        if let Some(key) = cell_style_key(record) {
+            styled.push((row, column, key));
+        }
+        let value = match decode(record) {
             Some(Record::Value(value)) => value,
             Some(Record::Text(key)) => strings
                 .get(&u64::from(key))
@@ -124,15 +150,7 @@ fn place_row(
             None => CellValue::Unread,
         };
         if value != CellValue::Empty {
-            grid.place(
-                row,
-                column,
-                Cell {
-                    value,
-                    row_span: 1,
-                    column_span: 1,
-                },
-            )?;
+            grid.place(row, column, Cell::spanning(value, 1, 1))?;
         }
     }
     Some(())

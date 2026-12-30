@@ -172,7 +172,7 @@ impl Walk<'_> {
                 None
             }
             Some(TABLE_INFO_TYPE) => {
-                let table = iwa_table::read_table(self.store, id, self.limits)?;
+                let table = iwa_table::read_table(self.store, id, self.data, self.limits)?;
                 let frame = iwa_geometry::drawable_frame(&message).map(|f| iwa_geometry::shifted(f, offset));
                 if let Some(table) = table {
                     crate::iwa_slide_parts::push_table(&mut self.content, Table { frame, ..table });

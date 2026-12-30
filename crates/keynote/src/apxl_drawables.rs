@@ -80,7 +80,7 @@ impl Context<'_, '_> {
     ) -> Result<(), KeynoteError> {
         if matches!(drawable.name.as_str(), "tabular-info" | "table-info") {
             let frame = own_frame(drawable, self.ids);
-            let table = apxl_tables::read_table(drawable, self.limits)?;
+            let table = apxl_tables::read_table(drawable, self)?;
             out.extend(table.map(|t| Table { frame, ..t }));
             return Ok(());
         }

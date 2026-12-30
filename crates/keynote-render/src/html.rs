@@ -144,7 +144,10 @@ fn layers(
                 .for_each(|s| crate::html_shape::shape_html(s, url, out)),
             Layer::Media(i) => media.get(i).iter().for_each(|m| media_html(m, url, out)),
             Layer::Text(i) => text.get(i).iter().for_each(|b| block_html(b, out)),
-            Layer::Table(i) => tables.get(i).iter().for_each(|t| out.push_str(&table_html(t))),
+            Layer::Table(i) => tables
+                .get(i)
+                .iter()
+                .for_each(|t| out.push_str(&table_html(t, url))),
             Layer::Chart(i) => charts
                 .get(i)
                 .iter()

@@ -40,6 +40,28 @@ Type identifiers are `MessageInfo.type`; fields are protobuf field numbers. Refe
 | String table entries: `{1: key, 2: refcount, 3: string}` | cupertino 14.3; corpus |
 | Merges are formulas in the model's merge owner (field 47), not the merge region map | cupertino 14.4; not read yet |
 
+## Table styles
+
+Read by `iwa_table_style.rs` and `iwa_table_strokes.rs`; checked against Keynote's previews
+(`preview.jpg`) and libetonyek's `openTableCell` (`reports/cell-styles.md`).
+
+| Fact | Source |
+| --- | --- |
+| Model field 9 = header rows, 10 = header columns, 11 = footer rows; 3 = table style (6003); 18-21 = cell styles (6004) of body, header row, header column, footer; 16 / 17 = default row height / column width (doubles) | cupertino 14.1; corpus: dir 9 `table-borders-colors.key` (9 = 10 = 1) |
+| Model fields 24-27 = paragraph styles (2022) of body, header row, header column, footer cells | corpus: dir 9 `table-borders-colors.key` (25 = 26 = the bold white style libetonyek prints for the header row and column) |
+| Data store field 1 `{2: bucket}` = row sizes, field 2 = column sizes: header bucket (6006) entries `{1: index, 2: size}` | corpus: dir 9 `table-borders-colors.key` (5 x 113.6 = 568, 4 x 206 = 824, the frame) |
+| Record flag `0x20` = cell style key into the data store's style table (field 5, entries `{1: key, 4: style}`) | cupertino 14.2, 14.6; corpus: dir 9 `table-borders-colors.key` (keys 1-3 = brown, yellow, picture cells) |
+| Pre-BNC rows (no field 6) keep version-4 records in field 3 with i16 byte offsets in field 4: a 12-byte header (`04`, type, flags u32 at 4-7), flag `0x2` = cell style key at 12-15 | corpus: dir 6 `table-borders-colors.key` (keys 2, 1, 3 = brown, yellow, picture as libetonyek and the preview show) |
+| Cell style (6004): parent in field 1 -> 3; properties in field 11: 1 fill (as other fills; an empty fill message is "no fill"), 8 vertical alignment, 9 padding, 10-13 top / right / bottom / left strokes | cupertino 14.6; corpus: dir 8 `group_complex.key` (empty body fill, libetonyek prints none) |
+| A cell's fill: its own cell style, else its area's; header rows win over header columns at the corner | corpus: dir 9 `table-borders-colors.key` (corner = header row colour in preview and libetonyek) |
+| Table style (6003) properties: 1 banded rows, 2 banded fill; Keynote fills the second, fourth, ... body row | cupertino 14.6; corpus: dir 9 `table-borders-colors.key`, dir 8 `group_complex.key` previews (libetonyek bands the first body row: `docs/learnings/upstream-issues.md` 7) |
+| Table style strokes: 46 header row separator, 58 / 59 body horizontal / vertical border, 60 / 61 body horizontal / vertical lines | cupertino 14.6 |
+| Strokes 47, 50, 55 are the outer border of the header row, header column and footer: a styled outer frame sets them together with 58 and 59; which field is which area is inferred from the field order | corpus: dir 9 `table-borders-colors.key` (all five purple dashed, preview: the whole frame) |
+| Stroke 51 = header column separator, 53 = lines between header column cells | corpus: dir 8 `group_complex.key` preview (0.5 pt separator, 0.25 pt lines: 53 is the only 0.25 pt slot among those empty in dir 9, 51 one of the 0.5 pt ones) |
+| Lines inside the header row are not drawn in either preview; other stroke fields (48, 49, 52, 54, 56, 57, 62-81) are not identified | corpus: dirs 8, 9 previews |
+| Custom strokes: model field 49 -> 6305 `{2: columns, 3: rows, 4: left, 5: right, 6: top, 7: bottom}` layers (6306) `{1: column or row, 2: runs {1: first row or column, 2: length, 3: stroke, 4: order}}` | corpus: dir 9 `table-borders-colors.key` (left/right/top/bottom of cell (3, 1) dotted, top of (4, 2) 3 pt green: libetonyek's `fo:border-*`) |
+| Stroke dashes are in line widths; a dash of 0.001 with a round cap is a dot | corpus: dir 9 `table-borders-colors.key` (`{0.001, 2}` = libetonyek's `dotted`, preview dots) |
+
 ## Comments
 
 | Fact | Source |

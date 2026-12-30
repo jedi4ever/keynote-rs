@@ -1,6 +1,7 @@
 # Tables in Keynote 2-5 XML
 
-Facts used by `apxl_tables.rs`, `apxl_cell_value.rs` and `apxl_obsolete_table.rs`.
+Facts used by `apxl_tables.rs`, `apxl_cell_value.rs`, `apxl_obsolete_table.rs`,
+`apxl_table_style.rs` and `apxl_table_lines.rs`.
 Corpus = libetonyek test set (ADR 0003); every row was checked against the `.raw` traces
 through `reports/tables.md`.
 
@@ -26,3 +27,21 @@ through `reports/tables.md`.
 | A cell references its four sides (`tableCellMinXSide-ref` to `tableCellMaxYSide-ref`); its columns and rows run between those lines' positions among the distinct positions on that axis | corpus: dir 2, 3 `tables.key` (merged cells span several positions) |
 | Text is in `tableCellContent/text-storage`; a stored value in `tableCellValue/number` (formula results, formatted numbers) | corpus: dir 3 `table-extra-content.key` (`=TRUE()` shows `TRUE`, stores 1), `table-format.key` (shows `10,00 Kč`, stores 10) |
 | libetonyek prints the cells under a merge as empty cells, not covered ones | corpus: dir 2, 3 `tables.key` slide 4 |
+
+## Keynote 4-5: table styles
+
+Checked against Keynote's slide thumbnails (dir 5) and libetonyek's `openTableCell` in
+dir 5 `table-borders-colors.key` (`reports/cell-styles.md`).
+
+| Fact | Source |
+| --- | --- |
+| `tabular-model` carries `sf:num-header-rows`, `sf:num-header-columns`, `sf:num-footer-rows`; `grid/columns/grid-column sf:width` and `grid/rows/grid-row sf:height` in points | corpus: dir 5 `tables.key` (3 x 275 = 825 = frame width), `table-borders-colors.key` |
+| The table style is `tabular-model/tabular-style-ref` (a `tabular-style` with `sf:parent-ident` parents) | corpus: dir 5 `tables.key` |
+| Table style properties `SFTDefaultBodyCellStyleProperty`, `...HeaderRowCellStyleProperty`, `...HeaderColumnCellStyleProperty`, `...FooterRowCellStyleProperty` hold the areas' `cell-style`s | corpus: dir 5 `tables.key` |
+| A cell style's `fill` is the cell background (`sf:color`, or `sf:textured-fill` holding `filtered-image/unfiltered/data`); its text is `SFTCellStylePropertyParagraphStyle`, then its `SFTCellStylePropertyLayoutStyle`'s `layoutParagraphStyle` | corpus: dir 5 `tables.key` (textured header row in the thumbnail), `table-borders-colors.key` (libetonyek's colours and font sizes) |
+| A datasource cell's `sf:s` names its own cell style | corpus: dir 5 `table-borders-colors.key` (brown, yellow, picture cells) |
+| Theme textures name files of the application (`theme-files/...`) not stored in the package: drawn as a missing picture | corpus: dir 5 `tables.key` |
+| `SFTTableBandedRowsProperty` (number) and `SFTTableBandedCellFillProperty` (a fill): every second body row from the second | corpus: dir 5 `tables.key` slide 6 thumbnail (middle row) |
+| Vector styles (`vector-style`, property `SFTStrokeProperty` = `sf:stroke`): `SFTDefaultBodyVectorStyleProperty` lines inside the body, `...BorderVectorStyleProperty` its outer edge, `...HeaderBody`, `...HeaderBorder`, `...HeaderSeparator` the same for header rows and columns, `...FooterBody`, `...FooterBorder`, `...FooterSeparator` for footers | corpus: dir 5 `tables.key`, `table-borders-colors.key` (the gridline runs below use styles derived from them in these places) |
+| `sf:pattern sf:type="pattern"` lists dashes as `sf:element sf:val` in line widths; `empty` draws nothing | corpus: dir 5 `table-borders-colors.key` (2, 2 at width 2 = libetonyek's `2pt dashed`) |
+| `grid/vertical-gridline-styles` and `horizontal-gridline-styles`: `style-run sf:gridline-index` (0 = left / top edge) of `vector-style-ref sf:start-index sf:stop-index` (rows or columns, stop exclusive), overriding the table style | corpus: dir 5 `table-borders-colors.key` (custom borders of cells (3, 1) and (4, 2) as libetonyek prints them) |
