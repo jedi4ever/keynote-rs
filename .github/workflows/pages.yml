@@ -1,0 +1,78 @@
+# The static web player on GitHub Pages (ADR 0017, docs/web-player.md): builds web/dist and
+# publishes it at https://jedi4ever.github.io/keynote-rs/.
+#
+# Before the first deploy the repository owner must enable Pages under Settings -> Pages with
+# "Source: GitHub Actions"; until then the deploy job fails and the build job still proves
+# web/dist builds. On a private repository, Pages needs a paid plan (GitHub Pro, Team or
+# Enterprise), and the published site is public even though the repository is not: only the
+# player is published, never a deck.
+#
+# Runs on a push to main that touches the player or what it is built from, or by hand. Run by
+# hand from another branch, only the build runs.
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "scripts/build-web.sh"
+      - "scripts/rust_third_party_licenses.py"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; a newer push waits instead of cancelling a half-done deploy.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add wasm32-unknown-unknown
+      - name: wasm-bindgen-cli at the Cargo.lock version
+        run: |
+          version=$(sed -n '/^name = "wasm-bindgen"$/{n;s/^version = "\(.*\)"$/\1/p;}' Cargo.lock)
+          cargo install --locked wasm-bindgen-cli --version "$version"
+      - name: Binaryen wasm-opt (checksum pinned)
+        run: |
+          v=version_134.a; t=binaryen-$v-x86_64-linux.tar.gz
+          curl -fsSLO "https://github.com/WebAssembly/binaryen/releases/download/$v/$t"
+          echo "1d36402f83ccef82f7d53ed5cc4a1f55b73b4e9e141e469397cdcdc33d46f6dd  $t" | sha256sum -c
+          mkdir -p "$RUNNER_TEMP/binaryen" && tar xzf "$t" -C "$RUNNER_TEMP/binaryen"
+          echo "$RUNNER_TEMP/binaryen/binaryen-$v/bin" >> "$GITHUB_PATH"
+      - name: Page tests
+        run: make lint-web test-web
+      - name: Build web/dist
+        run: make web
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: web/dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - id: deployment
+        uses: actions/deploy-pages@v4

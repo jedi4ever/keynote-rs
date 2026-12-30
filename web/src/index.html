@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https:; style-src 'self' 'unsafe-inline'; img-src blob: data:; media-src blob: data:; frame-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Play Apple Keynote decks in your browser, from Keynote 1 to today. The file never leaves your computer.">
+<title>Keynote player</title>
+<link rel="stylesheet" href="style.css">
+<script src="lib/params.js" defer></script>
+<script src="lib/remote.js" defer></script>
+<script src="lib/messages.js" defer></script>
+<script src="pkg/keynote_wasm.js" defer></script>
+<script src="lib/engine.js" defer></script>
+<script src="lib/embedding.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="./">Keynote player</a>
+<span id="title" class="title"></span>
+<button type="button" id="open-another" hidden>open another deck…</button>
+<a id="markdown" class="button" hidden>Markdown</a>
+<a id="full" class="button" target="_blank" rel="noopener" hidden>open in full player ↗</a>
+<a id="download" class="button" hidden>download .key</a>
+</header>
+<p id="status" class="status" role="status" hidden></p>
+<p id="error" class="error" role="alert" hidden></p>
+<section id="landing" class="landing" aria-labelledby="landing-title">
+<h1 id="landing-title">Play Keynote decks in your browser</h1>
+<p class="more">Apple Keynote files from every version, Keynote 1 (2003) to today, shown slide by
+slide with their pictures, movies and speaker notes: keyboard navigation, a present mode and a
+grid of all slides, like <code>kn serve</code>.</p>
+<div class="dropzone">
+<p><strong>Drop a <code>.key</code> file here</strong> (or a zipped one)</p>
+<p><button type="button" id="choose" class="primary">choose a deck…</button></p>
+<p class="note">A deck saved as a <em>package</em> is a folder, not a file (common for
+Keynote 2 to 5): <strong>zip it first</strong>. In Finder, right-click it, choose
+<em>Compress</em>, then drop the <code>.zip</code>.</p>
+</div>
+<p class="privacy"><strong>Your deck never leaves your browser:</strong> it is read and drawn
+in this tab. No upload, no analytics, no cookies.</p>
+<p class="more">This is the open-source <a href="https://github.com/jedi4ever/keynote-rs" target="_blank" rel="noopener">keynote-rs</a>
+reader compiled to WebAssembly. Fonts come from your computer, so text may wrap differently
+from Keynote. To show a deck on your own site, see
+<a href="https://github.com/jedi4ever/keynote-rs/blob/main/docs/embedding.md" target="_blank" rel="noopener">embedding</a>.</p>
+<p class="embed-only">Drop a Keynote deck here; nothing is uploaded.</p>
+<noscript><p class="error">This player needs JavaScript and WebAssembly.</p></noscript>
+</section>
+<div id="stage" class="stage" hidden></div>
+<input id="pick" type="file" accept=".key,.zip" hidden>
+<div class="drop-overlay"><p>Drop to open — nothing leaves this computer</p></div>
+</body>
+</html>

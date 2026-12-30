@@ -17,3 +17,4 @@
 | 0013 | [Media model and HTML renderer](0013-media-and-html.md) | accepted |
 | 0014 | [Licence: MIT](0014-license-mit.md) | accepted |
 | 0015 | [Install with curl, update through the same script](0015-install-and-update.md) | accepted |
+| 0017 | [Static web player and embedding](0017-static-web-player.md) | accepted |

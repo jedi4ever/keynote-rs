@@ -56,6 +56,7 @@ target/release/kn dump --fields talk.key
 | --- | --- |
 | CLI | `kn text`, `kn table`, `kn info`, `kn dump` (`kn --help`) |
 | Rust | `keynote::open`, `keynote::open_with` (limits for untrusted input) |
+| Web player | a static WebAssembly page, no server: drop a `.key`, or embed it with `?src=`, an iframe or `<keynote-player>` ([web-player.md](docs/web-player.md), [embedding.md](docs/embedding.md)) |
 
 ## How we know it works
 
