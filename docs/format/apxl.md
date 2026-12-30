@@ -52,3 +52,14 @@
 | Properties live in `sf:property-map/NAME/value`: `fontName` (`sf:string`), `fontSize`, `bold`, `italic`, `alignment` (0 left, 1 right, 2 centre, 3 justified, 4 natural) (`sf:number`), `fontColor` (`sf:color` r g b a, or w a) | corpus: dir 2-5 `text-format.key` |
 | An empty property element (`<sf:bold/>`, `<sf:fontColor/>`) stops inheritance: the value is unset, not the parent's | corpus: dir 4 `text-format2.key` slide 3, dir 4 `styles.key` (libetonyek prints no bold / no colour) |
 | Reading styles this way matches libetonyek's spans and alignment for 160 of 162 Keynote 2-5 decks; Keynote 1 (`text-attributes`, master bullet styles) is not read yet | `reports/styles.md` |
+
+## Media
+
+| Fact | Source |
+| --- | --- |
+| Keynote 2-3 pictures: `sf:image` with `sf:geometry` and `sf:binary/sf:data sf:path`; Keynote 4-5: `sf:media` with `sf:content/sf:image-media/sf:filtered-image` | corpus: dir 2 `images.key`, dir 4 `media.key` |
+| An adjusted picture keeps the original in `sf:unfiltered` (or `sf:unfiltered-ref`) and the shown version in `sf:filtered` or `sf:leveled`; libetonyek uses `filtered`, then `leveled` | corpus: dir 3-5 `image-adjust.key` |
+| `sf:crop-geometry` is the visible part, in slide coordinates; libetonyek prints that frame | corpus: dir 2-5 `masters.key`, dir 4 `images.key` slide 5 |
+| Movies: `sf:movie-media/sf:self-contained-movie/sf:main-movie sf:path`, still in `sf:poster-image`; attributes `sf:looping`, `sf:start-time`, `sf:end-time`, `sf:volume` | corpus: dir 4 `media.key` |
+| Data is referenced by `*-ref sfa:IDREF` anywhere (`sf:data-ref`, `sf:unfiltered-ref`) | corpus: dir 2 `media.key`, dir 4 `images.key` |
+| Group children: Keynote 2 (`key:version` 2004102100) stores slide coordinates, Keynote 3 on (2005112100 and later) coordinates relative to the group | corpus: dir 2 vs dir 3 `media.key` slide 2 |

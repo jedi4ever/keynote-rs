@@ -14,6 +14,9 @@ pub(crate) struct Context<'a, 'i> {
     pub master: Option<&'a Element>,
     pub ids: &'i Ids<'a>,
     pub styles: &'i Styles<'a>,
+    /// Keynote 3 onwards position group children relative to the group; Keynote 2
+    /// (file version 2004102100) in slide coordinates.
+    pub relative_groups: bool,
     pub limits: &'i Limits,
 }
 

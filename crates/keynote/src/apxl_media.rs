@@ -1,0 +1,100 @@
+//! Pictures and movies of Keynote 1-5 slides (facts: `docs/format/apxl.md`, "Media"):
+//! Keynote 2-3 `sf:image` (`sf:binary/sf:data`), Keynote 4-5 `sf:media` holding
+//! `sf:image-media` or `sf:movie-media`; movies name their file in `sf:main-movie` and
+//! their still in `sf:poster-image`. Data elements may be `sf:data-ref`s.
+
+use crate::apxl_drawables::Context;
+use crate::apxl_geometry::{geometry_frame, own_frame, Ids};
+use crate::xml_tree::Element;
+use crate::{Frame, Media, MediaKind};
+
+const MAX_DEPTH: usize = 32;
+
+/// Media in a drawable (a media element, or a group holding them), in document order.
+/// Group children are positioned relative to their group from Keynote 3 on.
+pub(crate) fn collect_media(context: &Context<'_, '_>, drawable: &Element, out: &mut Vec<Media>) {
+    walk(context, drawable, out, (0.0, 0.0), 0);
+}
+
+fn walk(
+    context: &Context<'_, '_>,
+    element: &Element,
+    out: &mut Vec<Media>,
+    offset: (f64, f64),
+    depth: usize,
+) {
+    match element.name.as_str() {
+        "image" | "media" => out.extend(read(element, context.ids).map(|mut m| {
+            m.frame = m.frame.map(|f| Frame {
+                x: f.x + offset.0,
+                y: f.y + offset.1,
+                ..f
+            });
+            m
+        })),
+        "group" if depth < MAX_DEPTH => {
+            let group = own_frame(element, context.ids).filter(|_| context.relative_groups);
+            let origin = group.map_or(offset, |g| (offset.0 + g.x, offset.1 + g.y));
+            for child in element.elements() {
+                walk(context, child, out, origin, depth + 1);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn read<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Media> {
+    let frame = own_frame(element, ids);
+    let crop = element
+        .child("crop-geometry")
+        .and_then(geometry_frame)
+        .zip(frame)
+        .map(|(c, f)| Frame {
+            x: c.x - f.x,
+            y: c.y - f.y,
+            ..c
+        });
+    if let Some(movie) = element.find("main-movie") {
+        let poster = element.find("poster-image").and_then(|p| data_path(p, ids));
+        let entry = movie.attribute("path").map(str::to_owned);
+        return Some(Media {
+            kind: MediaKind::Movie,
+            frame,
+            entry,
+            poster,
+            crop,
+        });
+    }
+    // What Keynote shows: the adjusted picture (`filtered`, else `leveled`), else the original.
+    let holder = ["filtered", "leveled", "unfiltered", "unfiltered-ref", "binary"]
+        .iter()
+        .find_map(|name| element.find(name))
+        .unwrap_or(element);
+    let entry = data_path(holder, ids)?;
+    Some(Media {
+        kind: MediaKind::Image,
+        frame,
+        entry: Some(entry),
+        poster: None,
+        crop,
+    })
+}
+
+/// The `path` of the first `data` below `element`, following `*-ref`s (`data-ref`,
+/// `unfiltered-ref`, ...).
+fn data_path<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<String> {
+    let mut stack = vec![element];
+    let mut steps = 0;
+    while let Some(e) = stack.pop() {
+        steps += 1;
+        if steps > 10_000 {
+            return None;
+        }
+        match e.name.as_str() {
+            "data" => return e.attribute("path").map(str::to_owned),
+            name if name.ends_with("-ref") => stack.extend(e.attribute("IDREF").and_then(|id| ids.get(id))),
+            _ => stack.extend(e.elements().collect::<Vec<_>>().into_iter().rev()),
+        }
+    }
+    None
+}

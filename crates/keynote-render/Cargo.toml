@@ -1,0 +1,18 @@
+[package]
+name = "keynote-render"
+description = "Renders Keynote presentations read by the keynote crate (HTML first)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+keynote = { path = "../keynote" }
+
+[dev-dependencies]
+iwork-testkit = { path = "../iwork-testkit" }
+
+[lints]
+workspace = true

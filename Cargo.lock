@@ -149,6 +149,15 @@ dependencies = [
  "iwork-core",
  "iwork-testkit",
  "keynote",
+ "keynote-render",
+]
+
+[[package]]
+name = "keynote-render"
+version = "0.1.0"
+dependencies = [
+ "iwork-testkit",
+ "keynote",
 ]
 
 [[package]]

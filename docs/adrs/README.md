@@ -14,3 +14,4 @@
 | 0010 | [One table model for every generation](0010-table-model.md) | accepted |
 | 0011 | [Geometry in points, framed text blocks](0011-geometry.md) | accepted |
 | 0012 | [Styled runs with resolved properties](0012-text-styles.md) | accepted |
+| 0013 | [Media model and HTML renderer](0013-media-and-html.md) | accepted |

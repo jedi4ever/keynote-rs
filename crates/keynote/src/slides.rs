@@ -19,6 +19,8 @@ pub struct Slide {
     pub notes: Vec<String>,
     /// The slide's tables, in stored order.
     pub tables: Vec<crate::Table>,
+    /// The slide's pictures and movies, in stored order.
+    pub media: Vec<crate::Media>,
     /// The slide's comments (sticky notes), in stored order.
     pub comments: Vec<Comment>,
     /// Index into [`crate::Presentation::masters`] of the master this slide is based on.

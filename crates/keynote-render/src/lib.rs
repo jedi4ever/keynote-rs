@@ -1,0 +1,30 @@
+//! Renders presentations read by [`keynote`].
+//!
+//! HTML first (ADR 0013): every slide is a box at the slide size in CSS pixels (one pixel
+//! per point), its objects absolutely positioned at their frames. The browser wraps text,
+//! so line breaks match Keynote's only where the fonts and widths agree.
+
+mod escape;
+mod fonts;
+mod html;
+mod html_media;
+mod html_table;
+
+pub use html::{deck_html, slide_html};
+
+/// A file name for a package entry that is safe to write into a folder or put in a URL:
+/// `Data/pic 1.png` -> `Data_pic_1.png`.
+#[must_use]
+pub fn safe_name(entry: &str) -> String {
+    let name: String = entry
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_') {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    name.trim_start_matches('.').to_owned()
+}

@@ -1,0 +1,144 @@
+use std::fmt::Write;
+
+use keynote::{Alignment, CharStyle, Frame, Paragraph, Presentation, Size, Slide, TextBlock};
+
+use crate::escape::escape;
+use crate::fonts::font_css;
+use crate::html_media::media_html;
+use crate::html_table::table_html;
+
+/// Slides fall back to 1024 x 768 when the size is not stored.
+const DEFAULT_SIZE: Size = Size {
+    width: 1024.0,
+    height: 768.0,
+};
+
+pub(crate) const STYLE: &str = "body{margin:0;background:#333;font-family:sans-serif}\
+.slide{position:relative;overflow:hidden;background:#fff;margin:0 auto 24px;box-shadow:0 2px 12px #000a}\
+.box{position:absolute;box-sizing:border-box;margin:0;white-space:pre-wrap;overflow-wrap:break-word}\
+.box p{margin:0}.auto{width:max-content}\
+.media{position:absolute;overflow:hidden}.media img,.media video{position:absolute;object-fit:fill}\
+table.kn{position:absolute;border-collapse:collapse;table-layout:fixed}\
+table.kn td{border:1px solid #999;padding:2px 4px;font-size:14px;overflow:hidden}\
+.label{color:#ccc;text-align:center;font-size:13px;padding:16px 0 6px}";
+
+/// A whole deck as one HTML page, slides one below the other. `url` maps a package entry
+/// (a picture or movie) to the URL the page loads it from.
+#[must_use]
+pub fn deck_html(deck: &Presentation, title: &str, url: &dyn Fn(&str) -> String) -> String {
+    let mut out = format!(
+        "<!doctype html><html><head><meta charset=\"utf-8\"><title>{}</title><style>{STYLE}</style></head><body>",
+        escape(title)
+    );
+    for index in 0..deck.slides().len() {
+        let _ = write!(out, "<div class=\"label\">{}</div>", index + 1);
+        out.push_str(&slide_html(deck, index, url));
+    }
+    out.push_str("</body></html>");
+    out
+}
+
+/// One slide as a `<section class="slide">`; empty for an index out of range. Pictures and
+/// movies come first (Keynote draws them in stored order; text usually sits on top).
+#[must_use]
+pub fn slide_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) -> String) -> String {
+    let Some(slide) = deck.slides().get(index) else {
+        return String::new();
+    };
+    let size = deck.slide_size().unwrap_or(DEFAULT_SIZE);
+    let mut out = format!(
+        "<section class=\"slide\" style=\"width:{}px;height:{}px\">",
+        size.width, size.height
+    );
+    slide_content(slide, url, &mut out);
+    out.push_str("</section>");
+    out
+}
+
+fn slide_content(slide: &Slide, url: &dyn Fn(&str) -> String, out: &mut String) {
+    for media in &slide.media {
+        media_html(media, url, out);
+    }
+    for block in &slide.text {
+        block_html(block, out);
+    }
+    for table in &slide.tables {
+        out.push_str(&table_html(table));
+    }
+}
+
+/// Position and size; auto-growing text boxes store a zero size and are sized by the browser.
+pub(crate) fn frame_css(frame: Option<&Frame>) -> (String, bool) {
+    match frame {
+        Some(f) if f.width <= 0.0 => (format!("left:{}px;top:{}px;", f.x, f.y), true),
+        Some(f) => (
+            format!(
+                "left:{}px;top:{}px;width:{}px;min-height:{}px;",
+                f.x, f.y, f.width, f.height
+            ),
+            false,
+        ),
+        None => ("position:relative;".to_owned(), false),
+    }
+}
+
+fn block_html(block: &TextBlock, out: &mut String) {
+    let (css, auto) = frame_css(block.frame.as_ref());
+    let class = if auto { "box auto" } else { "box" };
+    let _ = write!(out, "<div class=\"{class}\" style=\"{css}\">");
+    for paragraph in &block.styled {
+        paragraph_html(paragraph, out);
+    }
+    out.push_str("</div>");
+}
+
+fn paragraph_html(paragraph: &Paragraph, out: &mut String) {
+    let align = match paragraph.alignment {
+        Some(Alignment::Right) => "text-align:right",
+        Some(Alignment::Center) => "text-align:center",
+        Some(Alignment::Justified) => "text-align:justify",
+        _ => "",
+    };
+    let _ = write!(out, "<p style=\"{align}\">");
+    for run in &paragraph.runs {
+        let style = run_css(&run.style);
+        let text = escape(&run.text);
+        match &run.link {
+            Some(link) => {
+                let _ = write!(out, "<a href=\"{}\" style=\"{style}\">{text}</a>", escape(link));
+            }
+            None => {
+                let _ = write!(out, "<span style=\"{style}\">{text}</span>");
+            }
+        }
+    }
+    out.push_str("</p>");
+}
+
+fn run_css(style: &CharStyle) -> String {
+    let mut css = style.font.as_deref().map(font_css).unwrap_or_default();
+    if let Some(size) = style.size {
+        let _ = write!(css, "font-size:{size}px;");
+    }
+    match style.bold {
+        Some(true) => css.push_str("font-weight:700;"),
+        Some(false) => css.push_str("font-weight:400;"),
+        None => {}
+    }
+    if style.italic == Some(true) {
+        css.push_str("font-style:italic;");
+    }
+    if let Some(c) = style.color {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let byte = |v: f64| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
+        let _ = write!(
+            css,
+            "color:rgba({},{},{},{});",
+            byte(c.red),
+            byte(c.green),
+            byte(c.blue),
+            c.alpha.clamp(0.0, 1.0)
+        );
+    }
+    css
+}

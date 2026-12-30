@@ -1,0 +1,47 @@
+use std::fmt::Write;
+
+use keynote::{Media, MediaKind};
+
+use crate::escape::escape;
+
+/// A picture or movie: a box at the visible frame that clips the full-size content, so
+/// crops show the same part as in Keynote. Movies play with controls and show their
+/// poster before playing. `url` maps a package entry to the URL it is served at.
+pub(crate) fn media_html(media: &Media, url: &dyn Fn(&str) -> String, out: &mut String) {
+    let (Some(frame), Some(visible)) = (media.frame, media.visible_frame()) else {
+        return;
+    };
+    let _ = write!(
+        out,
+        "<div class=\"media\" style=\"left:{}px;top:{}px;width:{}px;height:{}px\">",
+        visible.x, visible.y, visible.width, visible.height
+    );
+    let inner = format!(
+        "style=\"left:{}px;top:{}px;width:{}px;height:{}px\"",
+        frame.x - visible.x,
+        frame.y - visible.y,
+        frame.width,
+        frame.height
+    );
+    let src = |entry: &Option<String>| entry.as_deref().map(|e| escape(&url(e)));
+    match (media.kind, src(&media.entry), src(&media.poster)) {
+        (MediaKind::Image, Some(src), _) => {
+            let _ = write!(out, "<img alt=\"\" src=\"{src}\" {inner}>");
+        }
+        (MediaKind::Movie, Some(src), poster) => {
+            let poster = poster.map(|p| format!(" poster=\"{p}\"")).unwrap_or_default();
+            let _ = write!(
+                out,
+                "<video controls preload=\"none\" src=\"{src}\"{poster} {inner}></video>"
+            );
+        }
+        (MediaKind::Movie, None, Some(poster)) => {
+            let _ = write!(
+                out,
+                "<img alt=\"movie not stored in the file\" src=\"{poster}\" {inner}>"
+            );
+        }
+        _ => {}
+    }
+    out.push_str("</div>");
+}

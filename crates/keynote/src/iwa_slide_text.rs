@@ -4,8 +4,9 @@ use iwork_core::protobuf::Message;
 use iwork_core::{Limits, ObjectStore};
 
 use crate::iwa_geometry;
+use crate::iwa_media::{self, DataMap, IMAGE_TYPE, MOVIE_TYPE};
 use crate::iwa_table::{self, TABLE_INFO_TYPE};
-use crate::{Comment, KeynoteError, Table, TextBlock};
+use crate::{Comment, KeynoteError, Media, Table, TextBlock};
 
 const PLACEHOLDER_TYPE: u32 = 7;
 const NOTE_TYPE: u32 = 15;
@@ -53,12 +54,14 @@ pub(crate) struct SlideContent {
     pub text: Vec<TextBlock>,
     pub notes: Vec<String>,
     pub tables: Vec<Table>,
+    pub media: Vec<Media>,
     pub comments: Vec<Comment>,
 }
 
 struct Walk<'s> {
     store: &'s ObjectStore,
     limits: &'s Limits,
+    data: &'s DataMap,
     content: SlideContent,
 }
 
@@ -68,6 +71,7 @@ pub(crate) fn slide_content(
     store: &ObjectStore,
     slide_id: u64,
     limits: &Limits,
+    data: &DataMap,
 ) -> Result<SlideContent, KeynoteError> {
     let Some(slide) = store.get(slide_id).and_then(|o| o.message(0)) else {
         return Ok(SlideContent::default());
@@ -75,6 +79,7 @@ pub(crate) fn slide_content(
     let mut walk = Walk {
         store,
         limits,
+        data,
         content: SlideContent::default(),
     };
     for drawable in references(&slide, SLIDE_DRAWABLES_FIELD) {
@@ -140,6 +145,17 @@ impl Walk<'_> {
                     .unwrap_or_default();
                 let author = self.author(&message);
                 self.content.comments.push(Comment { author, paragraphs });
+                None
+            }
+            Some(IMAGE_TYPE) => {
+                let media = iwa_media::image(self.store, &message, self.data, offset);
+                self.content.media.push(media);
+                None
+            }
+            Some(MOVIE_TYPE) => {
+                self.content
+                    .media
+                    .push(iwa_media::movie(&message, self.data, offset));
                 None
             }
             Some(TABLE_INFO_TYPE) => {

@@ -8,7 +8,13 @@ use crate::{iwa_slide_text, iwa_slide_tree, KeynoteError, Master, Slide, SlideRe
 const SLIDE_MASTER_FIELD: u32 = 17;
 const SLIDE_NAME_FIELD: u32 = 10;
 
-pub(crate) fn slides(store: &ObjectStore, limits: &Limits) -> Result<DeckParts, KeynoteError> {
+/// `exists` tells whether the package has an entry (media data is kept only when stored).
+pub(crate) fn slides(
+    store: &ObjectStore,
+    limits: &Limits,
+    exists: &dyn Fn(&str) -> bool,
+) -> Result<DeckParts, KeynoteError> {
+    let data = crate::iwa_media::DataMap::read(store, exists);
     let masters: Vec<Master> = iwa_slide_tree::master_order(store)
         .into_iter()
         .map(|reference| Master {
@@ -21,7 +27,7 @@ pub(crate) fn slides(store: &ObjectStore, limits: &Limits) -> Result<DeckParts, 
         let Some(id) = object_id(reference) else {
             continue;
         };
-        let content = iwa_slide_text::slide_content(store, id, limits)?;
+        let content = iwa_slide_text::slide_content(store, id, limits, &data)?;
         let master_id = store
             .get(id)
             .and_then(|o| o.message(0))
@@ -32,6 +38,7 @@ pub(crate) fn slides(store: &ObjectStore, limits: &Limits) -> Result<DeckParts, 
             text: content.text,
             notes: content.notes,
             tables: content.tables,
+            media: content.media,
             comments: content.comments,
             master,
         });

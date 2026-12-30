@@ -6,6 +6,7 @@ use crate::apxl_bullets::bullet_blocks;
 use crate::apxl_drawables::Context;
 use crate::apxl_geometry::{attribute_frame, Ids};
 use crate::apxl_masters::Masters;
+use crate::apxl_media::collect_media;
 use crate::apxl_styles::Styles;
 use crate::apxl_text::{content_block, notes_paragraphs, storage_blocks_all, NOT_SLIDE_TEXT};
 use crate::deck_parts::DeckParts;
@@ -18,6 +19,8 @@ pub(crate) fn slides(xml: &[u8], limits: &Limits) -> Result<DeckParts, KeynoteEr
     let root = xml_tree::parse(xml)?;
     let ids = Ids::build(&root);
     let styles = Styles::build(&root);
+    let version = root.attribute("version").and_then(|v| v.parse::<u64>().ok());
+    let relative_groups = version.is_none_or(|v| v >= 2_005_000_000);
     let masters = Masters::read(&root);
     let size = |s: &Element| Size::checked(s.attribute("w")?.parse().ok()?, s.attribute("h")?.parse().ok()?);
     let slide_size = root.child("size").and_then(size).or_else(|| {
@@ -33,6 +36,7 @@ pub(crate) fn slides(xml: &[u8], limits: &Limits) -> Result<DeckParts, KeynoteEr
                 master: master.and_then(|m| masters.element(m)),
                 ids: &ids,
                 styles: &styles,
+                relative_groups,
                 limits,
             };
             slides.push(read_slide(index, &context, master)?);
@@ -49,6 +53,7 @@ fn read_slide(index: usize, context: &Context<'_, '_>, master: Option<usize>) ->
     let slide = context.slide;
     let mut text = Vec::new();
     let mut tables = Vec::new();
+    let mut media = Vec::new();
     // Keynote 1 text boxes and shapes live in `drawables`, framed by their attributes.
     if let Some(drawables) = slide.child("drawables") {
         for drawable in drawables
@@ -73,6 +78,7 @@ fn read_slide(index: usize, context: &Context<'_, '_>, master: Option<usize>) ->
         for drawable in layers.into_iter().flat_map(Element::elements) {
             text.extend(context.drawable_blocks(drawable));
             context.collect_tables(drawable, &mut tables)?;
+            collect_media(context, drawable, &mut media);
         }
     }
     let notes = slide.child("notes").map(notes_paragraphs).unwrap_or_default();
@@ -82,6 +88,7 @@ fn read_slide(index: usize, context: &Context<'_, '_>, master: Option<usize>) ->
         text,
         notes,
         tables,
+        media,
         comments: comments(slide),
         master,
     })

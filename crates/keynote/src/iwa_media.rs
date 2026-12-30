@@ -1,0 +1,91 @@
+//! Pictures (3005) and movies (3007) of Keynote 6+ slides (facts: `docs/format/keynote-iwa.md`,
+//! "Media"). Data ids resolve through the package metadata (11006 field 4).
+
+use std::collections::HashMap;
+
+use iwork_core::protobuf::Message;
+use iwork_core::ObjectStore;
+
+use crate::{iwa_geometry, Frame, Media, MediaKind};
+
+pub(crate) const IMAGE_TYPE: u32 = 3005;
+pub(crate) const MOVIE_TYPE: u32 = 3007;
+const MASK_TYPE: u32 = 3006;
+const METADATA_TYPE: u32 = 11006;
+
+/// Data id -> package entry, for data stored in the package.
+#[derive(Default)]
+pub(crate) struct DataMap(HashMap<u64, String>);
+
+impl DataMap {
+    /// Metadata field 4 entries `{1: id, 3: file name, 4: stored name}`; the data is
+    /// `Data/<stored name>` (or `Data/<file name>`), kept only when the package has it.
+    pub(crate) fn read(store: &ObjectStore, exists: &dyn Fn(&str) -> bool) -> Self {
+        let mut map = HashMap::new();
+        let metadata = store
+            .objects()
+            .filter(|o| o.type_id() == Some(METADATA_TYPE))
+            .find_map(|o| o.message(0));
+        for entry in metadata.iter().flat_map(|m| m.repeated_messages(4)) {
+            let Some(id) = entry.varint(1) else { continue };
+            let candidates = [entry.string(4), entry.string(3)];
+            let found = candidates
+                .into_iter()
+                .flatten()
+                .map(|n| format!("Data/{n}"))
+                .find(|n| exists(n));
+            if let Some(name) = found {
+                map.insert(id, name);
+            }
+        }
+        Self(map)
+    }
+
+    fn entry(&self, message: &Message<'_>, field: u32) -> Option<String> {
+        self.0.get(&message.message(field)?.varint(1)?).cloned()
+    }
+}
+
+fn shifted(frame: Frame, (dx, dy): (f64, f64)) -> Frame {
+    Frame {
+        x: frame.x + dx,
+        y: frame.y + dy,
+        ..frame
+    }
+}
+
+/// A picture: field 1 drawable (geometry), data in field 11, else 12 (both observed on
+/// nearly every picture), field 5 the mask (3006) whose geometry is the visible part.
+pub(crate) fn image(store: &ObjectStore, message: &Message<'_>, data: &DataMap, offset: (f64, f64)) -> Media {
+    let frame = iwa_geometry::drawable_frame(message).map(|f| shifted(f, offset));
+    let crop = message
+        .message(5)
+        .and_then(|r| r.varint(1))
+        .and_then(|id| {
+            store
+                .get(id)
+                .filter(|o| o.type_id() == Some(MASK_TYPE))?
+                .message(0)
+        })
+        .and_then(|mask| iwa_geometry::drawable_frame(&mask));
+    let entry = data.entry(message, 11).or_else(|| data.entry(message, 12));
+    Media {
+        kind: MediaKind::Image,
+        frame,
+        entry,
+        poster: None,
+        crop,
+    }
+}
+
+/// A movie: field 1 drawable, field 14 the movie data, field 15 the poster picture.
+pub(crate) fn movie(message: &Message<'_>, data: &DataMap, offset: (f64, f64)) -> Media {
+    let frame = iwa_geometry::drawable_frame(message).map(|f| shifted(f, offset));
+    Media {
+        kind: MediaKind::Movie,
+        frame,
+        entry: data.entry(message, 14),
+        poster: data.entry(message, 15),
+        crop: None,
+    }
+}

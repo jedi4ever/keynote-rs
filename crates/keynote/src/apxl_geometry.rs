@@ -38,7 +38,7 @@ fn number(element: &Element, name: &str) -> Option<f64> {
 }
 
 /// `sf:geometry` with `sf:size w h` and `sf:position x y`.
-fn geometry_frame(geometry: &Element) -> Option<Frame> {
+pub(crate) fn geometry_frame(geometry: &Element) -> Option<Frame> {
     let size = geometry.child("size")?;
     let position = geometry.child("position")?;
     let size = Size::checked(number(size, "w")?, number(size, "h")?)?;

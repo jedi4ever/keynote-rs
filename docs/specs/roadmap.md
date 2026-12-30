@@ -10,7 +10,11 @@
 | Master slides (names, each slide's master), master differential (284/286) | done |
 | Geometry: slide size, frames of text objects and tables (283/286), `kn text --frames` | done |
 | Text styles: runs with font, size, bold, italic, colour, links; paragraph alignment (284/286), `kn text --styles` | done |
-| Keynote 1 text styles; paragraph levels, spacing, indents; slide backgrounds; shape fills | next |
+| Pictures and movies: data, crops, adjusted versions, posters (24/29) | done |
+| HTML renderer (`kn html`): positioned styled text, tables, pictures, movies | done |
+| Viewer (`kn serve`) on tatoine | next |
+| Master slide content, backgrounds, shapes and fills, rotation | next |
+| Keynote 1 text styles; paragraph levels, spacing, indents | todo |
 | Sizes of auto-growing text boxes (needs text layout, i.e. the renderer) | todo |
 | Keynote 6+ merged cells (no corpus file has one), rich-text cells | todo |
 | Keynote 1 plug-in tables (no libetonyek oracle) | todo |

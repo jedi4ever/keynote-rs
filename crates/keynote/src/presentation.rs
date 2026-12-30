@@ -64,7 +64,7 @@ impl Presentation {
         };
         let parts = match (&apxl, &objects) {
             (Some(xml), _) => apxl_slides::slides(xml, limits)?,
-            (None, Some(store)) => iwa_deck::slides(store, limits)?,
+            (None, Some(store)) => iwa_deck::slides(store, limits, &|name| package.contains(name))?,
             (None, None) => DeckParts::default(),
         };
         Ok(Self {
@@ -88,6 +88,14 @@ impl Presentation {
     #[must_use]
     pub fn shape(&self) -> ContainerShape {
         self.package.shape()
+    }
+
+    /// The bytes of a package entry, e.g. [`crate::Media::entry`].
+    ///
+    /// # Errors
+    /// When the entry is missing or unreadable, or above the entry size limit.
+    pub fn read_entry(&mut self, name: &str) -> Result<Vec<u8>, KeynoteError> {
+        Ok(self.package.read(name)?)
     }
 
     /// The package, for reading media and other entries.

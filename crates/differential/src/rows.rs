@@ -16,12 +16,13 @@ pub(crate) struct Rows {
     masters: Vec<(String, PathBuf, bool, Option<String>)>,
     geometry: Vec<(String, PathBuf, geometry_compare::Verdict, Option<String>)>,
     styles: Vec<(String, PathBuf, bool, Option<String>)>,
+    media: Vec<crate::media_compare::MediaRow>,
 }
 
 impl Rows {
     pub(crate) fn add(&mut self, folder: String, path: PathBuf) {
         let oracle = oracle_slide_count(&path);
-        let opened = keynote::open(&path);
+        let mut opened = keynote::open(&path);
         let outcome = match &opened {
             Ok(deck) => Outcome::Read {
                 generation: deck.generation().name(),
@@ -29,8 +30,12 @@ impl Rows {
             },
             Err(error) => Outcome::Failed(error.to_string()),
         };
-        if let Ok(deck) = &opened {
+        if let Ok(deck) = &mut opened {
             self.compare(&folder, &path, deck);
+            let theirs = crate::oracle_media::oracle_media(&path);
+            if let Some((same, example)) = theirs.and_then(|t| crate::media_compare::compare_deck(deck, &t)) {
+                self.media.push((folder.clone(), path.clone(), same, example));
+            }
         }
         self.slides.push(Row {
             folder,
@@ -134,6 +139,12 @@ impl Rows {
                 report::write_styles(Path::new("reports/styles.md"), &self.styles),
                 self.styles.iter().filter(|r| r.2).count(),
                 "styles",
+            ),
+            (
+                "media",
+                crate::media_compare::write(Path::new("reports/media.md"), &self.media),
+                self.media.iter().filter(|r| r.2).count(),
+                "media",
             ),
         ];
         let mut ok = true;

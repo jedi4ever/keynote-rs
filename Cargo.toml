@@ -5,6 +5,7 @@ members = [
     "crates/iwork-testkit",
     "crates/keynote",
     "crates/keynote-cli",
+    "crates/keynote-render",
     "crates/differential",
 ]
 
