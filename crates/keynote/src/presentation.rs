@@ -17,13 +17,14 @@ pub struct Presentation {
     slides: Vec<Slide>,
     masters: Vec<Master>,
     slide_size: Option<Size>,
+    name: Option<String>,
 }
 
 /// Opens a `.key` file or bundle folder with default [`Limits`].
 ///
 /// # Errors
 /// See [`KeynoteError`].
-pub fn open(path: &Path) -> Result<Presentation, KeynoteError> {
+pub fn open(path: impl AsRef<Path>) -> Result<Presentation, KeynoteError> {
     open_with(path, &Limits::default())
 }
 
@@ -31,8 +32,11 @@ pub fn open(path: &Path) -> Result<Presentation, KeynoteError> {
 ///
 /// # Errors
 /// See [`KeynoteError`].
-pub fn open_with(path: &Path, limits: &Limits) -> Result<Presentation, KeynoteError> {
-    Presentation::load(Package::open(path, limits)?, limits)
+pub fn open_with(path: impl AsRef<Path>, limits: &Limits) -> Result<Presentation, KeynoteError> {
+    let path = path.as_ref();
+    let mut deck = Presentation::load(Package::open(path, limits)?, limits)?;
+    deck.name = path.file_stem().map(|s| s.to_string_lossy().into_owned());
+    Ok(deck)
 }
 
 /// Opens a zipped presentation held in memory with default [`Limits`].
@@ -76,6 +80,7 @@ impl Presentation {
             slides: parts.slides,
             masters: parts.masters,
             slide_size: parts.slide_size,
+            name: None,
         })
     }
 
@@ -83,6 +88,13 @@ impl Presentation {
     #[must_use]
     pub fn generation(&self) -> Generation {
         self.generation
+    }
+
+    /// The file name without its extension (`talk` for `talk.key`) when opened from a path;
+    /// `None` for [`open_bytes`].
+    #[must_use]
+    pub fn name(&self) -> Option<&str> {
+        self.name.as_deref()
     }
 
     /// How the package is stored.

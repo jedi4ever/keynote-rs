@@ -95,6 +95,9 @@ pub struct TextBlock {
     pub layout: Option<crate::TextLayout>,
     /// Turn of the box in degrees, counter-clockwise, about its centre (0 when upright).
     pub rotation: f64,
+    /// The slide's title: the title placeholder (Keynote 4+) or the top level of the
+    /// bullet outline (Keynote 1-3). See [`Slide::title`].
+    pub title: bool,
 }
 
 impl TextBlock {
@@ -134,6 +137,7 @@ impl TextBlock {
             opacity: None,
             layout: None,
             rotation: 0.0,
+            title: false,
         }
     }
 

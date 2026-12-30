@@ -57,6 +57,9 @@ impl Context<'_, '_> {
             let frame = self.placeholder_frame(kind);
             let mut blocks = Vec::new();
             framed_storages(placeholder, self, frame, &mut blocks);
+            for block in &mut blocks {
+                block.title = kind == "title-placeholder";
+            }
             return blocks;
         }
         let mut blocks = Vec::new();
