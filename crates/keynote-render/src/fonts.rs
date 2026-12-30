@@ -1,37 +1,28 @@
-//! CSS for a PostScript font name: `GillSans-BoldItalic` -> family `Gill Sans`, bold,
-//! italic, with the PostScript name tried first (installed fonts match it on macOS).
+//! CSS for a PostScript font name: `GillSans-BoldItalic` -> family `Gill Sans`, with the
+//! PostScript name tried first (installed fonts match it on macOS), then free fonts of the
+//! same widths; and the line height Keynote uses for the family.
 
-use std::fmt::Write;
-
-/// `font-family`, plus `font-weight` / `font-style` implied by the name's suffix.
+/// `font-family` for a PostScript name (weight and slant: [`crate::font_face`]).
 pub(crate) fn font_css(postscript: &str) -> String {
-    let (base, variant) = postscript.split_once('-').unwrap_or((postscript, ""));
+    let (base, _) = postscript.split_once('-').unwrap_or((postscript, ""));
     let family = spaced(base);
-    let variant = variant.to_ascii_lowercase();
-    let mut css = format!(
-        "font-family:'{}','{}',{}{};",
+    format!(
+        "font-family:'{}','{}',{}{}{};",
         clean(postscript),
         clean(&family),
+        fallback_face(&family, postscript),
         metric_twins(&family),
         generic(&family)
-    );
-    let weights = [
-        ("thin", 100),
-        ("ultralight", 200),
-        ("light", 300),
-        ("medium", 500),
-        ("semibold", 600),
-        ("bold", 700),
-        ("black", 900),
-        ("heavy", 900),
-    ];
-    if let Some((_, weight)) = weights.iter().find(|(name, _)| variant.contains(name)) {
-        let _ = write!(css, "font-weight:{weight};");
+    )
+}
+
+/// Our own `@font-face` fallbacks (`fonts.css`): free fonts with Keynote's line metrics.
+fn fallback_face(family: &str, postscript: &str) -> &'static str {
+    match (family, crate::font_face::name_weight(postscript)) {
+        ("Helvetica Neue", Some(500)) => "'kn Helvetica Neue Medium',",
+        ("Helvetica Neue", _) => "'kn Helvetica Neue',",
+        _ => "",
     }
-    if variant.contains("italic") || variant.contains("oblique") {
-        css.push_str("font-style:italic;");
-    }
-    css
 }
 
 /// `GillSans` -> `Gill Sans`, `HelveticaNeue` -> `Helvetica Neue`; `MT` / `PS` suffixes go.
@@ -104,11 +95,19 @@ mod tests {
     fn splits_postscript_names() {
         assert_eq!(
             font_css("GillSans-BoldItalic"),
-            "font-family:'GillSans-BoldItalic','Gill Sans','Gill Sans MT','Lato',sans-serif;font-weight:700;font-style:italic;"
+            "font-family:'GillSans-BoldItalic','Gill Sans','Gill Sans MT','Lato',sans-serif;"
         );
         assert_eq!(
             font_css("HelveticaNeue"),
-            "font-family:'HelveticaNeue','Helvetica Neue','Arial','Liberation Sans','Arimo',sans-serif;"
+            "font-family:'HelveticaNeue','Helvetica Neue','kn Helvetica Neue','Arial','Liberation Sans','Arimo',sans-serif;"
+        );
+        assert_eq!(
+            font_css("HelveticaNeue-Medium"),
+            "font-family:'HelveticaNeue-Medium','Helvetica Neue','kn Helvetica Neue Medium','Arial','Liberation Sans','Arimo',sans-serif;"
+        );
+        assert_eq!(
+            font_css("HelveticaNeue-BoldItalic"),
+            "font-family:'HelveticaNeue-BoldItalic','Helvetica Neue','kn Helvetica Neue','Arial','Liberation Sans','Arimo',sans-serif;"
         );
         assert_eq!(
             font_css("TimesNewRomanPSMT"),
@@ -116,7 +115,7 @@ mod tests {
         );
         assert_eq!(
             font_css("Helvetica-Light"),
-            "font-family:'Helvetica-Light','Helvetica','Arial','Liberation Sans','Arimo',sans-serif;font-weight:300;"
+            "font-family:'Helvetica-Light','Helvetica','Arial','Liberation Sans','Arimo',sans-serif;"
         );
     }
 }

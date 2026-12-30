@@ -31,6 +31,7 @@ mod entries;
 mod escape;
 mod export;
 mod export_options;
+mod font_face;
 mod fonts;
 mod html;
 mod html_chart;

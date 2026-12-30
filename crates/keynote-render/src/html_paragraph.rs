@@ -5,6 +5,7 @@ use std::fmt::Write as _;
 use keynote::{Alignment, CharStyle, ListLabel, Paragraph};
 
 use crate::escape::escape;
+use crate::font_face::face_css;
 use crate::fonts::font_css;
 use crate::html_fill::rgba;
 
@@ -15,12 +16,13 @@ pub(crate) fn paragraph_html(paragraph: &Paragraph, out: &mut String) {
         Some(Alignment::Justified) => "text-align:justify;".to_owned(),
         _ => String::new(),
     };
-    // Keynote adds space before and after (no collapsing): padding, not margins.
+    // Keynote adds space before and after (no collapsing): padding, not margins; it shrinks
+    // with the text in shrink-to-fit boxes.
     if let Some(before) = paragraph.space_before.filter(|v| *v > 0.0) {
-        let _ = write!(css, "padding-top:{before}px;");
+        let _ = write!(css, "padding-top:calc(var(--k,1)*{before}px);");
     }
     if let Some(after) = paragraph.space_after.filter(|v| *v > 0.0) {
-        let _ = write!(css, "padding-bottom:{after}px;");
+        let _ = write!(css, "padding-bottom:calc(var(--k,1)*{after}px);");
     }
     if let Some(spacing) = paragraph.line_spacing.filter(|v| *v > 0.0) {
         let _ = write!(css, "line-height:{:.3};", spacing * 1.2);
@@ -80,16 +82,55 @@ fn run_css(style: &CharStyle) -> String {
     if let Some(size) = style.size {
         let _ = write!(css, "font-size:calc(var(--k,1)*{size}px);");
     }
-    match style.bold {
-        Some(true) => css.push_str("font-weight:700;"),
-        Some(false) => css.push_str("font-weight:400;"),
-        None => {}
-    }
-    if style.italic == Some(true) {
-        css.push_str("font-style:italic;");
-    }
+    css.push_str(&face_css(style.font.as_deref(), style.bold, style.italic));
     if let Some(c) = style.color {
         let _ = write!(css, "color:{};", rgba(&c));
     }
     css
+}
+
+#[cfg(test)]
+mod tests {
+    use keynote::{CharStyle, Paragraph, Run};
+
+    fn html(font: &str, bold: Option<bool>) -> String {
+        let paragraph = Paragraph {
+            runs: vec![Run {
+                text: "Title".to_owned(),
+                style: CharStyle {
+                    font: Some(font.to_owned()),
+                    size: Some(80.0),
+                    bold,
+                    ..CharStyle::default()
+                },
+                link: None,
+            }],
+            ..Paragraph::default()
+        };
+        let mut out = String::new();
+        super::paragraph_html(&paragraph, &mut out);
+        out
+    }
+
+    #[test]
+    fn paragraph_spacing_shrinks_with_the_text() {
+        let paragraph = Paragraph {
+            space_before: Some(6.0),
+            space_after: Some(42.0),
+            ..Paragraph::default()
+        };
+        let mut out = String::new();
+        super::paragraph_html(&paragraph, &mut out);
+        assert!(out.contains("padding-top:calc(var(--k,1)*6px);"), "{out}");
+        assert!(out.contains("padding-bottom:calc(var(--k,1)*42px);"), "{out}");
+    }
+
+    #[test]
+    fn a_cleared_bold_flag_keeps_the_medium_face() {
+        let out = html("HelveticaNeue-Medium", Some(false));
+        assert!(
+            out.contains("font-weight:500;") && !out.contains("font-weight:400"),
+            "{out}"
+        );
+    }
 }

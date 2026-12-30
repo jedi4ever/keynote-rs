@@ -8,6 +8,9 @@ use keynote::{Fill, Presentation, Size};
 use crate::escape::escape;
 use crate::html::{slide_html, STYLE};
 
+/// Shrink-to-fit for print pages (`viewer.js` has the same for viewer pages).
+const SHRINK_JS: &str = include_str!("shrink.js");
+
 /// Slide indices (from 0) for a selection such as `all`, `3`, `1-5, 8, 10-`; numbers count
 /// from 1 as shown. Indices come back sorted without duplicates.
 ///
@@ -93,8 +96,9 @@ pub fn deck_html_for(
     )
 }
 
-/// A page for printing (or "Save as PDF"): one slide per page at the slide's size. With
-/// `script`, the page loads that script, which opens the print dialog once pictures load.
+/// A page for printing (or "Save as PDF"): one slide per page at the slide's size. An
+/// inline script shrinks shrink-to-fit text as the viewer does. With `script`, the page
+/// also loads that script, which opens the print dialog once pictures load.
 #[must_use]
 pub fn print_html(
     deck: &Presentation,
@@ -116,7 +120,7 @@ pub fn print_html(
 .deck{{height:auto;overflow:visible;padding:0;container-type:inline-size}}\
 .frame{{width:100cqw;margin:0;box-shadow:none;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}}\
 @media screen{{.deck{{width:min(100vw,{w}px);margin:0 auto}}.frame{{margin-bottom:12px;outline:1px solid #ccc}}}}\
-</style></head><body class=\"print\"><main class=\"deck\">{}</main>{script}</body></html>",
+</style></head><body class=\"print\"><main class=\"deck\">{}</main><script>{SHRINK_JS}</script>{script}</body></html>",
         escape(title),
         slides_html_for(deck, indices, url).replace(" loading=\"lazy\"", ""),
         w = size.width,
