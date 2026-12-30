@@ -154,6 +154,19 @@ pub fn used_entries_for(deck: &Presentation, indices: &[usize]) -> BTreeSet<Stri
             }
         }
         entries.extend(slide.thumbnail.iter().cloned());
+        let chart_fills = slide
+            .charts
+            .iter()
+            .flat_map(|c| c.series.iter())
+            .filter_map(|s| s.fill.as_ref());
+        for fill in chart_fills {
+            if let Fill::Image {
+                entry: Some(entry), ..
+            } = fill
+            {
+                entries.insert(entry.clone());
+            }
+        }
     }
     entries
 }

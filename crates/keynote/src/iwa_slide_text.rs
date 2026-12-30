@@ -164,6 +164,11 @@ impl Walk<'_> {
                 crate::iwa_slide_parts::push_media(&mut self.content, media);
                 None
             }
+            Some(crate::iwa_chart::CHART_TYPE) => {
+                let chart = crate::iwa_chart::read(self.store, &message, self.data, offset);
+                crate::iwa_slide_parts::push_chart(&mut self.content, chart);
+                None
+            }
             Some(TABLE_INFO_TYPE) => {
                 let table = iwa_table::read_table(self.store, id, self.limits)?;
                 let frame = iwa_geometry::drawable_frame(&message).map(|f| iwa_geometry::shifted(f, offset));

@@ -15,6 +15,7 @@ pub(crate) struct SlideContent {
     pub shapes: Vec<crate::Shape>,
     pub comments: Vec<Comment>,
     pub order: Vec<crate::Layer>,
+    pub charts: Vec<crate::Chart>,
 }
 
 /// Adds `shape` (turned by the enclosing groups, innermost last in `turns`). A shape of size
@@ -38,6 +39,11 @@ pub(crate) fn push_media(content: &mut SlideContent, media: Media) {
 pub(crate) fn push_table(content: &mut SlideContent, table: Table) {
     content.order.push(Layer::Table(content.tables.len()));
     content.tables.push(table);
+}
+
+pub(crate) fn push_chart(content: &mut SlideContent, chart: crate::Chart) {
+    content.order.push(Layer::Chart(content.charts.len()));
+    content.charts.push(chart);
 }
 
 pub(crate) fn push_text(content: &mut SlideContent, block: TextBlock) {

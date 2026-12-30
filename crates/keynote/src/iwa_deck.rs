@@ -59,6 +59,7 @@ pub(crate) fn slides(
             skipped: skipped.contains(&id),
             thumbnail: thumbnails.get(&id).and_then(|d| data.by_id(*d)),
             order: content.order,
+            charts: content.charts,
         });
     }
     let slide_size = iwa_slide_tree::slide_size(store);

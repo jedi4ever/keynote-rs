@@ -43,7 +43,7 @@ fn shadow(value: &Element) -> Option<crate::Shadow> {
     })
 }
 
-fn fill(context: &Context<'_, '_>, value: &Element) -> Option<Fill> {
+pub(crate) fn fill(context: &Context<'_, '_>, value: &Element) -> Option<Fill> {
     let value = context.styles.resolve(value);
     match value.name.as_str() {
         "color" => crate::apxl_style_props::color(value).map(Fill::Color),
@@ -91,7 +91,7 @@ fn fill(context: &Context<'_, '_>, value: &Element) -> Option<Fill> {
     }
 }
 
-fn stroke(value: &Element) -> Option<Stroke> {
+pub(crate) fn stroke(value: &Element) -> Option<Stroke> {
     let pattern = value
         .child("pattern")
         .and_then(|p| p.attribute("type"))

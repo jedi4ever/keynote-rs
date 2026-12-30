@@ -50,6 +50,9 @@ pub fn deck_markdown(deck: &Presentation, title: &str, url: &dyn Fn(&str) -> Str
         for table in &slide.tables {
             table_markdown(table, &mut out);
         }
+        for chart in &slide.charts {
+            crate::markdown_chart::chart_markdown(chart, &mut out);
+        }
         for media in &slide.media {
             match (media.kind, &media.entry) {
                 (MediaKind::Image, Some(entry)) => {
