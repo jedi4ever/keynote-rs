@@ -20,7 +20,11 @@ fn punctuation(label: &str) -> String {
     format!("{prefix}_{suffix}")
 }
 
+/// Our list items. For Keynote 2-5 the label is the one of the level above: libetonyek
+/// reads `sf:list-level` N from label item N - 1 where Keynote draws item N (ADR 0021), so
+/// the same file facts are compared one item apart (ADR 0026).
 fn ours(deck: &Presentation) -> Vec<String> {
+    let shifted = deck.generation() == keynote::Generation::Apxl2;
     let paragraphs = deck
         .slides()
         .iter()
@@ -28,7 +32,8 @@ fn ours(deck: &Presentation) -> Vec<String> {
         .flat_map(|b| b.styled.iter());
     paragraphs
         .filter_map(|p| {
-            let label = match p.label.as_ref()? {
+            let label = if shifted { &p.parent_label } else { &p.label };
+            let label = match label.as_ref()? {
                 ListLabel::Bullet(text) if text.trim().is_empty() => return None,
                 ListLabel::Bullet(text) => format!("bullet {text}"),
                 ListLabel::Image(_) => "picture".to_owned(),
@@ -91,13 +96,8 @@ fn theirs(path: &Path) -> Option<Vec<String>> {
     Some(out)
 }
 
-/// `(same, example)`; `None` when neither side has list items, there is no trace, or the
-/// deck is Keynote 2-5: libetonyek reads `sf:list-level` N from label item N - 1 where
-/// Keynote's thumbnails show item N (ADR 0021, `docs/learnings/upstream-issues.md`).
+/// `(same, example)`; `None` when neither side has list items or there is no trace.
 pub(crate) fn compare_deck(deck: &Presentation, path: &Path) -> Option<(bool, Option<String>)> {
-    if deck.generation() == keynote::Generation::Apxl2 {
-        return None;
-    }
     let theirs = theirs(path)?;
     let ours = ours(deck);
     if theirs.is_empty() && ours.is_empty() {

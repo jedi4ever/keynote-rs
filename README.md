@@ -125,8 +125,9 @@ target/release/kn dump --fields talk.key
     Keynote 1 styles are not read yet;
   - pictures and movies equal for **24/29** files with media ([report](reports/media.md));
   - slide backgrounds equal for **279/284** files ([report](reports/backgrounds.md));
-  - list items (level and label) equal for **16/21** Keynote 6+ files with lists
-    ([report](reports/lists.md)); for Keynote 2-5, libetonyek picks the bullet one level off;
+  - list items (level and label) equal for **25/30** files with lists
+    ([report](reports/lists.md)); Keynote 2-5 is compared one level apart, because libetonyek
+    picks the bullet one level off ([ADR 0026](docs/adrs/0026-lists-compared-one-level-apart.md));
   - shape paths equal for **104/111** files with shapes ([report](reports/shapes.md));
   - table cell fills and borders equal for **148/224** cells ([report](reports/cell-styles.md)).
 - Rendered slides against Keynote's own thumbnails (`make thumbs`): **633 of 689** public

@@ -165,7 +165,7 @@ Times are UTC, 30 December 2026.
 | Text styles | 284 of 286 (Keynote 1 styles not read yet) | |
 | Pictures and movies | 24 of 29 | |
 | Backgrounds | 279 of 284 | |
-| Lists (Keynote 6+; libetonyek picks Keynote 2-5 bullets one level off) | 16 of 21 | |
+| Lists (Keynote 2-5 compared one level apart: libetonyek picks the bullet one level off) | 25 of 30 | |
 | Shape paths | 104 of 111 | |
 | Table cell fills and borders | 148 of 224 cells (libetonyek bands the wrong rows) | |
 | Slides close to Keynote's thumbnail | **633 of 689** (91.9 %) | **10,596 of 14,449** (73.3 %); 3,201 partial, 652 different; median difference 2.1 % |

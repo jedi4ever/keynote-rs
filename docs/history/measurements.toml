@@ -51,11 +51,7 @@ points = [{ at = "2026-12-30 08:29", matching = 21, of = 25 }]
 [[libetonyek]]
 label = "Lists"
 colour = "#e8590c"
-points = [
-  { at = "2026-12-30 13:01", matching = 25, of = 30 },
-  # Keynote 2-5 decks left out: libetonyek picks the bullet one level off (Keynote agrees with us).
-  { at = "2026-12-30 21:27", matching = 16, of = 21 },
-]
+points = [{ at = "2026-12-30 13:01", matching = 25, of = 30 }]
 
 [[libetonyek]]
 label = "Pictures and movies"

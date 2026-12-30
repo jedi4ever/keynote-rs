@@ -48,7 +48,10 @@ pub(crate) fn apply(styles: &Styles<'_>, chain: &[&Element], level: usize, parag
     } else {
         list_chain
     };
-    paragraph.label = item(styles, &list_chain, "listLabelTypes", level).and_then(|info| label(styles, info));
+    let label_at =
+        |level| item(styles, &list_chain, "listLabelTypes", level).and_then(|info| label(styles, info));
+    paragraph.parent_label = level.checked_sub(1).and_then(label_at);
+    paragraph.label = label_at(level);
     if paragraph.label.is_none() {
         return;
     }

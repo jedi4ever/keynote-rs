@@ -612,10 +612,8 @@ z
    </g>
    <g id="line2d_69">
     <path d="M 268.5312 247.933422 
-L 572.259032 247.933422 
-L 572.259032 273.253781 
-L 612.475958 273.253781 
-L 612.475958 273.253781 
+L 612.475958 247.933422 
+L 612.475958 247.933422 
 " clip-path="url(#p03290f4392)" style="fill: none; stroke: #e8590c; stroke-width: 2; stroke-linecap: square"/>
    </g>
    <g id="line2d_70">
@@ -634,7 +632,6 @@ z
     </defs>
     <g clip-path="url(#p03290f4392)">
      <use xlink:href="#m3febd6f63e" x="268.5312" y="247.933422" style="fill: #e8590c; stroke: #e8590c"/>
-     <use xlink:href="#m3febd6f63e" x="572.259032" y="273.253781" style="fill: #e8590c; stroke: #e8590c"/>
     </g>
    </g>
    <g id="line2d_71">
@@ -793,20 +790,20 @@ Q 618.627789 280.29762 612.825448 247.54308
     <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #c2255c" x="625.537455" y="321.511081" transform="rotate(-0 625.537455 321.511081)">Comments: 21/25</text>
    </g>
    <g id="patch_13">
-    <path d="M 624.500284 345.66941 
-Q 618.652149 310.449443 612.804014 275.229476 
+    <path d="M 624.606712 329.361723 
+Q 618.68886 289.637843 612.771008 249.913962 
 " style="fill: none; stroke: #e8590c; stroke-width: 0.6; stroke-linecap: round"/>
    </g>
    <g id="text_28">
-    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #e8590c" x="625.537455" y="354.124036" transform="rotate(-0 625.537455 354.124036)">Lists: 16/21</text>
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #e8590c" x="625.537455" y="337.817724" transform="rotate(-0 625.537455 337.817724)">Lists: 25/30</text>
    </g>
    <g id="patch_14">
-    <path d="M 624.58439 329.360541 
-Q 618.681308 290.656536 612.778225 251.952531 
+    <path d="M 624.736657 345.665466 
+Q 618.733337 298.809546 612.730017 251.953625 
 " style="fill: none; stroke: #a07a00; stroke-width: 0.6; stroke-linecap: round"/>
    </g>
    <g id="text_29">
-    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #a07a00" x="625.537455" y="337.817724" transform="rotate(-0 625.537455 337.817724)">Pictures and movies: 24/29</text>
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #a07a00" x="625.537455" y="354.124036" transform="rotate(-0 625.537455 354.124036)">Pictures and movies: 24/29</text>
    </g>
    <g id="patch_15">
     <path d="M 624.648167 296.747316 

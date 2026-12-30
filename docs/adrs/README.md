@@ -26,3 +26,4 @@
 | 0022 | [Font fallbacks with Keynote's line metrics](0022-font-fallbacks.md) | accepted |
 | 0023 | [Chart model and SVG rendering](0023-chart-model-and-rendering.md) | accepted |
 | 0025 | [Builds, transitions and actions](0025-builds-transitions-actions.md) | accepted |
+| 0026 | [Keynote 2-5 lists compared with libetonyek one level apart](0026-lists-compared-one-level-apart.md) | accepted |

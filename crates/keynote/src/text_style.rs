@@ -77,6 +77,9 @@ pub struct Paragraph {
     pub level: u32,
     /// The list label, for list paragraphs.
     pub label: Option<ListLabel>,
+    /// Keynote 2-5: the label its list style gives the level above this paragraph's (the
+    /// title level for a first-level paragraph); `None` when that level has no label.
+    pub parent_label: Option<ListLabel>,
     /// Where the label starts, in points from the text box's inner left edge.
     pub label_indent: Option<f64>,
     /// Where the text starts, in points from the inner left edge, when stored (Keynote 2-5).
