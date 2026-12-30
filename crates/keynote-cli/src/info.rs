@@ -8,6 +8,7 @@ pub(crate) fn run(path: &Path, out: &mut dyn Write) -> Result<(), Failure> {
     writeln!(out, "generation: {}", deck.generation().name())?;
     writeln!(out, "container: {:?}", deck.shape())?;
     writeln!(out, "entries: {}", deck.entry_names().count())?;
+    writeln!(out, "slides: {}", deck.slides().len())?;
     if let Some(xml) = deck.apxl() {
         writeln!(out, "apxl bytes: {}", xml.len())?;
     }

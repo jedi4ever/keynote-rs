@@ -5,6 +5,7 @@ members = [
     "crates/iwork-testkit",
     "crates/keynote",
     "crates/keynote-cli",
+    "crates/differential",
 ]
 
 [workspace.package]
@@ -19,6 +20,7 @@ rust-version = "1.95"
 snap = "1.1"
 zip = { version = "9", default-features = false, features = ["deflate"] }
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+quick-xml = "0.43"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

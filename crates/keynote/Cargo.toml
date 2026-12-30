@@ -11,6 +11,7 @@ publish = false
 [dependencies]
 iwork-core = { path = "../iwork-core" }
 flate2.workspace = true
+quick-xml.workspace = true
 
 [dev-dependencies]
 iwork-testkit = { path = "../iwork-testkit" }

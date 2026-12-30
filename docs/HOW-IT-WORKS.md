@@ -13,5 +13,8 @@
    objects (`ArchiveInfo` + payloads); `ObjectStore` indexes them by identifier. Components
    with another codec are listed as opaque, damaged ones with their error.
 4. Payloads are read with the schema-less protobuf reader (ADR 0005).
+5. Slides: the XML `slide-list` children (Keynote 1-5), or document -> show -> slide tree
+   (Keynote 6+), see `docs/format/keynote-iwa.md` and `apxl.md`.
+6. `make differential` compares the slide count with libetonyek's `.raw` traces.
 
 Limits: every size read from a file is checked against `Limits` before allocating.

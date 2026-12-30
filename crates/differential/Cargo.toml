@@ -1,0 +1,15 @@
+[package]
+name = "differential"
+description = "Compares our reading of the corpus with libetonyek's committed output (ADR 0003)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+keynote = { path = "../keynote" }
+
+[lints]
+workspace = true

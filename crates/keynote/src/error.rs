@@ -14,6 +14,8 @@ pub enum KeynoteError {
     PasswordProtected,
     /// The gzip-compressed XML does not decompress.
     BadGzip(String),
+    /// The APXL XML is not well-formed.
+    BadXml(String),
 }
 
 impl fmt::Display for KeynoteError {
@@ -23,6 +25,7 @@ impl fmt::Display for KeynoteError {
             Self::NotKeynote(found) => write!(f, "not a Keynote presentation ({found})"),
             Self::PasswordProtected => f.write_str("the presentation is password protected"),
             Self::BadGzip(message) => write!(f, "damaged gzip XML: {message}"),
+            Self::BadXml(message) => write!(f, "damaged XML: {message}"),
         }
     }
 }

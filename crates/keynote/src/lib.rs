@@ -9,11 +9,15 @@
 //! ```
 #![warn(missing_docs)]
 
+mod apxl_slide_list;
 mod error;
 mod generation;
+mod iwa_slide_tree;
 mod presentation;
+mod slides;
 
 pub use error::KeynoteError;
 pub use generation::Generation;
 pub use iwork_core::Limits;
 pub use presentation::{open, open_bytes, open_bytes_with, open_with, Presentation};
+pub use slides::SlideRef;

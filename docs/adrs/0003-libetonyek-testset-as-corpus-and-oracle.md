@@ -4,7 +4,7 @@ Status: accepted (2026-12-30)
 
 ## Context
 
-We need real decks from every Keynote version and an independent reading of them. The libetonyek-test repository holds the same feature decks (bullets, shapes, tables, notes, ...) saved by Keynote 1 to 9, 326 Keynote files, each with libetonyek's own output committed next to it (`.raw` callback trace, `.fodp`, `.xhtml`). Licence: CC-BY-SA 4.0.
+We need real decks from every Keynote version and an independent reading of them. The libetonyek-test repository holds the same feature decks (bullets, shapes, tables, notes, ...) saved by Keynote 1 to 9, 286 Keynote files, each with libetonyek's own output committed next to it (`.raw` callback trace, `.fodp`, `.xhtml`). Licence: CC-BY-SA 4.0.
 
 ## Decision
 

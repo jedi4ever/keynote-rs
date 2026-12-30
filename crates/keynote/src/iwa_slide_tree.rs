@@ -1,0 +1,103 @@
+//! Slide order of Keynote 6+ files (facts: `docs/format/keynote-iwa.md`).
+
+use std::collections::HashSet;
+
+use iwork_core::protobuf::Message;
+use iwork_core::ObjectStore;
+
+use crate::SlideRef;
+
+const DOCUMENT_TYPE: u32 = 1;
+const SHOW_TYPE: u32 = 2;
+const SLIDE_NODE_TYPE: u32 = 4;
+const SLIDE_TYPE: u32 = 5;
+const DOCUMENT_SHOW_FIELD: u32 = 2;
+const SHOW_SLIDE_TREE_FIELD: u32 = 3;
+const TREE_ROOT_NODE_FIELD: u32 = 1;
+const TREE_NODE_LIST_FIELD: u32 = 2;
+const NODE_CHILD_FIELD: u32 = 1;
+const NODE_SLIDE_FIELD: u32 = 2;
+const MAX_TREE_DEPTH: usize = 64;
+
+/// The slides in presentation order: document -> show -> slide tree. Newer files list the
+/// slide nodes flat (tree field 2); Keynote 6 nests them under one root node (tree field 1,
+/// children in node field 1), read depth first.
+pub(crate) fn slide_order(store: &ObjectStore) -> Vec<SlideRef> {
+    let Some(tree) = slide_tree(store) else {
+        return Vec::new();
+    };
+    let mut walk = Walk {
+        store,
+        seen: HashSet::new(),
+        slides: Vec::new(),
+    };
+    let flat = tree
+        .repeated_messages(TREE_NODE_LIST_FIELD)
+        .filter_map(|r| r.varint(1))
+        .collect::<Vec<_>>();
+    let roots = if flat.is_empty() {
+        tree.message(TREE_ROOT_NODE_FIELD)
+            .and_then(|r| r.varint(1))
+            .into_iter()
+            .collect()
+    } else {
+        flat
+    };
+    for node in roots {
+        walk.node(node, 0);
+    }
+    walk.slides
+}
+
+fn slide_tree(store: &ObjectStore) -> Option<Message<'_>> {
+    let document = store
+        .get(1)
+        .filter(|o| o.type_id() == Some(DOCUMENT_TYPE))?
+        .message(0)?;
+    let show_id = document.message(DOCUMENT_SHOW_FIELD)?.varint(1)?;
+    let show = store
+        .get(show_id)
+        .filter(|o| o.type_id() == Some(SHOW_TYPE))?
+        .message(0)?;
+    show.message(SHOW_SLIDE_TREE_FIELD)
+}
+
+struct Walk<'s> {
+    store: &'s ObjectStore,
+    seen: HashSet<u64>,
+    slides: Vec<SlideRef>,
+}
+
+impl Walk<'_> {
+    fn node(&mut self, id: u64, depth: usize) {
+        if depth > MAX_TREE_DEPTH || !self.seen.insert(id) {
+            return;
+        }
+        let Some(node) = self
+            .store
+            .get(id)
+            .filter(|o| o.type_id() == Some(SLIDE_NODE_TYPE))
+        else {
+            return;
+        };
+        let Some(node) = node.message(0) else {
+            return;
+        };
+        if let Some(slide) = node.message(NODE_SLIDE_FIELD).and_then(|r| r.varint(1)) {
+            if self
+                .store
+                .get(slide)
+                .is_some_and(|o| o.type_id() == Some(SLIDE_TYPE))
+            {
+                self.slides.push(SlideRef::Object(slide));
+            }
+        }
+        let children: Vec<u64> = node
+            .repeated_messages(NODE_CHILD_FIELD)
+            .filter_map(|r| r.varint(1))
+            .collect();
+        for child in children {
+            self.node(child, depth + 1);
+        }
+    }
+}

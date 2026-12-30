@@ -11,3 +11,5 @@ Facts about the Keynote file formats, each with its source. Sources:
 | --- | --- |
 | [package.md](package.md) | containers per generation, root files |
 | [iwa.md](iwa.md) | Snappy chunks, archive stream, object identifiers |
+| [keynote-iwa.md](keynote-iwa.md) | Keynote 6+ document, show and slide tree |
+| [apxl.md](apxl.md) | Keynote 1 to 5 XML slide list |

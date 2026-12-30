@@ -5,7 +5,7 @@ use iwork_core::package::{ContainerShape, Package};
 use iwork_core::{IworkError, Limits, ObjectStore};
 
 use crate::generation::{detect, Generation};
-use crate::KeynoteError;
+use crate::{apxl_slide_list, iwa_slide_tree, KeynoteError, SlideRef};
 
 /// An opened presentation.
 pub struct Presentation {
@@ -13,6 +13,7 @@ pub struct Presentation {
     package: Package,
     apxl: Option<Vec<u8>>,
     objects: Option<ObjectStore>,
+    slides: Vec<SlideRef>,
 }
 
 /// Opens a `.key` file or bundle folder with default [`Limits`].
@@ -58,11 +59,17 @@ impl Presentation {
             Generation::Iwa => Some(ObjectStore::load(&mut package, limits)?),
             Generation::Apxl1 | Generation::Apxl2 => None,
         };
+        let slides = match (&apxl, &objects) {
+            (Some(xml), _) => apxl_slide_list::slide_list(xml)?,
+            (None, Some(store)) => iwa_slide_tree::slide_order(store),
+            (None, None) => Vec::new(),
+        };
         Ok(Self {
             generation,
             package,
             apxl,
             objects,
+            slides,
         })
     }
 
@@ -92,6 +99,12 @@ impl Presentation {
     #[must_use]
     pub fn apxl(&self) -> Option<&[u8]> {
         self.apxl.as_deref()
+    }
+
+    /// The slides in presentation order (hidden slides included).
+    #[must_use]
+    pub fn slides(&self) -> &[SlideRef] {
+        &self.slides
     }
 
     /// The protobuf objects, for Keynote 6 onwards.

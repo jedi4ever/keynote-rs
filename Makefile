@@ -4,7 +4,7 @@ export CARGO_INCREMENTAL = 0
 export CARGO_PROFILE_DEV_DEBUG = 0
 export CARGO_PROFILE_TEST_DEBUG = 0
 
-.PHONY: check fmt lint lint-md lint-python lint-shell doc test test-python file-size deny corpus
+.PHONY: check fmt lint lint-md lint-python lint-shell doc test test-python file-size deny corpus differential
 
 check: fmt lint lint-md lint-python lint-shell file-size doc test test-python
 
@@ -44,3 +44,8 @@ deny:
 # Fetch the public test corpus into corpus/ (not committed, ADR 0003).
 corpus:
 	tools/corpus/fetch_corpus.sh
+
+# Compare our reading of every corpus file with libetonyek's committed output (ADR 0003);
+# fails below reports/*-baseline.txt.
+differential:
+	cargo run -q -p differential

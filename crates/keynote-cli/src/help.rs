@@ -29,7 +29,8 @@ Usage: kn info FILE
 
 FILE is a .key zip file or a .key bundle folder. Prints the generation (apxl1 =
 Keynote 1, apxl2 = Keynote 2-5, iwa = Keynote 6+), how it is stored, the number of
-package entries, and for Keynote 6+ the number of components and objects.
+package entries and slides (hidden ones included), and for Keynote 6+ the number of
+objects and any component that could not be decoded.
 
 Example:
   kn info talk.key
