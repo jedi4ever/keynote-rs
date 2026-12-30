@@ -2,12 +2,13 @@
 //!
 //! The box has the stored frame size, also height 0: text is placed by vertical alignment
 //! (top, centred on, or ending at the frame) and may overflow either way, as in Keynote. A
-//! box of width 0 grows to its text. Shrink-to-fit boxes are marked `data-shrink`; the
+//! box of width 0 grows to its text from the stored point: to the right when the text is
+//! left-aligned, both ways when centred, to the left when right-aligned. Shrink-to-fit boxes are marked `data-shrink`; the
 //! viewer script makes their text smaller until it fits.
 
 use std::fmt::Write as _;
 
-use keynote::{TextBlock, VerticalAlign};
+use keynote::{Alignment, TextBlock, VerticalAlign};
 
 /// `(style, class)` for a text box.
 pub(crate) fn box_css(block: &TextBlock) -> (String, String) {
@@ -19,6 +20,7 @@ pub(crate) fn box_css(block: &TextBlock) -> (String, String) {
         VerticalAlign::Bottom => class.push_str(" bottom"),
     }
     let mut css = String::new();
+    let mut transform = String::new();
     match block.frame {
         Some(f) if f.width <= 0.0 => {
             class.push_str(" auto");
@@ -29,6 +31,11 @@ pub(crate) fn box_css(block: &TextBlock) -> (String, String) {
                 f.y,
                 f.height.max(0.0)
             );
+            match block.styled.first().and_then(|p| p.alignment) {
+                Some(Alignment::Center) => transform.push_str("translateX(-50%)"),
+                Some(Alignment::Right) => transform.push_str("translateX(-100%)"),
+                _ => {}
+            }
         }
         Some(f) if block.layout.is_some() => {
             let _ = write!(
@@ -49,7 +56,10 @@ pub(crate) fn box_css(block: &TextBlock) -> (String, String) {
     }
     let turn = block.rotation % 360.0;
     if turn.abs() > 0.01 && (360.0 - turn.abs()) > 0.01 {
-        let _ = write!(css, "transform:rotate({:.2}deg);", -turn);
+        let _ = write!(transform, " rotate({:.2}deg)", -turn);
+    }
+    if !transform.is_empty() {
+        let _ = write!(css, "transform:{};", transform.trim_start());
     }
     if let Some([left, top, right, bottom]) = layout.insets {
         let _ = write!(css, "padding:{top}px {right}px {bottom}px {left}px;");
@@ -58,4 +68,41 @@ pub(crate) fn box_css(block: &TextBlock) -> (String, String) {
         class.push_str("\" data-shrink=\"1");
     }
     (css, class)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use keynote::{Frame, Paragraph};
+
+    fn zero_width(alignment: Option<Alignment>) -> String {
+        let paragraph = Paragraph {
+            alignment,
+            ..Paragraph::default()
+        };
+        let frame = Frame {
+            x: 444.0,
+            y: 769.0,
+            width: 0.0,
+            height: 0.0,
+        };
+        let block = TextBlock {
+            paragraphs: vec![String::new()],
+            styled: vec![paragraph],
+            frame: Some(frame),
+            opacity: None,
+            layout: None,
+            rotation: 0.0,
+            title: false,
+        };
+        box_css(&block).0
+    }
+
+    #[test]
+    fn a_zero_width_box_grows_from_its_point_by_alignment() {
+        assert!(zero_width(Some(Alignment::Center)).contains("transform:translateX(-50%);"));
+        assert!(zero_width(Some(Alignment::Right)).contains("transform:translateX(-100%);"));
+        assert!(!zero_width(Some(Alignment::Left)).contains("transform"));
+        assert!(!zero_width(None).contains("transform"));
+    }
 }
