@@ -52,13 +52,25 @@ fn stroke(message: &Message<'_>) -> Option<Stroke> {
     let dashes = pattern
         .filter(|_| kind == 0)
         .map(|p| {
+            let count = p
+                .varint(3)
+                .and_then(|c| usize::try_from(c).ok())
+                .unwrap_or(usize::MAX);
             p.packed_floats(4)
                 .into_iter()
+                .take(count)
                 .map(|d| f64::from(d) * width)
                 .collect()
         })
         .unwrap_or_default();
-    Some(Stroke { color, width, dashes })
+    // Cap (field 3): 0 butt, 1 round, 2 square.
+    let round = message.varint(3) == Some(1);
+    Some(Stroke {
+        color,
+        width,
+        dashes,
+        round,
+    })
 }
 
 /// The shape drawn by shape message `message` (field 1: drawable 1 geometry, 2 style,

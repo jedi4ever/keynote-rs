@@ -185,9 +185,11 @@ impl Walk<'_> {
             .and_then(|s| storage_text(self.store, s))
             .filter(|b| !b.is_empty());
         if let Some(block) = block {
+            let rotation = text_shape.as_ref().map_or(0.0, crate::iwa_slide_parts::rotation);
             let block = TextBlock {
                 opacity,
                 layout,
+                rotation,
                 ..block.at(frame)
             };
             crate::iwa_slide_parts::push_text(&mut self.content, block);

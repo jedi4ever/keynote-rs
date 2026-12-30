@@ -86,6 +86,14 @@ pub(crate) fn shape_html(shape: &Shape, url: &dyn Fn(&str) -> String, out: &mut 
             let list: Vec<String> = stroke.dashes.iter().map(|v| format!("{v:.2}")).collect();
             format!(" stroke-dasharray=\"{}\"", list.join(" "))
         };
+        // A dash of (nearly) no length is a dot: Keynote draws it round.
+        let dotted = stroke.dashes.iter().step_by(2).any(|d| *d < 0.5);
+        let cap = if stroke.round || dotted {
+            " stroke-linecap=\"round\""
+        } else {
+            ""
+        };
+        let dashes = format!("{dashes}{cap}");
         let _ = write!(
             out,
             "<svg width=\"{width:.2}\" height=\"{height:.2}\"><path d=\"{path}\" fill=\"none\" stroke=\"{}\" stroke-width=\"{:.2}\"{dashes}/></svg>",

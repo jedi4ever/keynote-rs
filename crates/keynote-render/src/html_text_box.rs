@@ -47,6 +47,10 @@ pub(crate) fn box_css(block: &TextBlock) -> (String, String) {
         }
         None => css.push_str("position:relative;"),
     }
+    let turn = block.rotation % 360.0;
+    if turn.abs() > 0.01 && (360.0 - turn.abs()) > 0.01 {
+        let _ = write!(css, "transform:rotate({:.2}deg);", -turn);
+    }
     if let Some([left, top, right, bottom]) = layout.insets {
         let _ = write!(css, "padding:{top}px {right}px {bottom}px {left}px;");
     }

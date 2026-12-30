@@ -6,6 +6,9 @@ headless Chrome prints the page to PDF (one slide per page), each page is raster
 the thumbnail's size and compared. The score is the mean absolute difference over all
 pixels and channels, in percent (0 = identical).
 
+Printing lives in `printing.py` (15 slides per PDF: on long decks Chrome prints before
+pictures load).
+
 Usage: compare.py [--kn KN] [--chrome CHROME] [--work DIR] [--pairs DIR] [--private]
                   [--report FILE] DECK...   (or LABEL<TAB>DECK lines on stdin with `-`)
 
@@ -21,33 +24,11 @@ import subprocess
 import sys
 import tempfile
 
+import printing
 import stats
 from PIL import Image, ImageChops, ImageStat
 
-try:
-    import pymupdf
-except ImportError:  # pdftoppm instead
-    pymupdf = None
-
 CLOSE, PARTIAL = 3.0, 8.0
-
-
-def rasterise(pdf, sizes):
-    """Page images of `pdf`, each at the given (width, height)."""
-    pages = []
-    if pymupdf:
-        with pymupdf.open(pdf) as doc:
-            for page in doc:
-                pix = page.get_pixmap(dpi=48)
-                pages.append(Image.frombytes("RGB", (pix.width, pix.height), pix.samples))
-    else:
-        out = pathlib.Path(pdf).with_suffix("")
-        subprocess.run(["pdftoppm", "-r", "48", "-png", pdf, str(out)], check=True)
-        pages = [
-            Image.open(p).convert("RGB")
-            for p in sorted(out.parent.glob(out.name + "-*.png"), key=lambda p: int(p.stem.rsplit("-", 1)[1]))
-        ]
-    return pages
 
 
 def score(ours, theirs):
@@ -67,27 +48,26 @@ def compare_deck(deck, args, work):
     thumbs = {int(p.stem): p for p in (out / "thumbnails").glob("*.*")}
     if not thumbs:
         return {"error": "no thumbnails"}
-    args.count += 1
-    pdf = work / f"deck-{args.count}.pdf"
-    profile = work / f"chrome-{args.count}"
-    chrome = [
-        args.chrome,
-        "--headless=new",
-        "--no-sandbox",
-        "--disable-gpu",
-        "--no-pdf-header-footer",
-        f"--user-data-dir={profile}",
-        "--virtual-time-budget=10000",
-        f"--print-to-pdf={pdf}",
-        (out / "print.html").as_uri(),
-    ]
-    subprocess.run(chrome, capture_output=True, timeout=300, check=False)
-    shutil.rmtree(profile, ignore_errors=True)
-    if not pdf.exists():
-        return {"error": "chrome printed nothing"}
-    pages = rasterise(str(pdf), None)
-    pdf.unlink()
     slide_count = int(kn.stdout.split(": ", 1)[1].split()[0]) if ": " in kn.stdout else -1
+    pages = []
+    # Chrome prints before pictures load on long decks: print in batches.
+    for first in range(1, max(slide_count, 0) + 1, printing.BATCH):
+        last = min(first + printing.BATCH - 1, slide_count)
+        batch = work / "batch"
+        shutil.rmtree(batch, ignore_errors=True)
+        made = subprocess.run(
+            [args.kn, "html", "--print", "--slides", f"{first}-{last}", "-o", str(batch), deck],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if made.returncode != 0:
+            return {"error": "kn failed"}
+        printed = printing.print_pdf(batch / "print.html", args, work)
+        shutil.rmtree(batch, ignore_errors=True)
+        if printed is None:
+            return {"error": "chrome printed nothing"}
+        pages.extend(printed)
     if len(pages) != slide_count:
         return {"error": f"{len(pages)} pages for {slide_count} slides"}
     slides = {}

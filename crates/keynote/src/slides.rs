@@ -93,6 +93,8 @@ pub struct TextBlock {
     pub opacity: Option<f64>,
     /// How text sits in the box, when stored.
     pub layout: Option<crate::TextLayout>,
+    /// Turn of the box in degrees, counter-clockwise, about its centre (0 when upright).
+    pub rotation: f64,
 }
 
 impl TextBlock {
@@ -131,6 +133,7 @@ impl TextBlock {
             frame: None,
             opacity: None,
             layout: None,
+            rotation: 0.0,
         }
     }
 

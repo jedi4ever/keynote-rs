@@ -24,6 +24,8 @@ pub struct Stroke {
     pub width: f64,
     /// Dash pattern in points (on, off, ...); empty for a solid line.
     pub dashes: Vec<f64>,
+    /// Round line ends (and dots for dashes of length 0).
+    pub round: bool,
 }
 
 /// A drawn shape (rectangle, line, arrow, free-form, ...). Its text, if any, is a separate

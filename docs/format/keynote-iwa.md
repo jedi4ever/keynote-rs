@@ -145,3 +145,11 @@ Type identifiers are `MessageInfo.type`; fields are protobuf field numbers. Refe
 | Picture fill (fill field 3): 2 scaling (0 original size, 1 stretch, 2 tile, 3 scale to fill, 4 scale to fit), 3 colour shown when the picture is not in the file, 4 picture size, 6 data | corpus: dir 9 `shape-style.key` slide 5 (five shapes vs Keynote's thumbnail and libetonyek's `style:repeat`), dir 9 `shapes-move.key` (colour #009bfd) |
 | Drawing order: slide field 7 (and group children) back to front | renderer: thumbnails of dir 9 decks |
 | Open: callouts (path source 6), connection lines | |
+
+## List label width, stroke patterns, text box rotation
+
+| Fact | Source |
+| --- | --- |
+| List style (2023) field 12 is the label width in ems of the text, not a text indent: text starts at label indent + width x font size | corpus: dir 9 `list.key` (values 1.0-2.6 with libetonyek's `text:min-label-width` scaled by font size) |
+| Stroke field 6 pattern: 1 type (0 dashed, 1 solid, 2 none), 3 dash count, 4 dash lengths in line widths; field 3 cap (1 round). A dash of length 0 with round caps is a dot | corpus: dir 9 `shape-style.key`; private census (dotted group outlines) |
+| A text box turns with its geometry angle (shape -> drawable -> geometry field 4) | private census (vertical labels at 90 deg) |

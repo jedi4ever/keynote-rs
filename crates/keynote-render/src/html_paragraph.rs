@@ -34,10 +34,11 @@ pub(crate) fn paragraph_html(paragraph: &Paragraph, out: &mut String) {
         let indent = paragraph.label_indent.unwrap_or(0.0);
         let size = first.and_then(|s| s.size).unwrap_or(24.0);
         let gap = (0.6 + 0.6 * paragraph.label_scale.unwrap_or(1.0)) * size;
-        let text = paragraph
-            .text_indent
-            .filter(|t| *t > indent)
-            .unwrap_or(indent + gap);
+        let text = match (paragraph.label_width, paragraph.text_indent) {
+            (Some(width), _) if width > 0.0 => indent + width * size,
+            (_, Some(text)) if text > indent => text,
+            _ => indent + gap,
+        };
         let _ = write!(css, "padding-left:{text:.1}px;");
         label_html(paragraph, label, first, text - indent)
     });

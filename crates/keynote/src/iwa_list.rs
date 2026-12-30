@@ -2,7 +2,8 @@
 //!
 //! A text storage (2001) keys paragraph levels (field 6, `{1: index, 2: level}`) and list
 //! styles (field 7, `{1: index, 2: ref}`) by UTF-16 offset. A list style (2023) holds one
-//! entry per level: 11 label kind (0 none, 1 picture, 2 bullet, 3 number), 12 text indent,
+//! entry per level: 11 label kind (0 none, 1 picture, 2 bullet, 3 number), 12 label width in
+//! ems of the text,
 //! 13 label indent, 14 label geometry (1 scale), 15 number format, 16 bullet text.
 
 use iwork_core::protobuf::Message;
@@ -111,7 +112,7 @@ pub(crate) fn apply_list(
         counters.0.clear();
         return;
     }
-    paragraph.text_indent = floats(12);
+    paragraph.label_width = floats(12);
     paragraph.label_indent = floats(13);
     paragraph.label_scale =
         per_level(&chain, at, |s, l| s.repeated_messages(14).nth(l)?.float(1)).map(f64::from);

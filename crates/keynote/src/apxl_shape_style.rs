@@ -79,6 +79,7 @@ fn stroke(value: &Element) -> Option<Stroke> {
         color,
         width,
         dashes: Vec::new(),
+        round: value.attribute("cap") == Some("round"),
     })
 }
 

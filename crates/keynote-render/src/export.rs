@@ -112,13 +112,13 @@ pub fn print_html(
         .unwrap_or_default();
     format!(
         "<!doctype html><html><head><meta charset=\"utf-8\"><title>{}</title><style>{STYLE}\
-@page{{size:{w}px {h}px;margin:0}}html,body{{background:#fff}}\
+@page{{size:{w}px {h}px;margin:0}}html,body{{background:#fff}}@media print{{html,body{{width:{w}px;overflow:hidden}}}}\
 .deck{{height:auto;overflow:visible;padding:0;container-type:inline-size}}\
 .frame{{width:100cqw;margin:0;box-shadow:none;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}}\
 @media screen{{.deck{{width:min(100vw,{w}px);margin:0 auto}}.frame{{margin-bottom:12px;outline:1px solid #ccc}}}}\
 </style></head><body class=\"print\"><main class=\"deck\">{}</main>{script}</body></html>",
         escape(title),
-        slides_html_for(deck, indices, url),
+        slides_html_for(deck, indices, url).replace(" loading=\"lazy\"", ""),
         w = size.width,
         h = size.height,
     )

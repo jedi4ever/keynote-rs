@@ -44,3 +44,11 @@ pub(crate) fn references(message: &Message<'_>, field: u32) -> Vec<u64> {
         .filter_map(|r| r.varint(1))
         .collect()
 }
+
+/// A text shape's turn in degrees: shape 1 -> drawable 1 -> geometry 1 -> field 4.
+pub(crate) fn rotation(shape: &Message<'_>) -> f64 {
+    shape
+        .message(1)
+        .and_then(|d| d.message(1)?.message(1)?.float(4))
+        .map_or(0.0, f64::from)
+}

@@ -79,8 +79,11 @@ pub struct Paragraph {
     pub label: Option<ListLabel>,
     /// Where the label starts, in points from the text box's inner left edge.
     pub label_indent: Option<f64>,
-    /// Where the text starts, in points from the inner left edge, when stored.
+    /// Where the text starts, in points from the inner left edge, when stored (Keynote 2-5).
     pub text_indent: Option<f64>,
+    /// Width of the label in ems of the text (Keynote 6+): the text starts this far after
+    /// the label indent.
+    pub label_width: Option<f64>,
     /// Label size relative to the text (1.0 = same size).
     pub label_scale: Option<f64>,
     /// Space above, in points.
