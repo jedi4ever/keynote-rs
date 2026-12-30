@@ -57,6 +57,7 @@ target/release/kn dump --fields talk.key
 | CLI | `kn <command>` (`kn --help`, every option in [docs/cli.md](docs/cli.md)) |
 | Rust | `use keynote_render::prelude::*;` then `open(path)?.to_markdown()`, `write_html_dir(..)`; guide in [docs/library.md](docs/library.md) |
 | Web player | a static WebAssembly page, no server: drop a `.key`, or embed it with `?src=`, an iframe or `<keynote-player>` ([web-player.md](docs/web-player.md), [embedding.md](docs/embedding.md)) |
+| Desktop app | *Keynote Viewer* for macOS, Linux and Windows: the web player as an app that opens `.key` files and package folders by double-click, Open or drag and drop ([desktop.md](docs/desktop.md)) |
 
 | Command | What it does |
 | --- | --- |
