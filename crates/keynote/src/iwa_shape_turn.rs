@@ -64,6 +64,19 @@ impl Turn {
         })
     }
 
+    /// A turn about `centre`: mirrored left to right and/or top to bottom, then turned by
+    /// `degrees`; `None` when it does nothing. A top-to-bottom flip is a left-to-right flip
+    /// turned half way round.
+    pub(crate) fn new(centre: (f64, f64), flip: (bool, bool), degrees: f64) -> Option<Self> {
+        let degrees = if flip.1 { degrees + 180.0 } else { degrees };
+        let flip = flip.0 ^ flip.1;
+        (flip || degrees.rem_euclid(360.0).abs() > 1e-9).then_some(Self {
+            centre,
+            flip,
+            degrees,
+        })
+    }
+
     /// `path` flipped and turned like the group.
     pub(crate) fn apply(&self, path: &[PathOp]) -> Vec<PathOp> {
         let (cx, cy) = self.centre;

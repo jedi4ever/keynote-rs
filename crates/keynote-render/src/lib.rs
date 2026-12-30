@@ -30,6 +30,7 @@ mod fonts;
 mod html;
 mod html_fill;
 mod html_folder;
+mod html_line_end;
 mod html_media;
 mod html_meta;
 mod html_paragraph;

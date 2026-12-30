@@ -93,6 +93,10 @@
 | `sf:shape`: `sf:geometry` (`sf:angle` degrees, `sf:horizontalFlip`, `sf:verticalFlip`), `sf:style` graphic style, `sf:path` holding `sf:point-path` (`sf:type` right, double, star; `sf:point`; `sf:size`), `sf:scalar-path` (`sf:type` 0 rounded rectangle, 1 polygon; `sf:scalar`), `sf:bezier-path` or `sf:editable-bezier-path` (`sf:bezier sfa:path` with `M L C Z`) | corpus: dir 2-5 `shapes.key`, `point-shapes.key`, `editable-shapes.key` vs libetonyek paths (same formulas as Keynote 6+) |
 | Graphic style `fill`: `sf:color`, `sf:angle-gradient` (`sf:angle` radians, `sf:stops` with `sf:fraction`), `sf:textured-fill` (`sf:technique` natural, stretch, tile, fill, fit; `sf:image-ref`) or `sf:null`; `stroke`: `sf:stroke` (`sf:width`, `sf:color`, `sf:pattern sf:type` empty, solid, pattern) | corpus: dir 3-5 (8283 solid, 16765 empty, 156 pattern strokes) |
 | A shape without fill and stroke is a text box (libetonyek draws no path for it) | corpus: dir 2 `text-box.key` |
+| `sf:callout2-path` (Keynote 5): callout, drawn as Keynote 6+ path source 6 (see keynote-iwa.md, "Callouts"); Keynote 2-4 store callouts as `sf:bezier-path` | corpus: dir 5-6 `callout-shapes.key`, `shapes.key`; dir 2-4 `callout-shapes.key` |
+| Graphic style `headLineEnd` (end of the path) and `tailLineEnd` (start): `sf:line-end` (`sf:filled`, `sf:identifier`) with `sf:path sfa:path` and `sf:end-point`, or `sf:null` | corpus: dir 2-5 `shapes.key` (tail only = libetonyek's `marker-start`), `shape-transformations.key` (filled circle) |
+| Connection lines (dir 2-4 `connector.key`, `connectors2.key`) are plain `sf:shape`s with an open `sf:bezier-path` | corpus: dir 2 `connectors2.key` (`M 0 22.9 C ...` curves) |
+| Keynote 3+ group geometry (`sf:horizontalFlip`, `sf:verticalFlip`, `sf:angle`) moves the group's shapes about the group's centre; Keynote 2 stores the children already moved | corpus: dir 3-5 `shape-transformations.key` slide 4 vs libetonyek (square at y 308-408); dir 2 (children flipped in place) |
 
 ## Shadows
 

@@ -7,7 +7,7 @@
 use crate::apxl_drawables::Context;
 use crate::apxl_geometry::own_frame;
 use crate::iwa_shape_kinds as kinds;
-use crate::iwa_shape_turn::place;
+use crate::iwa_shape_turn::{place, Turn};
 use crate::xml_tree::Element;
 use crate::{Frame, PathOp, Shape};
 
@@ -30,9 +30,25 @@ fn walk(
         "group" if depth < MAX_DEPTH => {
             let group = own_frame(element, context.ids).filter(|_| context.relative_groups);
             let origin = group.map_or(offset, |g| (offset.0 + g.x, offset.1 + g.y));
+            let mut inner = Vec::new();
             for child in element.elements() {
-                walk(context, child, out, origin, depth + 1);
+                walk(context, child, &mut inner, origin, depth + 1);
             }
+            // Keynote 3+ group flips and angle move its shapes about the group's centre
+            // (Keynote 2 stores the children already moved).
+            let geometry = element.child("geometry");
+            let turn = group.zip(geometry).and_then(|(f, g)| {
+                let centre = (offset.0 + f.x + f.width / 2.0, offset.1 + f.y + f.height / 2.0);
+                let flip = |key| g.attribute(key) == Some("true");
+                let degrees = number(g, "angle").unwrap_or(0.0);
+                Turn::new(centre, (flip("horizontalFlip"), flip("verticalFlip")), degrees)
+            });
+            if let Some(turn) = turn {
+                for shape in &mut inner {
+                    shape.path = turn.apply(&shape.path);
+                }
+            }
+            out.extend(inner);
         }
         _ => {}
     }
@@ -68,6 +84,16 @@ fn natural(source: &Element) -> Option<(Vec<PathOp>, (f64, f64), &'static str)> 
                 Some("1") => Some((kinds::regular_polygon(w, h, value), (w, h), "polygon")),
                 _ => Some((kinds::rounded_rectangle(w, h, value), (w, h), "rectangle")),
             }
+        }
+        "callout2-path" => {
+            let shape = crate::iwa_shape_callout::Callout {
+                size: size?,
+                tip: (number(source, "tailPositionX")?, number(source, "tailPositionY")?),
+                tail: number(source, "tailSize").unwrap_or(0.0),
+                radius: number(source, "cornerRadius").unwrap_or(0.0),
+                at_centre: source.attribute("tailAtCenter") == Some("true"),
+            };
+            Some((crate::iwa_shape_callout::callout(&shape), shape.size, "callout"))
         }
         "bezier-path" | "editable-bezier-path" => {
             let path = parse_path(source.find("bezier")?.attribute("path")?);

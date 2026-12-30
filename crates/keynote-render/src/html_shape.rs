@@ -11,7 +11,7 @@ use crate::html_fill::{fill_css, rgba};
 const PAD: f64 = 4.0;
 
 /// The path as SVG `d`, relative to `(ox, oy)`.
-fn svg_path(path: &[PathOp], ox: f64, oy: f64) -> String {
+pub(crate) fn svg_path(path: &[PathOp], ox: f64, oy: f64) -> String {
     let mut svg = String::new();
     for op in path {
         let _ = match *op {
@@ -57,7 +57,9 @@ pub(crate) fn shape_html(shape: &Shape, url: &dyn Fn(&str) -> String, out: &mut 
     if shape.fill.is_none() && shape.stroke.is_none() {
         return;
     }
-    let Some((left, top, right, bottom)) = extent(&shape.path) else {
+    let marks = crate::html_line_end::marks(shape);
+    let all: Vec<PathOp> = marks.iter().flat_map(|(m, _)| m.iter().copied()).collect();
+    let Some((left, top, right, bottom)) = extent(&[shape.path.as_slice(), &all].concat()) else {
         return;
     };
     let pad = PAD + shape.stroke.as_ref().map_or(0.0, |s| s.width);
@@ -99,9 +101,10 @@ pub(crate) fn shape_html(shape: &Shape, url: &dyn Fn(&str) -> String, out: &mut 
         let dashes = format!("{dashes}{cap}");
         let _ = write!(
             out,
-            "<svg width=\"{width:.2}\" height=\"{height:.2}\"><path d=\"{path}\" fill=\"none\" stroke=\"{}\" stroke-width=\"{:.2}\"{dashes}/></svg>",
+            "<svg width=\"{width:.2}\" height=\"{height:.2}\"><path d=\"{path}\" fill=\"none\" stroke=\"{}\" stroke-width=\"{:.2}\"{dashes}/>{}</svg>",
             rgba(&stroke.color),
-            stroke.width
+            stroke.width,
+            crate::html_line_end::marks_svg(shape, &marks, left, top)
         );
     }
     out.push_str("</div>");

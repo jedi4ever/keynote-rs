@@ -98,8 +98,11 @@ set, so its maintainers have every file).
 | Older traces prefix calls with `RawPainter::` | `5/media.key.raw` | not a bug (old trace format) |
 | Radial gradients look swapped (`start-color #00397a`, `end-color #0065c0`) | 6-9 `slide-bg.key` slide 4; Keynote's thumbnail is lighter in the centre | not a bug: an ODF radial gradient runs from the edge (start) to the centre (end) |
 | A picture fill whose picture is not in the file prints as solid `#a8a8a8` | 7-9 `slide-bg.key` slide 5; Keynote's thumbnail shows a grey texture | note: a fair fallback |
-| Callouts: libetonyek draws a path with a tail where we draw a box | 5-9 `callout-shapes.key`, `shapes.key` shape 12; Keynote's thumbnail shows the tail | not a bug: our gap (roadmap) |
-| A flipped Keynote 2-5 square: libetonyek at y 308-408 pt, ours at 220-320 | 3-5 `shape-transformations.key` slide 4; Keynote's 60 × 45 px thumbnail has it on rows 18-23 (307-410 pt) | not a bug: **ours is wrong** |
+| Callouts: libetonyek draws a path with a tail where we draw a box | 5-9 `callout-shapes.key`, `shapes.key` shape 12; Keynote's thumbnail shows the tail | not a bug; fixed on our side (`iwa_shape_callout.rs`) |
+| A flipped Keynote 2-5 square: libetonyek at y 308-408 pt, ours at 220-320 | 3-5 `shape-transformations.key` slide 4; Keynote's 60 × 45 px thumbnail has it on rows 18-23 (307-410 pt) | not a bug; fixed on our side (group flips) |
+| A callout tail whose base runs round a rounded corner continues on the next side from the end of that corner (`L 512 434` = x 49.8 of 100), not at the matching distance (x 14.9) | 5-9 `callout-shapes.key` slide 5 (radius 45.9, tail 11.5); Keynote 4 stores the same callout's path in `4/callout-shapes.key`: base point (19.7, 91.8) on the corner arc | draft: the tail base is 35 pt too wide |
+| A Keynote 5 graphic style with `sf:fill` = `sf:null` is drawn with its parent's picture fill | `5/shape-style.key` slide 1 (`draw:fill: bitmap`); the same slide saved by Keynote 6-9 prints `draw:fill: none` | draft: explicit none ignored |
+| A Keynote 2-4 shape with text and a fill prints as a filled text object, not a path | 2-4 `styles2.key` slide 9, `4/shape-text.key` | not a bug (same picture); `make differential` counts such text objects as rectangles |
 | Shadow direction: offset x = offset × cos(angle), y = offset × sin(angle), y down | 9 `shape-style.key` slide 8: (14.9, 10.0) pt falls down-right in Keynote's thumbnail | agrees with Keynote for drop shadows; a 315° shadow is in the public set only switched off (`9/images.key`), so that case is unchecked |
 
 ## Other tools

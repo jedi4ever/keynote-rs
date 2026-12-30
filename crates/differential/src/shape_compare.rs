@@ -41,6 +41,16 @@ fn theirs(path: &Path) -> Option<Vec<String>> {
             master = true;
         } else if call.starts_with("endMasterSlide") {
             master = false;
+        } else if call.starts_with("startTextObject(") && !master {
+            // libetonyek draws a painted text box (a shape with text) as a framed text object.
+            let painted = !call.contains("draw:fill: none") || call.contains("draw:stroke: solid");
+            let frame = ["svg:x", "svg:y", "svg:width", "svg:height"].map(|k| inches(call, k));
+            if let (true, [Some(x), Some(y), Some(w), Some(h)]) = (painted, frame) {
+                let (r, b) = (x + w, y + h);
+                out.push(format!(
+                    "M {x:.0} {y:.0} L {r:.0} {y:.0} L {r:.0} {b:.0} L {x:.0} {b:.0} Z"
+                ));
+            }
         } else if call.starts_with("drawPath(") && !master {
             let mut ops = Vec::new();
             for action in call.split("(librevenge:path-action: ").skip(1) {
