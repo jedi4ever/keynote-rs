@@ -14,7 +14,9 @@ const DEFAULT_SIZE: Size = Size {
 };
 
 /// Styles for slides (frames, text boxes, media, tables).
-pub const STYLE: &str = "body{margin:0;background:#333;font-family:sans-serif}\
+pub const STYLE: &str = concat!(
+    include_str!("fonts.css"),
+    "body{margin:0;background:#333;font-family:sans-serif}\
 .deck{container-type:size;height:100vh;overflow:auto;box-sizing:border-box;padding:16px 0}\
 .frame{container-type:inline-size;position:relative;margin:0 auto 24px;box-shadow:0 2px 12px #000a;overflow:hidden;\
 width:min(calc(100cqw - 32px),calc((100cqh - 32px) * var(--r)))}\
@@ -26,7 +28,8 @@ width:min(calc(100cqw - 32px),calc((100cqh - 32px) * var(--r)))}\
 .media{position:absolute;overflow:hidden}.shape{position:absolute;pointer-events:none}.shape-fill,.shape svg{position:absolute;left:0;top:0;width:100%;height:100%}.shape svg{overflow:visible}.media img,.media video{position:absolute;object-fit:fill}\
 table.kn{position:absolute;border-collapse:collapse;table-layout:fixed}\
 table.kn td{border:1px solid #999;padding:2px 4px;font-size:14px;overflow:hidden}\
-";
+"
+);
 
 /// One slide: a `div.frame` (id `sN`, N from 1) holding the scaled `section.slide` and,
 /// hidden, its notes (`div.slide-notes`) and info (`div.slide-meta`); empty out of range. Pictures and
