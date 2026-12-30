@@ -38,6 +38,7 @@ pub mod calendar;
 mod chart;
 mod chart_fill;
 mod deck_parts;
+mod display_p3;
 mod error;
 mod fill;
 mod generation;

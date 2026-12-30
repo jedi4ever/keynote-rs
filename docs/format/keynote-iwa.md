@@ -93,6 +93,9 @@ Read by `iwa_table_style.rs` and `iwa_table_strokes.rs`; checked against Keynote
 | Storage (2001) attribute tables `{1: {1: UTF-16 index, 2: object ref}}*`: field 5 paragraph styles, 8 character styles, 11 hyperlinks; an entry without a ref ends the previous one | corpus: dir 7 `macwrite.key` #85462 |
 | Paragraph style 2022, character style 2021: field 1 -> field 3 parent ref; field 11 character properties {1 bold, 2 italic, 3 size float, 5 font name, 7 colour}; field 12 paragraph properties {1 alignment, 0 left 1 right 2 centre 3 justified 4 natural} | corpus: dir 9 `text-format.key`; cupertino-files sections 7-8 |
 | Colour: {1: model, 3 r, 4 g, 5 b, 6 a floats} | corpus: dir 9 `text-format.key` (0.5124, 0.0651, 0 = libetonyek #821000) |
+| Colour field 12 is the colour space: 1 = sRGB, 2 = Display P3 (same r, g, b fields, in that space) | own decks from recent Keynote: a slide background stored as (0.859, 0.231, 0.149) with 12 = 2 shows as sRGB (238, 32, 13) in Keynote's thumbnail, which is that colour converted from Display P3; colours with 12 = 1 show unconverted |
+| Character property 46 is a text fill `{1: colour}`; when a style has it, it is the text colour and property 7 is ignored | own decks from recent Keynote (hundreds of styles carry both, with different values); the public corpus has no 46. Inferred: no slide gets worse with it, but it is not yet checked on a slide where the two differ |
+| Empty paragraphs (nothing between two paragraph breaks) take a line of their own | Keynote's thumbnails: gaps of one line between bullets where the text has an empty paragraph |
 | Hyperlink 2032: field 2 URL | corpus: dir 7 `macwrite.key` #91224 |
 | Character properties: character style chain first, then the paragraph style chain | libetonyek output: 123/123 IWA decks match |
 

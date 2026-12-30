@@ -51,9 +51,14 @@ fn fill(style: &mut CharStyle, styles: &[Message<'_>]) {
         style.italic = style.italic.or_else(|| props.varint(2).map(|v| v != 0));
         style.size = style.size.or_else(|| props.float(3).map(f64::from));
         style.font = style.font.take().or_else(|| props.string(5).map(str::to_owned));
-        style.color = style
-            .color
-            .or_else(|| props.message(7).as_ref().and_then(crate::iwa_fill::color));
+        // Newer files store the text colour as a fill (46 -> colour 1); it wins over the older
+        // font colour (7) of the same style.
+        style.color = style.color.or_else(|| {
+            let fill = props.message(46).and_then(|f| f.message(1));
+            fill.or_else(|| props.message(7))
+                .as_ref()
+                .and_then(crate::iwa_fill::color)
+        });
     }
 }
 

@@ -4,8 +4,9 @@ Usage: triage.py KN REPORT.json WORKDIR < "label<TAB>deck path" lines
 For every deck in the report: renders the page once, notes which features each slide has
 (movie, table, rotated text, ...), and prints per feature how many slides with it are close
 (<= 3 %), partial and different (> 8 %), with the share that is different. A feature whose
-"different" share is far above the overall share points at a cause. No text, names or
-pictures are printed.
+"different" share is far above the overall share points at a cause. With a FEATURE name as
+fourth argument it also lists the different slides that have it, with their other
+features. No text, names or pictures are printed.
 """
 
 import collections
@@ -74,7 +75,7 @@ def band(score):
     return 0 if score <= CLOSE else 1 if score <= PARTIAL else 2
 
 
-def main(kn, report, work):
+def main(kn, report, work, only=None):
     scores = json.loads(pathlib.Path(report).read_text())
     table = collections.defaultdict(lambda: [0, 0, 0])
     total = [0, 0, 0]
@@ -98,9 +99,11 @@ def main(kn, report, work):
             b = band(score)
             total[b] += 1
             bad += b == 2
-            for name in features(match.group(0)) | (
-                {"hidden slide"} if "frame skipped" in match.group(0)[:60] else set()
-            ):
+            hidden = {"hidden slide"} if "frame skipped" in match.group(0)[:60] else set()
+            found = features(match.group(0)) | hidden
+            if b == 2 and only in found:
+                print(f"{label} slide {match.group(1)} {score:.1f}: {', '.join(sorted(found - {only}))}")
+            for name in found:
                 table[name][b] += 1
         per_deck.append((bad, len(slides), label))
     share = total[2] / max(1, sum(total))
@@ -117,4 +120,4 @@ def main(kn, report, work):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])

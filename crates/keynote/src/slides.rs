@@ -128,7 +128,8 @@ impl TextBlock {
         Self::from_styled(paragraphs.into_iter().map(unstyled).collect())
     }
 
-    /// From styled paragraphs: object anchors and empty paragraphs are dropped.
+    /// From styled paragraphs: object anchors and empty paragraphs are dropped; a paragraph
+    /// remembers how many empty ones came right before it.
     pub(crate) fn from_styled(styled: Vec<crate::Paragraph>) -> Self {
         let mut styled = styled;
         for paragraph in &mut styled {
@@ -136,6 +137,12 @@ impl TextBlock {
                 run.text.retain(|c| c != '\u{fffc}');
             }
             paragraph.runs.retain(|r| !r.text.is_empty());
+        }
+        let mut blank = 0;
+        for paragraph in &mut styled {
+            let empty = paragraph.text().trim().is_empty();
+            paragraph.blank_before = if empty { 0 } else { std::mem::take(&mut blank) };
+            blank += u32::from(empty);
         }
         styled.retain(|p| !p.text().trim().is_empty());
         let paragraphs = styled.iter().map(crate::Paragraph::text).collect();

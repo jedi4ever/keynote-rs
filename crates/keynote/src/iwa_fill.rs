@@ -11,13 +11,20 @@ const SLIDE_STYLE_FIELD: u32 = 1;
 const SLIDE_MASTER_FIELD: u32 = 17;
 const MAX_PARENTS: usize = 32;
 
-/// A colour `{1: model, 3: r, 4: g, 5: b, 6: a}` (floats).
+/// A colour `{1: model, 3: r, 4: g, 5: b, 6: a, 12: space}` (floats); space 2 = Display P3,
+/// converted to sRGB here (`Color` is sRGB everywhere).
 pub(crate) fn color(message: &Message<'_>) -> Option<Color> {
     let channel = |field: u32| message.float(field).map(f64::from);
+    let rgb = [channel(3)?, channel(4)?, channel(5)?];
+    let [red, green, blue] = if message.varint(12) == Some(2) {
+        crate::display_p3::to_srgb(rgb)
+    } else {
+        rgb
+    };
     Some(Color {
-        red: channel(3)?,
-        green: channel(4)?,
-        blue: channel(5)?,
+        red,
+        green,
+        blue,
         alpha: channel(6).unwrap_or(1.0),
     })
 }

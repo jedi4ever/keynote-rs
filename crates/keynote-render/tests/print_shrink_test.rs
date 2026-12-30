@@ -16,3 +16,12 @@ fn print_page_runs_the_shrink_script() {
     assert!(print.contains(".box[data-shrink]"), "{print}");
     assert!(print.contains("<script>"), "{print}");
 }
+
+/// An object hanging over a slide's right edge made Chrome shrink every printed page to
+/// fit it (clipping does not stop that; size containment does).
+#[test]
+fn print_frames_are_size_contained() {
+    let deck = open_bytes(zip_package(&[("index.apxl", XML)], false)).unwrap();
+    let print = deck.to_print_html();
+    assert!(print.contains("break-after:page;contain:size;"), "{print}");
+}

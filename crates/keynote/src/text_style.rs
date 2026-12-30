@@ -95,6 +95,9 @@ pub struct Paragraph {
     pub space_after: Option<f64>,
     /// Line spacing as a multiple of the normal line height.
     pub line_spacing: Option<f64>,
+    /// How many empty paragraphs sit right before this one in the text (they are not
+    /// kept as paragraphs, but Keynote shows their lines).
+    pub blank_before: u32,
 }
 
 impl Paragraph {

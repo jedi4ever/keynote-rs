@@ -31,6 +31,10 @@ pub(crate) fn paragraph_html(paragraph: &Paragraph, out: &mut String) {
     if let Some(size) = first.and_then(|s| s.size) {
         let _ = write!(css, "font-size:calc(var(--k,1)*{size}px);");
     }
+    // Empty paragraphs before this one: empty lines of its size and spacing.
+    for _ in 0..paragraph.blank_before.min(40) {
+        let _ = write!(out, "<p style=\"{css}\"><br></p>");
+    }
     let label = paragraph.label.as_ref().map(|label| {
         // Text starts at the stored text indent, else after the label (about its width).
         let indent = paragraph.label_indent.unwrap_or(0.0);
