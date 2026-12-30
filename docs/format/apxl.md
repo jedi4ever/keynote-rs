@@ -29,3 +29,14 @@
 | Keynote 1: `master-slide` elements with `id` and `name`; a slide names its master with `master-slide-id` | corpus: dir 1 `test1.key` |
 | Keynote 2-5: `key:master-slide` (`sfa:ID`, `key:name`) under `key:theme/key:master-slides`, possibly in several themes; a slide references its master with `key:master-ref sfa:IDREF` | corpus: dir 2-5 `masters.key`, `themes.key` (16 themes, 225 masters) |
 | Master names repeat across themes | corpus: `themes.key` (libetonyek appends a counter) |
+
+## Geometry
+
+| Fact | Source |
+| --- | --- |
+| Slide size: Keynote 1 `theme slide-size="W H"`; Keynote 2-5 the root's `key:size sfa:w sfa:h` (points) | corpus: dir 1 (800 x 600), dir 3-5 `wide.key` (1920 x 1080) |
+| Keynote 1 title/body: `size="W H"` and `location="X Y"` on `drawables/title` / `body`; a slide that tracks its master has no size, the master's `drawables` has it. Text boxes: `size` and `transformation="1 0 0 1 X Y"` | corpus: dir 1 `test1.key`, `test2.key` |
+| Keynote 1-3 title and bullets are one title object (level / depth 0) and one body object (deeper levels) | libetonyek output: one text object each |
+| Keynote 2-5 objects: `sf:geometry` with `sf:size sfa:w sfa:h` and `sf:position sfa:x sfa:y`, or `sf:geometry-ref` to one elsewhere | corpus: dir 4 `shape-text.key`, dir 2 `table-format.key` |
+| Placeholders: the frame is in the placeholder style (`sf:style/sf:placeholder-style-ref` -> style -> property map: a `geometry` property wrapping a `geometry`; parents via `parent-ref`), slide before master; only then own geometry. Keynote 2-4 slides carry a dummy 100 x 100 geometry at the origin on placeholders | corpus: dir 2-5 `bullets.key`, `styles.key` (libetonyek frames = master style geometry) |
+| Reading frames this way matches libetonyek's text-object and table frames for 160/162 XML decks | `reports/geometry.md` |

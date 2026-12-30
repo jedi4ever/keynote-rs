@@ -9,6 +9,7 @@ use crate::{Master, SlideRef};
 pub(crate) struct Masters<'a> {
     pub list: Vec<Master>,
     ids: Vec<Option<&'a str>>,
+    elements: Vec<&'a Element>,
 }
 
 impl<'a> Masters<'a> {
@@ -27,7 +28,12 @@ impl<'a> Masters<'a> {
             .iter()
             .map(|m| m.attribute("ID").or_else(|| m.attribute("id")))
             .collect();
-        Self { list, ids }
+        Self { list, ids, elements }
+    }
+
+    /// The master element at `index`.
+    pub(crate) fn element(&self, index: usize) -> Option<&'a Element> {
+        self.elements.get(index).copied()
     }
 
     /// The index of the master `slide` is based on.

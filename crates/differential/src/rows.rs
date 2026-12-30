@@ -1,0 +1,152 @@
+//! Every comparison's rows, collected per corpus file, then written and gated.
+
+use std::path::{Path, PathBuf};
+
+use crate::corpus::oracle_slide_count;
+use crate::report::{self, Outcome, Row};
+use crate::{comment_compare, geometry_compare, master_compare, oracle_geometry, oracle_tables, oracle_text};
+use crate::{table_compare, table_report, text_compare, text_report};
+
+#[derive(Default)]
+pub(crate) struct Rows {
+    slides: Vec<Row>,
+    text: Vec<text_report::TextRow>,
+    tables: Vec<table_report::TableRow>,
+    comments: Vec<comment_compare::CommentRow>,
+    masters: Vec<(String, PathBuf, bool, Option<String>)>,
+    geometry: Vec<(String, PathBuf, geometry_compare::Verdict, Option<String>)>,
+}
+
+impl Rows {
+    pub(crate) fn add(&mut self, folder: String, path: PathBuf) {
+        let oracle = oracle_slide_count(&path);
+        let opened = keynote::open(&path);
+        let outcome = match &opened {
+            Ok(deck) => Outcome::Read {
+                generation: deck.generation().name(),
+                slides: deck.slides().len(),
+            },
+            Err(error) => Outcome::Failed(error.to_string()),
+        };
+        if let Ok(deck) = &opened {
+            self.compare(&folder, &path, deck);
+        }
+        self.slides.push(Row {
+            folder,
+            path,
+            oracle,
+            outcome,
+        });
+    }
+
+    fn compare(&mut self, folder: &str, path: &Path, deck: &keynote::Presentation) {
+        let (folder, file) = (folder.to_owned(), path.to_path_buf());
+        if let Some(theirs) = oracle_text::oracle_slides(path) {
+            let (same, example) = master_compare::compare_deck(deck, &theirs);
+            self.masters.push((folder.clone(), file.clone(), same, example));
+            if let Some((verdict, example)) = comment_compare::compare_deck(deck.slides(), &theirs) {
+                let row = comment_compare::CommentRow {
+                    folder: folder.clone(),
+                    path: file.clone(),
+                    verdict,
+                    example,
+                };
+                self.comments.push(row);
+            }
+            let (verdict, example) = text_compare::compare_deck(deck.slides(), &theirs);
+            self.text.push(text_report::TextRow {
+                folder: folder.clone(),
+                path: file.clone(),
+                verdict,
+                example,
+            });
+        }
+        if let Some(theirs) = oracle_tables::oracle_tables(path) {
+            let any =
+                theirs.iter().any(|t| !t.is_empty()) || deck.slides().iter().any(|s| !s.tables.is_empty());
+            if any {
+                let (verdict, example) = table_compare::compare_deck(deck.slides(), &theirs);
+                self.tables.push(table_report::TableRow {
+                    folder: folder.clone(),
+                    path: file.clone(),
+                    verdict,
+                    example,
+                });
+            }
+        }
+        if let Some(theirs) = oracle_geometry::oracle_geometry(path) {
+            let (verdict, example) = geometry_compare::compare_deck(deck, &theirs);
+            self.geometry.push((folder, file, verdict, example));
+        }
+    }
+
+    /// Writes every report; `false` if any count is below its baseline.
+    pub(crate) fn write_and_gate(&self) -> bool {
+        let same_geometry = self
+            .geometry
+            .iter()
+            .filter(|r| r.2 == geometry_compare::Verdict::Same)
+            .count();
+        let gates = [
+            (
+                "slide-count",
+                report::write(Path::new("reports/slides.md"), &self.slides),
+                self.slides.iter().filter(|r| r.matches()).count(),
+                "slides",
+            ),
+            (
+                "slide-text",
+                text_report::write(Path::new("reports/text.md"), &self.text),
+                text_report::matches(&self.text),
+                "text",
+            ),
+            (
+                "table",
+                table_report::write(Path::new("reports/tables.md"), &self.tables),
+                table_report::matches(&self.tables),
+                "tables",
+            ),
+            (
+                "comment",
+                comment_compare::write(Path::new("reports/comments.md"), &self.comments),
+                comment_compare::matches(&self.comments),
+                "comments",
+            ),
+            (
+                "master",
+                report::write_masters(Path::new("reports/masters.md"), &self.masters),
+                self.masters.iter().filter(|r| r.2).count(),
+                "masters",
+            ),
+            (
+                "geometry",
+                report::write_geometry(Path::new("reports/geometry.md"), &self.geometry),
+                same_geometry,
+                "geometry",
+            ),
+        ];
+        let mut ok = true;
+        for (what, summary, matches, name) in gates {
+            ok &= gate(what, &summary, matches, &format!("reports/{name}-baseline.txt"));
+        }
+        ok
+    }
+}
+
+fn gate(what: &str, summary: &str, matches: usize, baseline: &str) -> bool {
+    println!("{summary}");
+    match std::fs::read_to_string(baseline)
+        .ok()
+        .and_then(|t| report::baseline(&t))
+    {
+        Some(minimum) if matches < minimum => {
+            eprintln!("differential: {matches} {what} matches, below the baseline of {minimum} ({baseline})");
+            false
+        }
+        Some(_) => true,
+        None => {
+            eprintln!("differential: no `min_matches N` in {baseline}");
+            false
+        }
+    }
+}

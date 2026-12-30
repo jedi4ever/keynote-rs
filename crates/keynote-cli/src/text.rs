@@ -9,11 +9,13 @@ use crate::Failure;
 pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
     let mut notes = false;
     let mut comments = false;
+    let mut frames = false;
     let mut path = None;
     for arg in args {
         match arg.as_str() {
             "--notes" => notes = true,
             "--comments" => comments = true,
+            "--frames" => frames = true,
             flag if flag.starts_with('-') => return Err(Failure::Usage(format!("unknown option `{flag}`"))),
             file if path.is_none() => path = Some(Path::new(file)),
             _ => return Err(Failure::Usage("`kn text` takes one FILE".into())),
@@ -33,6 +35,9 @@ pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
         for (number, block) in slide.text.iter().enumerate() {
             if number > 0 {
                 writeln!(out)?;
+            }
+            if let (true, Some(f)) = (frames, block.frame) {
+                writeln!(out, "[frame {} {} {} {}]", f.x, f.y, f.width, f.height)?;
             }
             for paragraph in &block.paragraphs {
                 writeln!(out, "{}", paragraph.replace('\u{2028}', "\n"))?;

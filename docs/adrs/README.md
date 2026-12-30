@@ -12,3 +12,4 @@
 | 0008 | [Keynote itself as rendering oracle](0008-keynote-itself-as-rendering-oracle.md) | proposed |
 | 0009 | [Slide text model and its differential](0009-slide-text-model.md) | accepted |
 | 0010 | [One table model for every generation](0010-table-model.md) | accepted |
+| 0011 | [Geometry in points, framed text blocks](0011-geometry.md) | accepted |

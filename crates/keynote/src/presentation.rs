@@ -4,8 +4,9 @@ use std::path::Path;
 use iwork_core::package::{ContainerShape, Package};
 use iwork_core::{IworkError, Limits, ObjectStore};
 
+use crate::deck_parts::DeckParts;
 use crate::generation::{detect, Generation};
-use crate::{apxl_slides, iwa_deck, KeynoteError, Master, Slide};
+use crate::{apxl_slides, iwa_deck, KeynoteError, Master, Size, Slide};
 
 /// An opened presentation.
 pub struct Presentation {
@@ -15,6 +16,7 @@ pub struct Presentation {
     objects: Option<ObjectStore>,
     slides: Vec<Slide>,
     masters: Vec<Master>,
+    slide_size: Option<Size>,
 }
 
 /// Opens a `.key` file or bundle folder with default [`Limits`].
@@ -60,18 +62,19 @@ impl Presentation {
             Generation::Iwa => Some(ObjectStore::load(&mut package, limits)?),
             Generation::Apxl1 | Generation::Apxl2 => None,
         };
-        let (slides, masters) = match (&apxl, &objects) {
+        let parts = match (&apxl, &objects) {
             (Some(xml), _) => apxl_slides::slides(xml, limits)?,
             (None, Some(store)) => iwa_deck::slides(store, limits)?,
-            (None, None) => (Vec::new(), Vec::new()),
+            (None, None) => DeckParts::default(),
         };
         Ok(Self {
             generation,
             package,
             apxl,
             objects,
-            slides,
-            masters,
+            slides: parts.slides,
+            masters: parts.masters,
+            slide_size: parts.slide_size,
         })
     }
 
@@ -107,6 +110,12 @@ impl Presentation {
     #[must_use]
     pub fn slides(&self) -> &[Slide] {
         &self.slides
+    }
+
+    /// The slide size in points, when stored.
+    #[must_use]
+    pub fn slide_size(&self) -> Option<Size> {
+        self.slide_size
     }
 
     /// The master slides, in stored order ([`Slide::master`] indexes this list).

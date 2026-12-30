@@ -45,10 +45,12 @@ pub struct Comment {
 
 /// The paragraphs of one text-bearing object. A tab is `\t`, a line break inside a
 /// paragraph is U+2028; object anchors (U+FFFC) are removed and empty paragraphs dropped.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct TextBlock {
     /// Paragraphs in order.
     pub paragraphs: Vec<String>,
+    /// Where the object sits on the slide, when known.
+    pub frame: Option<crate::Frame>,
 }
 
 impl TextBlock {
@@ -64,7 +66,17 @@ impl TextBlock {
             .map(|p| p.replace('\u{fffc}', ""))
             .filter(|p| !p.trim().is_empty())
             .collect();
-        Self { paragraphs }
+        Self {
+            paragraphs,
+            frame: None,
+        }
+    }
+
+    /// The block placed at `frame`.
+    #[must_use]
+    pub(crate) fn at(mut self, frame: Option<crate::Frame>) -> Self {
+        self.frame = frame;
+        self
     }
 
     /// Whether the block has no paragraph.

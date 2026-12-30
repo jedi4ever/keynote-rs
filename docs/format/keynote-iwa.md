@@ -53,3 +53,13 @@ Type identifiers are `MessageInfo.type`; fields are protobuf field numbers. Refe
 | --- | --- |
 | Show field 2 references the theme (type 10); theme repeated field 2 references slide nodes (type 4), each naming a master slide (type 5, in `MasterSlide*.iwa`) | corpus: dir 9 `notes1.key` (12 masters) |
 | Slide field 17 references the slide's master; slide (and master) field 10 is the name | corpus: dir 9 `notes1.key`, dir 6 `slide-hierarchy.key` |
+
+## Geometry
+
+| Fact | Source |
+| --- | --- |
+| Slide size: show field 4 `{1: width, 2: height}` floats | corpus: dir 6 `wide.key` (1920 x 1080) |
+| Text shape (2011), placeholder (7, via its field 1 text shape), comment (2014, same): shape field 1 -> drawable field 1 -> geometry `{1: position {1: x, 2: y}, 2: size {1: w, 2: h}}`, floats in points | corpus: dir 9 `notes1.key` (100, 129, 824 x 260) |
+| Table (6000) and group (3008): field 1 is the drawable, its field 1 the geometry | corpus: dir 8 `group_complex.key` |
+| Group children are positioned relative to the group | corpus: dir 8 `group_complex.key` (offset 40.2, 32.6 matches libetonyek) |
+| Text boxes that grow with their text store a zero size; libetonyek estimates the size from the text and centres it on the stored point | corpus: dir 7 `macwrite.key`, dir 8 `test_alignement.key` |

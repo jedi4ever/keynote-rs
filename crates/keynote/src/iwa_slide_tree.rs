@@ -13,6 +13,7 @@ const SLIDE_NODE_TYPE: u32 = 4;
 const SLIDE_TYPE: u32 = 5;
 const DOCUMENT_SHOW_FIELD: u32 = 2;
 const SHOW_THEME_FIELD: u32 = 2;
+const SHOW_SIZE_FIELD: u32 = 4;
 const SHOW_SLIDE_TREE_FIELD: u32 = 3;
 const THEME_TYPE: u32 = 10;
 const THEME_MASTER_NODES_FIELD: u32 = 2;
@@ -78,6 +79,12 @@ pub(crate) fn master_order(store: &ObjectStore) -> Vec<SlideRef> {
         walk.node(node, 0);
     }
     walk.slides
+}
+
+/// Show field 4: `{1: width, 2: height}` as floats.
+pub(crate) fn slide_size(store: &ObjectStore) -> Option<crate::Size> {
+    let size = show(store)?.message(SHOW_SIZE_FIELD)?;
+    crate::Size::checked(f64::from(size.float(1)?), f64::from(size.float(2)?))
 }
 
 fn show(store: &ObjectStore) -> Option<Message<'_>> {

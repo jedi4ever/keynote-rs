@@ -44,7 +44,7 @@ Example:
 const TEXT: &str = "\
 kn text - the text of every slide
 
-Usage: kn text [--notes] [--comments] FILE
+Usage: kn text [--notes] [--comments] [--frames] FILE
 
 Prints `--- slide N (MASTER) ---` before each slide (hidden slides included), then the text of its
 visible placeholders, text boxes and shapes in stored order: one paragraph per line, a
@@ -53,6 +53,7 @@ blank line between objects. Tables are printed by `kn table`.
 Options:
   --notes      Also print the speaker notes, after a `notes:` line
   --comments   Also print comments, each after `comment:` or `comment (AUTHOR):`
+  --frames     Print `[frame X Y WIDTH HEIGHT]` (points) before each object's text
 
 Example:
   kn text --notes talk.key > talk.txt

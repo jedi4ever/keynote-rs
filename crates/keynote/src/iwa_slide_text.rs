@@ -3,6 +3,7 @@
 use iwork_core::protobuf::Message;
 use iwork_core::{Limits, ObjectStore};
 
+use crate::iwa_geometry;
 use crate::iwa_table::{self, TABLE_INFO_TYPE};
 use crate::{Comment, KeynoteError, Table, TextBlock};
 
@@ -74,7 +75,7 @@ pub(crate) fn slide_content(
         content: SlideContent::default(),
     };
     for drawable in references(&slide, SLIDE_DRAWABLES_FIELD) {
-        walk.drawable(drawable, 0)?;
+        walk.drawable(drawable, 0, (0.0, 0.0))?;
     }
     let mut content = walk.content;
     content.text.retain(|b| !b.is_empty());
@@ -96,28 +97,41 @@ impl Walk<'_> {
         author.string(1).map(str::to_owned)
     }
 
-    fn drawable(&mut self, id: u64, depth: usize) -> Result<(), KeynoteError> {
+    /// Reads a drawable; `offset` is the position of the enclosing groups (group children
+    /// are positioned relative to their group).
+    fn drawable(&mut self, id: u64, depth: usize, offset: (f64, f64)) -> Result<(), KeynoteError> {
         let Some(object) = self.store.get(id) else {
             return Ok(());
         };
         let Some(message) = object.message(0) else {
             return Ok(());
         };
+        // A placeholder (and a comment) wraps a text shape in field 1.
+        let text_shape = match object.type_id() {
+            Some(PLACEHOLDER_TYPE | COMMENT_TYPE) => message.message(PLACEHOLDER_SHAPE_FIELD),
+            Some(SHAPE_TYPE) => Some(message.clone()),
+            _ => None,
+        };
+        let frame = text_shape
+            .as_ref()
+            .and_then(iwa_geometry::shape_frame)
+            .map(|f| shifted(f, offset));
         let storage = match object.type_id() {
-            Some(PLACEHOLDER_TYPE) => message
-                .message(PLACEHOLDER_SHAPE_FIELD)
-                .and_then(|shape| reference(&shape, SHAPE_STORAGE_FIELD)),
-            Some(SHAPE_TYPE) => reference(&message, SHAPE_STORAGE_FIELD),
+            Some(PLACEHOLDER_TYPE | SHAPE_TYPE) => text_shape
+                .as_ref()
+                .and_then(|shape| reference(shape, SHAPE_STORAGE_FIELD)),
             Some(GROUP_TYPE) if depth < MAX_GROUP_DEPTH => {
+                let origin = iwa_geometry::drawable_frame(&message)
+                    .map_or(offset, |g| (offset.0 + g.x, offset.1 + g.y));
                 for child in references(&message, GROUP_CHILDREN_FIELD) {
-                    self.drawable(child, depth + 1)?;
+                    self.drawable(child, depth + 1, origin)?;
                 }
                 None
             }
             Some(COMMENT_TYPE) => {
-                let paragraphs = message
-                    .message(PLACEHOLDER_SHAPE_FIELD)
-                    .and_then(|shape| reference(&shape, SHAPE_STORAGE_FIELD))
+                let paragraphs = text_shape
+                    .as_ref()
+                    .and_then(|shape| reference(shape, SHAPE_STORAGE_FIELD))
                     .and_then(|storage| storage_text(self.store, storage))
                     .map(|block| block.paragraphs)
                     .unwrap_or_default();
@@ -126,16 +140,26 @@ impl Walk<'_> {
                 None
             }
             Some(TABLE_INFO_TYPE) => {
-                self.content
-                    .tables
-                    .extend(iwa_table::read_table(self.store, id, self.limits)?);
+                let table = iwa_table::read_table(self.store, id, self.limits)?;
+                let frame = iwa_geometry::drawable_frame(&message).map(|f| shifted(f, offset));
+                self.content.tables.extend(table.map(|t| Table { frame, ..t }));
                 None
             }
             _ => None,
         };
-        self.content
-            .text
-            .extend(storage.and_then(|s| storage_text(self.store, s)));
+        self.content.text.extend(
+            storage
+                .and_then(|s| storage_text(self.store, s))
+                .map(|b| b.at(frame)),
+        );
         Ok(())
+    }
+}
+
+fn shifted(frame: crate::Frame, (dx, dy): (f64, f64)) -> crate::Frame {
+    crate::Frame {
+        x: frame.x + dx,
+        y: frame.y + dy,
+        ..frame
     }
 }

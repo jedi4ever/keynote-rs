@@ -2,74 +2,85 @@
 
 use iwork_core::Limits;
 
+use crate::apxl_bullets::bullet_blocks;
+use crate::apxl_drawables::Context;
+use crate::apxl_geometry::{attribute_frame, Ids};
 use crate::apxl_masters::Masters;
-use crate::apxl_text::{content_block, notes_paragraphs, storage_blocks, storage_blocks_all, NOT_SLIDE_TEXT};
+use crate::apxl_text::{content_block, notes_paragraphs, storage_blocks_all, NOT_SLIDE_TEXT};
+use crate::deck_parts::DeckParts;
 use crate::xml_tree::{self, Element};
-use crate::{apxl_tables, Comment, KeynoteError, Master, Slide, SlideRef, Table, TextBlock};
+use crate::{Comment, KeynoteError, Size, Slide, SlideRef};
 
-/// Slides are the `slide` children of `slide-list`, in order; masters come with them.
-pub(crate) fn slides(xml: &[u8], limits: &Limits) -> Result<(Vec<Slide>, Vec<Master>), KeynoteError> {
+/// Slides are the `slide` children of `slide-list`, in order; masters and the slide size
+/// come with them (Keynote 1: `theme slide-size="W H"`; Keynote 2-5: the root's `size`).
+pub(crate) fn slides(xml: &[u8], limits: &Limits) -> Result<DeckParts, KeynoteError> {
     let root = xml_tree::parse(xml)?;
+    let ids = Ids::build(&root);
     let masters = Masters::read(&root);
-    let Some(list) = root.find("slide-list") else {
-        return Ok((Vec::new(), masters.list));
-    };
+    let size = |s: &Element| Size::checked(s.attribute("w")?.parse().ok()?, s.attribute("h")?.parse().ok()?);
+    let slide_size = root.child("size").and_then(size).or_else(|| {
+        let theme = root.find("theme")?;
+        Size::parse_pair(theme.attribute("slide-size")?)
+    });
     let mut slides = Vec::new();
-    for (index, slide) in list.elements().filter(|e| e.name == "slide").enumerate() {
-        slides.push(read_slide(index, slide, &masters, limits)?);
+    if let Some(list) = root.find("slide-list") {
+        for (index, slide) in list.elements().filter(|e| e.name == "slide").enumerate() {
+            let master = masters.of(slide);
+            let context = Context {
+                slide,
+                master: master.and_then(|m| masters.element(m)),
+                ids: &ids,
+                limits,
+            };
+            slides.push(read_slide(index, &context, master)?);
+        }
     }
-    Ok((slides, masters.list))
+    Ok(DeckParts {
+        slides,
+        masters: masters.list,
+        slide_size,
+    })
 }
 
-fn read_slide(
-    index: usize,
-    slide: &Element,
-    masters: &Masters<'_>,
-    limits: &Limits,
-) -> Result<Slide, KeynoteError> {
+fn read_slide(index: usize, context: &Context<'_, '_>, master: Option<usize>) -> Result<Slide, KeynoteError> {
+    let slide = context.slide;
     let mut text = Vec::new();
     let mut tables = Vec::new();
-    // Keynote 1 text boxes and shapes live in `drawables`; Keynote 2-5 in page layers.
+    // Keynote 1 text boxes and shapes live in `drawables`, framed by their attributes.
     if let Some(drawables) = slide.child("drawables") {
         for drawable in drawables
             .elements()
             .filter(|d| !NOT_SLIDE_TEXT.contains(&d.name.as_str()))
         {
-            text.extend(
-                drawable
-                    .elements()
-                    .filter(|c| c.name == "content")
-                    .map(content_block),
-            );
+            let frame = attribute_frame(drawable);
+            let blocks = drawable
+                .elements()
+                .filter(|c| c.name == "content")
+                .map(content_block);
+            text.extend(blocks.map(|b| b.at(frame)));
         }
     }
+    if let Some(bullets) = slide.child("bullets") {
+        text.extend(bullet_blocks(context, bullets));
+    }
+    // Keynote 2-5 objects live in the page layers.
     if let Some(page) = slide.child("page") {
         let mut layers = Vec::new();
         page.find_all("drawables", &mut layers);
         for drawable in layers.into_iter().flat_map(Element::elements) {
-            text.extend(drawable_blocks(slide, drawable));
-            collect_tables(drawable, limits, &mut tables)?;
-        }
-    }
-    if let Some(bullets) = slide.child("bullets") {
-        for bullet in bullets.elements() {
-            match bullet.name.as_str() {
-                "bullet" => text.extend(bullet.child("content").map(content_block)),
-                "headline" => text.extend(storage_blocks(bullet)),
-                _ => {}
-            }
+            text.extend(context.drawable_blocks(drawable));
+            context.collect_tables(drawable, &mut tables)?;
         }
     }
     let notes = slide.child("notes").map(notes_paragraphs).unwrap_or_default();
     text.retain(|block| !block.is_empty());
-    let comments = comments(slide);
     Ok(Slide {
         reference: SlideRef::XmlElement(index),
         text,
         notes,
         tables,
-        comments,
-        master: masters.of(slide),
+        comments: comments(slide),
+        master,
     })
 }
 
@@ -105,37 +116,4 @@ fn find_comments<'a>(element: &'a Element, out: &mut Vec<&'a Element>) {
             find_comments(child, out);
         }
     }
-}
-
-/// Tables in a drawable (a table, or a group holding tables), in document order. A table
-/// that does not validate is left out; one above the cell limit is an error.
-fn collect_tables(drawable: &Element, limits: &Limits, out: &mut Vec<Table>) -> Result<(), KeynoteError> {
-    if matches!(drawable.name.as_str(), "tabular-info" | "table-info") {
-        out.extend(apxl_tables::read_table(drawable, limits)?);
-        return Ok(());
-    }
-    for child in drawable.elements() {
-        collect_tables(child, limits, out)?;
-    }
-    Ok(())
-}
-
-/// A drawable in a page layer: a reference to one of the slide's placeholders
-/// (`title-placeholder-ref` -> `title-placeholder` with that `ID`), or an inline object.
-fn drawable_blocks(slide: &Element, drawable: &Element) -> Vec<TextBlock> {
-    if NOT_SLIDE_TEXT.contains(&drawable.name.as_str()) {
-        return Vec::new();
-    }
-    if let Some(kind) = drawable
-        .name
-        .strip_suffix("-ref")
-        .filter(|k| k.ends_with("-placeholder"))
-    {
-        let target = drawable.attribute("IDREF");
-        let placeholder = slide
-            .elements()
-            .find(|e| e.name == kind && e.attribute("ID") == target);
-        return placeholder.map(storage_blocks).unwrap_or_default();
-    }
-    storage_blocks(drawable)
 }

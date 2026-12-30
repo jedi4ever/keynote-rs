@@ -8,7 +8,9 @@
 | Tables for Keynote 2-5 and 6+ (values, spans), table differential (34/34), `kn table` | done |
 | Comments with authors for Keynote 3-9, comment differential (21/25), `kn text --comments` | done |
 | Master slides (names, each slide's master), master differential (284/286) | done |
-| Styles and geometry: positions, sizes, fonts, colours, backgrounds | next |
+| Geometry: slide size, frames of text objects and tables (283/286), `kn text --frames` | done |
+| Styles: fonts, sizes, colours, paragraph alignment and levels, slide backgrounds | next |
+| Sizes of auto-growing text boxes (needs text layout, i.e. the renderer) | todo |
 | Keynote 6+ merged cells (no corpus file has one), rich-text cells | todo |
 | Keynote 1 plug-in tables (no libetonyek oracle) | todo |
 | Master slides, styles, shapes, images and media extraction | todo |

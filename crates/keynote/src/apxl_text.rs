@@ -40,7 +40,7 @@ fn collect_storages<'a>(element: &'a Element, out: &mut Vec<&'a Element>) {
     }
 }
 
-fn storage_block(storage: &Element) -> TextBlock {
+pub(crate) fn storage_block(storage: &Element) -> TextBlock {
     TextBlock::from_paragraphs(body_paragraphs(storage))
 }
 

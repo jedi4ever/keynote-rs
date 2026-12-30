@@ -9,17 +9,23 @@
 //! ```
 #![warn(missing_docs)]
 
+mod apxl_bullets;
 mod apxl_cell_value;
+mod apxl_drawables;
+mod apxl_geometry;
 mod apxl_masters;
 mod apxl_obsolete_table;
 mod apxl_slides;
 mod apxl_tables;
 mod apxl_text;
 pub mod calendar;
+mod deck_parts;
 mod error;
 mod generation;
+mod geometry;
 mod iwa_cell_record;
 mod iwa_deck;
+mod iwa_geometry;
 mod iwa_slide_text;
 mod iwa_slide_tree;
 mod iwa_table;
@@ -31,6 +37,7 @@ mod xml_tree;
 pub use calendar::calendar;
 pub use error::KeynoteError;
 pub use generation::Generation;
+pub use geometry::{Frame, Size};
 pub use iwork_core::Limits;
 pub use presentation::{open, open_bytes, open_bytes_with, open_with, Presentation};
 pub use slides::{Comment, Master, Slide, SlideRef, TextBlock};

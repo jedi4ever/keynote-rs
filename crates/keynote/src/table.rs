@@ -42,6 +42,8 @@ pub struct Table {
     pub columns: usize,
     /// The cells, row by row.
     pub cells: Vec<Cell>,
+    /// Where the table sits on the slide, when known.
+    pub frame: Option<crate::Frame>,
 }
 
 impl Table {
@@ -84,7 +86,12 @@ impl TableGrid {
         };
         let cells = vec![blank; rows * columns];
         Ok(Some(Self {
-            table: Table { rows, columns, cells },
+            table: Table {
+                rows,
+                columns,
+                cells,
+                frame: None,
+            },
         }))
     }
 

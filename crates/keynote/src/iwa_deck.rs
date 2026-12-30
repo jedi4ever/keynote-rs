@@ -2,15 +2,13 @@
 
 use iwork_core::{Limits, ObjectStore};
 
+use crate::deck_parts::DeckParts;
 use crate::{iwa_slide_text, iwa_slide_tree, KeynoteError, Master, Slide, SlideRef};
 
 const SLIDE_MASTER_FIELD: u32 = 17;
 const SLIDE_NAME_FIELD: u32 = 10;
 
-pub(crate) fn slides(
-    store: &ObjectStore,
-    limits: &Limits,
-) -> Result<(Vec<Slide>, Vec<Master>), KeynoteError> {
+pub(crate) fn slides(store: &ObjectStore, limits: &Limits) -> Result<DeckParts, KeynoteError> {
     let masters: Vec<Master> = iwa_slide_tree::master_order(store)
         .into_iter()
         .map(|reference| Master {
@@ -38,7 +36,12 @@ pub(crate) fn slides(
             master,
         });
     }
-    Ok((slides, masters))
+    let slide_size = iwa_slide_tree::slide_size(store);
+    Ok(DeckParts {
+        slides,
+        masters,
+        slide_size,
+    })
 }
 
 fn object_id(reference: SlideRef) -> Option<u64> {
