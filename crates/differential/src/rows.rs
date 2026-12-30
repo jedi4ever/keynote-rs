@@ -189,5 +189,5 @@ impl Rows {
 }
 
 const SHAPES: &str = "Per Keynote 6+ file (masters excluded) every shape's path in whole points, in order.";
-const LISTS: &str = "Per file (masters excluded) every list item with a visible label: level and label kind.";
-const BACKGROUNDS: &str = "Keynote 6+ files; per slide the fill kind and its colours (or picture hash).";
+const LISTS: &str = "Per file (masters excluded) every list item with a visible label: level and label kind. Keynote 2-5 files are left out (ADR 0021).";
+const BACKGROUNDS: &str = "Keynote 2+ files; per slide the fill kind and its colours (or picture hash).";

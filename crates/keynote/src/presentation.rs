@@ -6,7 +6,7 @@ use iwork_core::{IworkError, Limits, ObjectStore};
 
 use crate::deck_parts::DeckParts;
 use crate::generation::{detect, Generation};
-use crate::{apxl_slides, iwa_deck, KeynoteError, Master, Size, Slide};
+use crate::{iwa_deck, KeynoteError, Master, Size, Slide};
 
 /// An opened presentation.
 pub struct Presentation {
@@ -67,7 +67,7 @@ impl Presentation {
             Generation::Apxl1 | Generation::Apxl2 => None,
         };
         let mut parts = match (&apxl, &objects) {
-            (Some(xml), _) => apxl_slides::slides(xml, limits)?,
+            (Some(xml), _) => crate::apxl_assets::slides(xml, limits, &|name| package.contains(name))?,
             (None, Some(store)) => iwa_deck::slides(store, limits, &|name| package.contains(name))?,
             (None, None) => DeckParts::default(),
         };

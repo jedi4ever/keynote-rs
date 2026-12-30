@@ -22,6 +22,7 @@
 | 0018 | [Desktop app: Tauri around the web player](0018-desktop-app-tauri.md) | accepted |
 | 0019 | [Browser end-to-end tests with WebDriver](0019-browser-end-to-end-tests.md) | accepted |
 | 0020 | [Table styling as grid-line segments by area](0020-table-styling.md) | accepted |
+| 0021 | [Keynote 2-5 list levels follow Keynote's thumbnails](0021-keynote-2-5-list-levels.md) | accepted |
 | 0022 | [Font fallbacks with Keynote's line metrics](0022-font-fallbacks.md) | accepted |
 | 0023 | [Chart model and SVG rendering](0023-chart-model-and-rendering.md) | accepted |
 | 0025 | [Builds, transitions and actions](0025-builds-transitions-actions.md) | accepted |

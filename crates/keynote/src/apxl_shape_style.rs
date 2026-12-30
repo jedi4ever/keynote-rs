@@ -76,16 +76,16 @@ pub(crate) fn fill(context: &Context<'_, '_>, value: &Element) -> Option<Fill> {
                 Some("fit") => PictureScale::Fit,
                 _ => PictureScale::Fill,
             };
-            let image = value
-                .child("image-ref")
-                .map(|r| context.styles.resolve(r))
-                .or_else(|| value.child("image"));
-            let entry = image.and_then(|i| crate::apxl_media::data_path(i, context.ids));
+            // `sf:image-ref`, `sf:image` or (slide styles) `sf:filtered-image`.
+            let entry = crate::apxl_media::data_path(value, context.ids);
+            let size = value.find("size").and_then(|s| {
+                crate::Size::checked(s.attribute("w")?.parse().ok()?, s.attribute("h")?.parse().ok()?)
+            });
             Some(Fill::Image {
                 entry,
                 tile: scale == PictureScale::Tile,
                 scale,
-                size: None,
+                size: size.filter(|_| scale == PictureScale::Original),
             })
         }
         _ => None,

@@ -91,6 +91,20 @@ set, so its maintainers have every file).
   first body row is never banded.
 - **Impact**: every banded Keynote 6+ table has its stripes on the wrong rows.
 - **Status**: ready (`reports/cell-styles.md`).
+### 7. Keynote 2-5: list labels are read one level too shallow
+
+- **Reproduction**: `5/bullets.key` slide 1. The body paragraphs "bullet 1" and "bullet 2"
+  have `sf:list-level="1"`; their list style's `listLabelTypes` array starts with the title
+  level (`none`), then `text` bullets. libetonyek prints "bullet 1" and "bullet 2" with no
+  list, and "bullet 2.1" (`list-level` 2) with a 171 % `•`, item 1's.
+- **Expected**: what Keynote's own thumbnail (`thumbs/st0.jpg`) shows: a bullet before
+  "bullet 1" and "bullet 2", smaller bullets on the second level; label item N for
+  `sf:list-level` N. Same in `5/styles.key` slide 1, `5/styles2.key`, `5/text-format.key`
+  slide 2.
+- **Proposed fix**: index the per-level arrays (`listLabelTypes`, `listLabelIndents`,
+  `listTextIndents`, `listLabelGeometries`) with `sf:list-level` itself.
+- **Impact**: missing first-level bullets and wrong bullet sizes on every Keynote 2-5 body.
+- **Status**: ready (ADR 0021; the lists gate leaves Keynote 2-5 out).
 
 ## libetonyek: drafts
 

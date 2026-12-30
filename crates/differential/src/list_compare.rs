@@ -91,8 +91,13 @@ fn theirs(path: &Path) -> Option<Vec<String>> {
     Some(out)
 }
 
-/// `(same, example)`; `None` when neither side has list items or there is no trace.
+/// `(same, example)`; `None` when neither side has list items, there is no trace, or the
+/// deck is Keynote 2-5: libetonyek reads `sf:list-level` N from label item N - 1 where
+/// Keynote's thumbnails show item N (ADR 0021, `docs/learnings/upstream-issues.md`).
 pub(crate) fn compare_deck(deck: &Presentation, path: &Path) -> Option<(bool, Option<String>)> {
+    if deck.generation() == keynote::Generation::Apxl2 {
+        return None;
+    }
     let theirs = theirs(path)?;
     let ours = ours(deck);
     if theirs.is_empty() && ours.is_empty() {
