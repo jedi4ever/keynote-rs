@@ -19,11 +19,15 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut out = io::stdout().lock();
     let result = run(&args, &mut out);
+    let command = args.first().map(String::as_str);
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(Failure::Io(e)) if e.kind() == io::ErrorKind::BrokenPipe => ExitCode::SUCCESS,
         Err(Failure::Io(e)) => fail(1, &e.to_string()),
-        Err(Failure::Usage(message)) => fail(2, &format!("{message}\nRun `kn --help` for usage.")),
+        Err(Failure::Usage(message)) => {
+            eprintln!("{}", help::usage_error(&message, command));
+            ExitCode::from(2)
+        }
         Err(Failure::Runtime(message)) => fail(1, &message),
     }
 }
@@ -52,13 +56,14 @@ fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
     };
     let rest = &args[1..];
     if rest.iter().any(|a| a == "--help" || a == "-h") {
-        return help::command(command, out);
+        return command_help(command, out);
     }
     match command {
-        "--help" | "-h" => help::overview(out),
-        "help" => match rest.first() {
-            Some(name) => help::command(name, out),
-            None => help::overview(out),
+        "--help" | "-h" => Ok(out.write_all(help::overview().as_bytes())?),
+        "help" => match rest {
+            [] => Ok(out.write_all(help::overview().as_bytes())?),
+            [name] => command_help(name, out),
+            _ => Err(Failure::Usage("`kn help` takes one COMMAND".to_owned())),
         },
         "--version" | "-V" => Ok(writeln!(out, "kn {}", env!("CARGO_PKG_VERSION"))?),
         "version" => update::version(rest, out),
@@ -71,6 +76,11 @@ fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
         "serve" => serve::run(rest, out),
         other => Err(Failure::Usage(format!("unknown command `{other}`"))),
     }
+}
+
+fn command_help(name: &str, out: &mut dyn Write) -> Result<(), Failure> {
+    let help = help::find(name).ok_or_else(|| Failure::Usage(format!("no help for `{name}`")))?;
+    Ok(out.write_all(help::render(help).as_bytes())?)
 }
 
 pub(crate) fn single_path<'a>(command: &str, rest: &'a [String]) -> Result<&'a Path, Failure> {

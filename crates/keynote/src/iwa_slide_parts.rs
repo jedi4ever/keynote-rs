@@ -3,8 +3,19 @@
 use iwork_core::protobuf::Message;
 
 use crate::iwa_shape_turn::Turn;
-use crate::iwa_slide_text::SlideContent;
-use crate::{Layer, Media, Shape, Table, TextBlock};
+use crate::{Comment, Layer, Media, Shape, Table, TextBlock};
+
+/// What a slide holds: text blocks, note paragraphs and tables.
+#[derive(Default)]
+pub(crate) struct SlideContent {
+    pub text: Vec<TextBlock>,
+    pub notes: Vec<String>,
+    pub tables: Vec<Table>,
+    pub media: Vec<Media>,
+    pub shapes: Vec<crate::Shape>,
+    pub comments: Vec<Comment>,
+    pub order: Vec<crate::Layer>,
+}
 
 /// Adds `shape` (turned by the enclosing groups, innermost last in `turns`). A shape of size
 /// 0 x 0 is auto-sizing text, not a drawn shape.

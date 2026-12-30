@@ -1,0 +1,314 @@
+# `kn` command reference
+
+<!-- Generated from the help text by `make cli-docs`; a test fails when it drifts. -->
+
+The same text is printed by `kn --help`, `kn help <command>` and `kn <command> --help`.
+Exit codes: 0 success (and help), 1 the file could not be read or written, 2 wrong usage.
+
+A PDF: `kn html --print FILE` also writes `DIR/print.html`, one slide per page at the
+slide's size; open it in a browser and choose Print -> Save as PDF.
+
+## `kn --help`
+
+```text
+kn - read Apple Keynote presentations (Keynote 1 to today) without Keynote
+
+Usage: kn <command> [options] FILE
+
+Read:
+  text     The text of every slide, optionally with speaker notes
+  table    Every table as tab-separated rows
+
+Convert:
+  html     Every slide as an HTML page, with its pictures and movies
+  serve    A read-only web viewer for the decks in a folder
+
+Inspect:
+  info     Generation, container and contents of a presentation
+  dump     List the stored objects (Keynote 6+) for format research
+
+Other:
+  version  Version and build; --check looks for a newer release
+  update   Replace this kn with the latest release
+  help     Help for one command
+
+Options:
+  -h, --help     Print this help
+  -V, --version  Print the version
+
+Examples:
+  kn text --notes talk.key        Slide text and speaker notes
+  kn html talk.key -o talk-html   A folder with index.html and media/
+  kn html --print talk.key        Also print.html: Print -> Save as PDF
+  kn html --single-file talk.key  One talk.html with everything inlined
+  kn table talk.key > tables.tsv  Every table as tab-separated rows
+  kn serve ~/decks                Browse a folder at http://127.0.0.1:8650/
+
+Run 'kn help <command>' (or 'kn <command> --help') for its options.
+Exit codes: 0 success, 1 the file could not be read or written, 2 wrong usage.
+```
+
+## `kn text`
+
+```text
+kn text - The text of every slide, optionally with speaker notes
+
+Usage: kn text [--notes] [--comments] [--frames] [--styles] FILE
+
+Prints `--- slide N (MASTER) ---` before each slide (hidden slides included), then
+the text of its visible placeholders, text boxes and shapes in stored order: one
+paragraph per line, a blank line between objects. Tables are printed by `kn table`.
+
+Arguments:
+  FILE  A .key file or .key bundle folder (Keynote 1 to today)
+
+Options:
+      --notes     Also print the speaker notes, after a `notes:` line (default: off)
+      --comments  Also print comments, each after `comment:` or `comment (AUTHOR):`
+                  (default: off)
+      --frames    Print `[frame X Y WIDTH HEIGHT]` (points) before each object's text
+                  (default: off)
+      --styles    Print runs as `{FONT SIZEpt bold italic #rrggbb link URL}text`, after
+                  `[align A]` when the paragraph has an alignment (default: off)
+  -h, --help      Print this help
+
+Output:
+  UTF-8 text on standard output; nothing is written to disk.
+
+Examples:
+  kn text talk.key                     The text of every slide
+  kn text --notes talk.key > talk.txt  With speaker notes, into a file
+  kn text --styles talk.key            Fonts, sizes and colours of every run
+```
+
+## `kn table`
+
+```text
+kn table - Every table as tab-separated rows
+
+Usage: kn table FILE
+
+Prints `--- slide N table M (R x C) ---` before each table, then one line per row with
+cells separated by tabs. Covered (merged) cells are empty; dates are UTC ISO 8601,
+durations in seconds, booleans TRUE/FALSE, formulas their stored result; `?` marks a
+cell this reader cannot decode yet.
+
+Arguments:
+  FILE  A .key file or .key bundle folder (Keynote 1 to today)
+
+Options:
+  -h, --help  Print this help
+
+Output:
+  Tab-separated text on standard output.
+
+Examples:
+  kn table talk.key > tables.tsv  Every table into one file
+```
+
+## `kn html`
+
+```text
+kn html - Every slide as an HTML page, with its pictures and movies
+
+Usage: kn html [-o DIR] [--slides LIST] [--print] [--thumbnails] FILE
+       kn html --single-file [-o FILE.html] [--slides LIST] FILE
+
+Writes DIR/index.html with every slide scaled to fit the browser window: text with
+its fonts, sizes, colours and alignment at its stored position, tables, pictures
+(cropped as in Keynote) and movies (playable, with their poster), and copies the
+pictures and movies used into DIR/media/. Arrow keys move between slides, P presents.
+The browser wraps the text, so line breaks can differ from Keynote's.
+
+For a PDF: `--print` also writes DIR/print.html, one slide per page at the slide's
+size; open it in a browser and choose Print -> Save as PDF.
+
+With `--single-file` it writes one HTML file instead of a folder: every picture and
+movie inlined as a data: URI and the viewer script inlined, so the file can be mailed
+or opened anywhere. Nothing is cut; a warning goes to standard error above 50 MB.
+
+Arguments:
+  FILE  A .key file or .key bundle folder (Keynote 1 to today)
+
+Options:
+  -o, --output DIR   Where to write (default: FILE with the extension .html; with
+                     --single-file the file FILE.html)
+      --slides LIST  Only these slides, e.g. 1-3,7 or 10- (default: all)
+      --print        Also write DIR/print.html: one slide per page at slide size, for
+                     Print -> Save as PDF in a browser (default: off)
+      --thumbnails   Also write Keynote's own thumbnail of each slide as
+                     DIR/thumbnails/N.jpg (default: off)
+      --single-file  Write one self-contained HTML file instead of a folder (default: off;
+                     not with --print or --thumbnails)
+  -h, --help         Print this help
+
+Output:
+  DIR/index.html, DIR/viewer.js and DIR/media/ (and DIR/print.html, DIR/thumbnails/
+  when asked), or with --single-file one file; a summary line on standard output.
+
+Examples:
+  kn html talk.key                             Write talk.html/index.html and its media
+  kn html talk.key -o talk-html --slides 1-5   The first five slides into talk-html/
+  kn html --print talk.key                     Also talk.html/print.html, to save as PDF
+  kn html --single-file -o talk.html talk.key  One self-contained file
+```
+
+## `kn serve`
+
+```text
+kn serve - A read-only web viewer for the decks in a folder
+
+Usage: kn serve [--addr HOST:PORT] DIR
+
+Shows the .key files and bundles below DIR as a folder tree and renders a deck as
+one page like `kn html`, loading its pictures and movies from the deck on demand. A
+deck's URL is /deck/PATH#SLIDE, so a reload stays on the slide. Serves only entries
+the rendered slides use, and only its own script. Bind it to a private address.
+
+Keys: arrows, Page Up/Down, Space, Home, End move between slides; P presents (Esc
+leaves); B, I, N toggle the file browser, info and notes panes; H shows or hides
+skipped slides; G switches to a grid; T shows Keynote's thumbnail on each slide. The
+Media view lists every picture and movie; the Markdown view shows the deck as
+Markdown, previewed or as source, with a download link. X exports chosen slides as a
+PDF (through the browser's print dialog) or an HTML zip. Click a picture to zoom.
+
+Arguments:
+  DIR  The folder to browse
+
+Options:
+      --addr HOST:PORT  Where to listen (default: 127.0.0.1:8650)
+  -h, --help            Print this help
+
+Output:
+  Serves until interrupted; logs the address on standard output.
+
+Examples:
+  kn serve ~/decks                  Browse at http://127.0.0.1:8650/
+  kn serve --addr 127.0.0.1:9000 .  Another port
+```
+
+## `kn info`
+
+```text
+kn info - Generation, container and contents of a presentation
+
+Usage: kn info FILE
+
+Prints the generation (apxl1 = Keynote 1, apxl2 = Keynote 2-5, iwa = Keynote 6+),
+how it is stored, the number of package entries, slides (hidden ones included) and
+masters, and for Keynote 6+ the number of objects and any component that could not be
+decoded.
+
+Arguments:
+  FILE  A .key file or .key bundle folder (Keynote 1 to today)
+
+Options:
+  -h, --help  Print this help
+
+Output:
+  One `name: value` line per fact on standard output.
+
+Examples:
+  kn info talk.key                    What the presentation holds
+  kn info talk.key | grep generation  Just the generation
+```
+
+## `kn dump`
+
+```text
+kn dump - List the stored objects (Keynote 6+) for format research
+
+Usage: kn dump [--fields] [--type N] [--component NAME] FILE
+
+Lists the protobuf objects of a Keynote 6+ presentation, for working out the
+format (see docs/format/). Older generations have no objects.
+
+Arguments:
+  FILE  A .key file or .key bundle folder (Keynote 1 to today)
+
+Options:
+      --fields          Also print every protobuf field: printable UTF-8 as a string, else a
+                        value that parses as a message as an indented block, else the first
+                        32 bytes in hex (default: off)
+      --type N          Only objects whose first message has registry type N (default: all)
+      --component NAME  Only objects of this component, e.g. Index/Slide-1.iwa (default: all)
+  -h, --help            Print this help
+
+Output:
+  One line per object on standard output: identifier, type, component, payload
+  size, references.
+
+Examples:
+  kn dump --type 2001 --fields talk.key  Every text storage, field by field
+```
+
+## `kn version`
+
+```text
+kn version - Version and build; --check looks for a newer release
+
+Usage: kn version [--check]
+
+Prints the version and the release build it came from. With --check it also asks
+GitHub for the latest release (needs curl, or the GitHub CLI `gh` logged in for a
+private repository).
+
+Options:
+      --check  Also report whether a newer release exists (default: off)
+  -h, --help   Print this help
+
+Output:
+  `kn VERSION (TARGET)`, and with --check one more line, on standard output.
+
+Examples:
+  kn version --check  Installed and latest version
+```
+
+## `kn update`
+
+```text
+kn update - Replace this kn with the latest release
+
+Usage: kn update [--check] [--force] [--version TAG]
+
+Finds the latest release on GitHub and, when it is newer, runs the same install.sh
+as a first install with the folder of this kn as target: the download is checked
+against the release's SHA256SUMS before it replaces the binary. Needs curl (or wget);
+for a private repository the GitHub CLI `gh`, logged in.
+
+Options:
+      --check        Only report the installed and the latest version (default: off)
+      --force        Reinstall even when already up to date (default: off)
+      --version TAG  Install this release, e.g. v0.1.0, also an older one (default: latest)
+  -h, --help         Print this help
+
+Output:
+  Progress on standard output; the binary next to this kn is replaced.
+
+Examples:
+  kn update                   Update when a newer release exists
+  kn update --version v0.1.0  Install a given release
+```
+
+## `kn help`
+
+```text
+kn help - Help for one command
+
+Usage: kn help [COMMAND]
+
+Prints the help of COMMAND (the same as `kn COMMAND --help`), or without one the
+list of commands (`kn --help`).
+
+Arguments:
+  COMMAND  One of the commands above
+
+Options:
+  -h, --help  Print this help
+
+Output:
+  The help on standard output.
+
+Examples:
+  kn help html  Options of `kn html`
+```

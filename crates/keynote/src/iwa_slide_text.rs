@@ -5,9 +5,10 @@ use iwork_core::{Limits, ObjectStore};
 
 use crate::iwa_geometry;
 use crate::iwa_media::{self, DataMap, IMAGE_TYPE, MOVIE_TYPE};
+pub(crate) use crate::iwa_slide_parts::SlideContent;
 use crate::iwa_slide_parts::{reference, references};
 use crate::iwa_table::{self, TABLE_INFO_TYPE};
-use crate::{Comment, KeynoteError, Media, Table, TextBlock};
+use crate::{Comment, KeynoteError, Table, TextBlock};
 
 pub(crate) const PLACEHOLDER_TYPE: u32 = 7;
 const NOTE_TYPE: u32 = 15;
@@ -19,6 +20,7 @@ const AUTHOR_TYPE: u32 = 212;
 const GROUP_TYPE: u32 = 3008;
 const SLIDE_DRAWABLES_FIELD: u32 = 7;
 const SLIDE_NOTE_FIELD: u32 = 27;
+const SLIDE_TITLE_FIELD: u32 = 5;
 const NOTE_STORAGE_FIELD: u32 = 1;
 const PLACEHOLDER_SHAPE_FIELD: u32 = 1;
 const SHAPE_STORAGE_FIELD: u32 = 2;
@@ -38,23 +40,13 @@ fn storage_text(store: &ObjectStore, id: u64) -> Option<TextBlock> {
     )))
 }
 
-/// What a slide holds: text blocks, note paragraphs and tables.
-#[derive(Default)]
-pub(crate) struct SlideContent {
-    pub text: Vec<TextBlock>,
-    pub notes: Vec<String>,
-    pub tables: Vec<Table>,
-    pub media: Vec<Media>,
-    pub shapes: Vec<crate::Shape>,
-    pub comments: Vec<Comment>,
-    pub order: Vec<crate::Layer>,
-}
-
 struct Walk<'s> {
     store: &'s ObjectStore,
     limits: &'s Limits,
     data: &'s DataMap,
     content: SlideContent,
+    /// The title placeholder (slide field 5).
+    title: Option<u64>,
     /// Flips and turns of the groups around the current drawable, innermost last.
     turns: Vec<crate::iwa_shape_turn::Turn>,
 }
@@ -77,6 +69,7 @@ pub(crate) fn slide_content(
         limits,
         data,
         content: SlideContent::default(),
+        title: reference(&slide, SLIDE_TITLE_FIELD),
         turns: Vec::new(),
     };
     for drawable in references(&slide, SLIDE_DRAWABLES_FIELD) {
@@ -190,6 +183,7 @@ impl Walk<'_> {
                 opacity,
                 layout,
                 rotation,
+                title: object.type_id() == Some(PLACEHOLDER_TYPE) && self.title == Some(id),
                 ..block.at(frame)
             };
             crate::iwa_slide_parts::push_text(&mut self.content, block);

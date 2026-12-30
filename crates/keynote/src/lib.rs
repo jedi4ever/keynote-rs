@@ -53,10 +53,13 @@ mod iwa_text_style;
 mod list_number;
 mod media;
 mod presentation;
+mod presentation_contents;
 mod shadow;
 mod shape;
+mod slide_text;
 mod slides;
 mod table;
+mod table_tsv;
 mod text_style;
 mod xml_tree;
 

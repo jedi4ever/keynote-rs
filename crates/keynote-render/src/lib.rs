@@ -3,13 +3,33 @@
 //! HTML first (ADR 0013): every slide is a box at the slide size in CSS pixels (one pixel
 //! per point), its objects absolutely positioned at their frames. The browser wraps text,
 //! so line breaks match Keynote's only where the fonts and widths agree.
+//!
+//! Two layers (ADR 0016). The high-level one is [`prelude`]: open a deck, then one method
+//! per output ([`PresentationExt`]), options in [`ExportOptions`]:
+//!
+//! ```no_run
+//! use keynote_render::prelude::*;
+//!
+//! let mut deck = open("talk.key")?;
+//! std::fs::write("talk.md", deck.to_markdown())?;
+//! deck.write_html_dir_with("talk-html", &ExportOptions::default().slides(1..=3))?;
+//! # Ok::<(), Box<dyn std::error::Error>>(())
+//! ```
+//!
+//! The low-level layer is the functions those methods wrap ([`slide_html`],
+//! [`deck_html_for`], [`print_html`], [`deck_markdown`], [`used_entries_for`], ...), for
+//! callers that serve pages themselves and map media to their own URLs, as `kn serve` does.
+//! The guide is `docs/library.md`.
+#![warn(missing_docs)]
 
 mod entries;
 mod escape;
 mod export;
+mod export_options;
 mod fonts;
 mod html;
 mod html_fill;
+mod html_folder;
 mod html_media;
 mod html_meta;
 mod html_paragraph;
@@ -19,14 +39,36 @@ mod html_table;
 mod html_text_box;
 mod markdown;
 mod media_page;
+mod presentation_ext;
+mod single_file;
 
 pub use entries::used_entries;
 pub use export::{
     deck_html, deck_html_for, parse_slides, print_html, slides_html, slides_html_for, used_entries_for,
 };
+pub use export_options::{ExportError, ExportOptions};
 pub use html::{slide_html, STYLE};
+pub use html_folder::{media_path, write_html_dir, HtmlFolder};
+/// The parser crate, so `keynote-render` is the only dependency a converting program needs.
+pub use keynote;
 pub use markdown::deck_markdown;
 pub use media_page::media_page_html;
+pub use presentation_ext::PresentationExt;
+pub use single_file::{data_uri, single_file_html, SingleFile};
+
+/// Everything a caller of the high-level layer needs: `use keynote_render::prelude::*;`.
+pub mod prelude {
+    pub use crate::{ExportError, ExportOptions, HtmlFolder, PresentationExt, SingleFile};
+    pub use keynote::{
+        open, open_bytes, open_bytes_with, open_with, Cell, CellValue, KeynoteError, Limits, Master, Media,
+        MediaKind, Presentation, Slide, Table, TextBlock,
+    };
+}
+
+/// The examples of `docs/library.md`, compiled and run by `cargo test --doc`.
+#[cfg(doctest)]
+#[doc = include_str!("../../../docs/library.md")]
+pub struct LibraryGuideExamples;
 
 /// The viewer script: keyboard navigation, present mode, panes, playback. Serve it as
 /// `viewer.js` next to [`deck_html`] pages.

@@ -4,7 +4,7 @@ export CARGO_INCREMENTAL = 0
 export CARGO_PROFILE_DEV_DEBUG = 0
 export CARGO_PROFILE_TEST_DEBUG = 0
 
-.PHONY: check fmt lint lint-md lint-python lint-shell doc test test-python file-size deny corpus differential macos
+.PHONY: check fmt lint lint-md lint-python lint-shell doc test test-python file-size deny corpus differential macos cli-docs
 
 check: fmt lint lint-md lint-python lint-shell file-size doc test test-python
 
@@ -31,6 +31,10 @@ doc:
 
 test:
 	cargo test --workspace --quiet
+
+# Regenerate docs/cli.md from the help text (a test fails when it drifts).
+cli-docs:
+	KN_BLESS_CLI_DOCS=1 cargo test --quiet -p keynote-cli --test cli_doc_test
 
 test-python:
 	cd scripts && $(PYTHON) -m unittest -q test_check_file_size

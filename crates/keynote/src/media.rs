@@ -85,6 +85,13 @@ impl Media {
             ..c
         }))
     }
+
+    /// The last part of [`Media::entry`] (`pic 1.png` for `Data/pic 1.png`), when stored.
+    #[must_use]
+    pub fn file_name(&self) -> Option<&str> {
+        let entry = self.entry.as_deref()?;
+        entry.rsplit('/').next()
+    }
 }
 
 /// The MIME type for a package entry, from its extension.
