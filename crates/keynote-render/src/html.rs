@@ -1,6 +1,6 @@
 use std::fmt::Write;
 
-use keynote::{Presentation, Size, Slide, TextBlock};
+use keynote::{Layer, Presentation, Size, Slide, TextBlock};
 
 use crate::escape::escape;
 use crate::html_fill::fill_css;
@@ -55,15 +55,15 @@ pub fn slide_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) -> Strin
     );
     // The master's objects lie under the slide's own.
     if let Some(master) = slide.master.and_then(|m| deck.masters().get(m)) {
-        for shape in &master.shapes {
-            crate::html_shape::shape_html(shape, url, &mut out);
-        }
-        for media in &master.media {
-            media_html(media, url, &mut out);
-        }
-        for block in &master.text {
-            block_html(block, &mut out);
-        }
+        layers(
+            &master.order,
+            &master.shapes,
+            &master.media,
+            &master.text,
+            &[],
+            url,
+            &mut out,
+        );
     }
     slide_content(slide, url, &mut out);
     out.push_str("</section>");
@@ -81,18 +81,49 @@ pub fn slide_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) -> Strin
 }
 
 fn slide_content(slide: &Slide, url: &dyn Fn(&str) -> String, out: &mut String) {
-    // Shapes first: most are boxes behind text and pictures (z-order is not read yet).
-    for shape in &slide.shapes {
-        crate::html_shape::shape_html(shape, url, out);
-    }
-    for media in &slide.media {
-        media_html(media, url, out);
-    }
-    for block in &slide.text {
-        block_html(block, out);
-    }
-    for table in &slide.tables {
-        out.push_str(&table_html(table));
+    layers(
+        &slide.order,
+        &slide.shapes,
+        &slide.media,
+        &slide.text,
+        &slide.tables,
+        url,
+        out,
+    );
+}
+
+/// Objects in drawing order when known, else shapes, media, text, tables.
+fn layers(
+    order: &[Layer],
+    shapes: &[keynote::Shape],
+    media: &[keynote::Media],
+    text: &[TextBlock],
+    tables: &[keynote::Table],
+    url: &dyn Fn(&str) -> String,
+    out: &mut String,
+) {
+    let fallback: Vec<Layer>;
+    let order = if order.is_empty() {
+        fallback = (0..shapes.len())
+            .map(Layer::Shape)
+            .chain((0..media.len()).map(Layer::Media))
+            .chain((0..text.len()).map(Layer::Text))
+            .chain((0..tables.len()).map(Layer::Table))
+            .collect();
+        &fallback
+    } else {
+        order
+    };
+    for layer in order {
+        match *layer {
+            Layer::Shape(i) => shapes
+                .get(i)
+                .iter()
+                .for_each(|s| crate::html_shape::shape_html(s, url, out)),
+            Layer::Media(i) => media.get(i).iter().for_each(|m| media_html(m, url, out)),
+            Layer::Text(i) => text.get(i).iter().for_each(|b| block_html(b, out)),
+            Layer::Table(i) => tables.get(i).iter().for_each(|t| out.push_str(&table_html(t))),
+        }
     }
 }
 

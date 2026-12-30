@@ -25,6 +25,7 @@ impl<'a> Masters<'a> {
                 text: Vec::new(),
                 media: Vec::new(),
                 shapes: Vec::new(),
+                order: Vec::new(),
             })
             .collect();
         let ids = elements

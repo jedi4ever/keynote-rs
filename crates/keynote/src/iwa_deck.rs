@@ -28,6 +28,7 @@ pub(crate) fn slides(
             text: content.text,
             media: content.media,
             shapes: content.shapes,
+            order: content.order,
         });
     }
     let mut slides = Vec::new();
@@ -57,6 +58,7 @@ pub(crate) fn slides(
             master,
             skipped: skipped.contains(&id),
             thumbnail: thumbnails.get(&id).and_then(|d| data.by_id(*d)),
+            order: content.order,
         });
     }
     let slide_size = iwa_slide_tree::slide_size(store);

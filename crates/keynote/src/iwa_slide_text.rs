@@ -5,6 +5,7 @@ use iwork_core::{Limits, ObjectStore};
 
 use crate::iwa_geometry;
 use crate::iwa_media::{self, DataMap, IMAGE_TYPE, MOVIE_TYPE};
+use crate::iwa_slide_parts::{reference, references};
 use crate::iwa_table::{self, TABLE_INFO_TYPE};
 use crate::{Comment, KeynoteError, Media, Table, TextBlock};
 
@@ -24,17 +25,6 @@ const SHAPE_STORAGE_FIELD: u32 = 2;
 const GROUP_CHILDREN_FIELD: u32 = 2;
 const STORAGE_TEXT_FIELD: u32 = 3;
 const MAX_GROUP_DEPTH: usize = 32;
-
-fn reference(message: &Message<'_>, field: u32) -> Option<u64> {
-    message.message(field)?.varint(1)
-}
-
-fn references(message: &Message<'_>, field: u32) -> Vec<u64> {
-    message
-        .repeated_messages(field)
-        .filter_map(|r| r.varint(1))
-        .collect()
-}
 
 fn payload(store: &ObjectStore, id: u64, type_id: u32) -> Option<Message<'_>> {
     store.get(id).filter(|o| o.type_id() == Some(type_id))?.message(0)
@@ -57,6 +47,7 @@ pub(crate) struct SlideContent {
     pub media: Vec<Media>,
     pub shapes: Vec<crate::Shape>,
     pub comments: Vec<Comment>,
+    pub order: Vec<crate::Layer>,
 }
 
 struct Walk<'s> {
@@ -64,6 +55,8 @@ struct Walk<'s> {
     limits: &'s Limits,
     data: &'s DataMap,
     content: SlideContent,
+    /// Flips and turns of the groups around the current drawable, innermost last.
+    turns: Vec<crate::iwa_shape_turn::Turn>,
 }
 
 /// The slide's text blocks and tables (visible drawables, slide field 7, in order; groups
@@ -84,6 +77,7 @@ pub(crate) fn slide_content(
         limits,
         data,
         content: SlideContent::default(),
+        turns: Vec::new(),
     };
     for drawable in references(&slide, SLIDE_DRAWABLES_FIELD) {
         if prompts_out && store.get(drawable).and_then(|o| o.type_id()) == Some(PLACEHOLDER_TYPE) {
@@ -136,19 +130,23 @@ impl Walk<'_> {
         let opacity = crate::iwa_opacity::opacity(self.store, style);
         let layout = crate::iwa_text_layout::layout(self.store, style);
         if let (Some(SHAPE_TYPE), Some(shape), Some(frame)) = (object.type_id(), text_shape.as_ref(), frame) {
-            self.content
-                .shapes
-                .extend(crate::iwa_shape::read(self.store, shape, self.data, frame));
+            let shape = crate::iwa_shape::read(self.store, shape, self.data, frame);
+            crate::iwa_slide_parts::push_shape(&mut self.content, &self.turns, shape);
         }
         let storage = match object.type_id() {
             Some(PLACEHOLDER_TYPE | SHAPE_TYPE) => text_shape
                 .as_ref()
                 .and_then(|shape| reference(shape, SHAPE_STORAGE_FIELD)),
             Some(GROUP_TYPE) if depth < MAX_GROUP_DEPTH => {
-                let origin = iwa_geometry::drawable_frame(&message)
-                    .map_or(offset, |g| (offset.0 + g.x, offset.1 + g.y));
+                let group = iwa_geometry::drawable_frame(&message).map(|g| iwa_geometry::shifted(g, offset));
+                let origin = group.map_or(offset, |g| (g.x, g.y));
+                let turn = group.and_then(|g| crate::iwa_shape_turn::Turn::of(&message, &g));
+                self.turns.extend(turn);
                 for child in references(&message, GROUP_CHILDREN_FIELD) {
                     self.drawable(child, depth + 1, origin)?;
+                }
+                if turn.is_some() {
+                    self.turns.pop();
                 }
                 None
             }
@@ -165,32 +163,35 @@ impl Walk<'_> {
             }
             Some(IMAGE_TYPE) => {
                 let media = iwa_media::image(self.store, &message, self.data, offset);
-                self.content.media.push(media);
+                crate::iwa_slide_parts::push_media(&mut self.content, media);
                 None
             }
             Some(MOVIE_TYPE) => {
-                self.content
-                    .media
-                    .push(iwa_media::movie(self.store, &message, self.data, offset));
+                let media = iwa_media::movie(self.store, &message, self.data, offset);
+                crate::iwa_slide_parts::push_media(&mut self.content, media);
                 None
             }
             Some(TABLE_INFO_TYPE) => {
                 let table = iwa_table::read_table(self.store, id, self.limits)?;
                 let frame = iwa_geometry::drawable_frame(&message).map(|f| iwa_geometry::shifted(f, offset));
-                self.content.tables.extend(table.map(|t| Table { frame, ..t }));
+                if let Some(table) = table {
+                    crate::iwa_slide_parts::push_table(&mut self.content, Table { frame, ..table });
+                }
                 None
             }
             _ => None,
         };
-        self.content.text.extend(
-            storage
-                .and_then(|s| storage_text(self.store, s))
-                .map(|b| TextBlock {
-                    opacity,
-                    layout,
-                    ..b.at(frame)
-                }),
-        );
+        let block = storage
+            .and_then(|s| storage_text(self.store, s))
+            .filter(|b| !b.is_empty());
+        if let Some(block) = block {
+            let block = TextBlock {
+                opacity,
+                layout,
+                ..block.at(frame)
+            };
+            crate::iwa_slide_parts::push_text(&mut self.content, block);
+        }
         Ok(())
     }
 }

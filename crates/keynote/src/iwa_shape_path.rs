@@ -9,7 +9,7 @@
 use iwork_core::protobuf::Message;
 
 use crate::iwa_shape_kinds as kinds;
-use crate::{Frame, PathOp};
+use crate::PathOp;
 
 /// `(x, y)` of a point message `{1: x, 2: y}`.
 fn point(message: &Message<'_>) -> Option<(f64, f64)> {
@@ -19,8 +19,7 @@ fn point(message: &Message<'_>) -> Option<(f64, f64)> {
 /// The path in natural coordinates and the natural size, with the source kind name.
 pub(crate) fn natural_path(source: &Message<'_>) -> Option<(Vec<PathOp>, (f64, f64), &'static str)> {
     if let Some(bezier) = source.message(5) {
-        let size = bezier.message(2).and_then(|s| point(&s))?;
-        return Some((elements(&bezier.message(3)?), size, "bezier"));
+        return fitted(elements(&bezier.message(3)?), "bezier");
     }
     let sized = |m: &Message<'_>| m.message(3).and_then(|s| point(&s));
     if let Some(scalar) = source.message(4) {
@@ -45,11 +44,27 @@ pub(crate) fn natural_path(source: &Message<'_>) -> Option<(Vec<PathOp>, (f64, f
         };
     }
     if let Some(editable) = source.message(8) {
-        let path = editable_path(&editable);
-        let size = bounds(&path).map(|(_, _, w, h)| (w, h))?;
-        return Some((path, size, "editable"));
+        return fitted(editable_path(&editable), "editable");
     }
     None
+}
+
+/// A free-form path moved so its true bounds (curves included) start at 0, 0; those bounds
+/// are what Keynote fits to the frame (the stored size can be stale after a resize).
+fn fitted(path: Vec<PathOp>, kind: &'static str) -> Option<(Vec<PathOp>, (f64, f64), &'static str)> {
+    let (x0, y0, w, h) = crate::iwa_shape_bounds::bounds(&path)?;
+    let moved = path
+        .into_iter()
+        .map(|op| match op {
+            PathOp::Move(x, y) => PathOp::Move(x - x0, y - y0),
+            PathOp::Line(x, y) => PathOp::Line(x - x0, y - y0),
+            PathOp::Curve(ax, ay, bx, by, x, y) => {
+                PathOp::Curve(ax - x0, ay - y0, bx - x0, by - y0, x - x0, y - y0)
+            }
+            PathOp::Close => PathOp::Close,
+        })
+        .collect();
+    Some((moved, (w, h), kind))
 }
 
 fn elements(path: &Message<'_>) -> Vec<PathOp> {
@@ -70,6 +85,7 @@ fn elements(path: &Message<'_>) -> Vec<PathOp> {
     while matches!(out.last(), Some(PathOp::Move(..))) {
         out.pop();
     }
+    close_if_back_at_start(&mut out);
     out
 }
 
@@ -94,7 +110,8 @@ fn editable_path(editable: &Message<'_>) -> Vec<PathOp> {
         let count = if closed { nodes.len() } else { nodes.len() - 1 };
         for i in 0..count {
             let (a, b) = (nodes[i], nodes[(i + 1) % nodes.len()]);
-            if a[2] == a[1] && b[0] == b[1] {
+            let same = |p: (f64, f64), q: (f64, f64)| (p.0 - q.0).abs() < 1e-6 && (p.1 - q.1).abs() < 1e-6;
+            if same(a[2], a[1]) && same(b[0], b[1]) {
                 out.push(PathOp::Line(b[1].0, b[1].1));
             } else {
                 out.push(PathOp::Curve(a[2].0, a[2].1, b[0].0, b[0].1, b[1].0, b[1].1));
@@ -107,60 +124,6 @@ fn editable_path(editable: &Message<'_>) -> Vec<PathOp> {
     out
 }
 
-/// Left, top, width, height of the end points of `path`.
-pub(crate) fn bounds(path: &[PathOp]) -> Option<(f64, f64, f64, f64)> {
-    let points = path.iter().filter_map(|op| match *op {
-        PathOp::Move(x, y) | PathOp::Line(x, y) | PathOp::Curve(_, _, _, _, x, y) => Some((x, y)),
-        PathOp::Close => None,
-    });
-    let (mut x0, mut y0, mut x1, mut y1) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
-    for (x, y) in points {
-        x0 = x0.min(x);
-        y0 = y0.min(y);
-        x1 = x1.max(x);
-        y1 = y1.max(y);
-    }
-    (x0 <= x1).then_some((x0, y0, x1 - x0, y1 - y0))
-}
-
-/// `path` (natural size `size`) scaled into `frame`, flipped as stored, then turned by
-/// `degrees` (counter-clockwise on screen) about the frame's centre.
-pub(crate) fn place(
-    path: &[PathOp],
-    size: (f64, f64),
-    frame: &Frame,
-    flip: (bool, bool),
-    degrees: f64,
-) -> Vec<PathOp> {
-    let sx = if size.0 > 0.0 { frame.width / size.0 } else { 1.0 };
-    let sy = if size.1 > 0.0 { frame.height / size.1 } else { 1.0 };
-    let (sin, cos) = degrees.to_radians().sin_cos();
-    let (cx, cy) = (frame.x + frame.width / 2.0, frame.y + frame.height / 2.0);
-    let map = |x: f64, y: f64| {
-        let x = if flip.0 { size.0 - x } else { x };
-        let y = if flip.1 { size.1 - y } else { y };
-        let (dx, dy) = (frame.x + x * sx - cx, frame.y + y * sy - cy);
-        (cx + dx * cos + dy * sin, cy - dx * sin + dy * cos)
-    };
-    path.iter()
-        .map(|op| match *op {
-            PathOp::Move(x, y) => {
-                let (x, y) = map(x, y);
-                PathOp::Move(x, y)
-            }
-            PathOp::Line(x, y) => {
-                let (x, y) = map(x, y);
-                PathOp::Line(x, y)
-            }
-            PathOp::Curve(x1, y1, x2, y2, x, y) => {
-                let ((x1, y1), (x2, y2), (x, y)) = (map(x1, y1), map(x2, y2), map(x, y));
-                PathOp::Curve(x1, y1, x2, y2, x, y)
-            }
-            PathOp::Close => PathOp::Close,
-        })
-        .collect()
-}
-
 /// A `w` x `h` rectangle in natural coordinates, for path kinds not read yet.
 pub(crate) fn rectangle(w: f64, h: f64) -> Vec<PathOp> {
     vec![
@@ -170,4 +133,21 @@ pub(crate) fn rectangle(w: f64, h: f64) -> Vec<PathOp> {
         PathOp::Line(0.0, h),
         PathOp::Close,
     ]
+}
+
+/// An outline that ends on its starting point is closed (as Keynote draws it).
+fn close_if_back_at_start(path: &mut Vec<PathOp>) {
+    let start = path.iter().rev().find_map(|op| match *op {
+        PathOp::Move(x, y) => Some((x, y)),
+        _ => None,
+    });
+    let end = match path.last() {
+        Some(PathOp::Line(x, y) | PathOp::Curve(_, _, _, _, x, y)) => Some((*x, *y)),
+        _ => None,
+    };
+    if let (Some(a), Some(b)) = (start, end) {
+        if (a.0 - b.0).abs() < 1e-3 && (a.1 - b.1).abs() < 1e-3 {
+            path.push(PathOp::Close);
+        }
+    }
 }

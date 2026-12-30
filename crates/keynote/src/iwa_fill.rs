@@ -43,12 +43,27 @@ pub(crate) fn fill(message: &Message<'_>, data: &DataMap) -> Option<Fill> {
         return Some(Fill::Gradient { kind, stops, angle });
     }
     let image = message.message(3)?;
+    let entry = data.entry(&image, 6);
+    // A picture that is not in the file (a theme asset) shows its stored colour (field 3).
+    if entry.is_none() {
+        if let Some(c) = image.message(3).and_then(|c| color(&c)) {
+            return Some(Fill::Color(c));
+        }
+    }
     let size = image
         .message(4)
         .and_then(|s| Size::checked(f64::from(s.float(1)?), f64::from(s.float(2)?)));
+    let scale = match image.varint(2) {
+        Some(0) => crate::PictureScale::Original,
+        Some(1) => crate::PictureScale::Stretch,
+        Some(2) => crate::PictureScale::Tile,
+        Some(4) => crate::PictureScale::Fit,
+        _ => crate::PictureScale::Fill,
+    };
     Some(Fill::Image {
-        entry: data.entry(&image, 6),
-        tile: image.varint(2) == Some(2),
+        entry,
+        tile: scale == crate::PictureScale::Tile,
+        scale,
         size,
     })
 }

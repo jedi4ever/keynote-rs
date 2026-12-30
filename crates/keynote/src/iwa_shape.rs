@@ -10,7 +10,8 @@ use iwork_core::ObjectStore;
 
 use crate::iwa_media::DataMap;
 use crate::iwa_opacity::SHAPE_STYLE_TYPE;
-use crate::iwa_shape_path::{natural_path, place, rectangle};
+use crate::iwa_shape_path::{natural_path, rectangle};
+use crate::iwa_shape_turn::place;
 use crate::{Shape, Stroke};
 
 const MAX_PARENTS: usize = 16;

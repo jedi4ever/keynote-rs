@@ -1,6 +1,6 @@
 use std::fmt::Write;
 
-use keynote::{Color, Fill, GradientKind};
+use keynote::{Color, Fill, GradientKind, PictureScale};
 
 use crate::escape::escape;
 
@@ -39,15 +39,20 @@ pub(crate) fn fill_css(fill: &Fill, url: &dyn Fn(&str) -> String) -> String {
         // data is not in the file (a theme asset) as libetonyek's grey.
         Fill::Image {
             entry: Some(entry),
-            tile,
+            scale,
+            size,
             ..
         } => {
             let src = escape(&url(entry));
-            if *tile {
-                format!("background:#000 url('{src}') repeat;")
-            } else {
-                format!("background:#000 url('{src}') center/cover no-repeat;")
-            }
+            let fit = match (scale, size) {
+                (PictureScale::Tile, _) => return format!("background:#000 url('{src}') repeat;"),
+                (PictureScale::Original, Some(s)) => format!("center/{}px {}px", s.width, s.height),
+                (PictureScale::Original, None) => "center".to_owned(),
+                (PictureScale::Stretch, _) => "center/100% 100%".to_owned(),
+                (PictureScale::Fit, _) => "center/contain".to_owned(),
+                (PictureScale::Fill, _) => "center/cover".to_owned(),
+            };
+            format!("background:url('{src}') {fit} no-repeat;")
         }
         Fill::Image { entry: None, .. } => "background:#a8a8a8;".to_owned(),
     }

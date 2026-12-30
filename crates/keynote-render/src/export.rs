@@ -138,11 +138,20 @@ pub fn used_entries_for(deck: &Presentation, indices: &[usize]) -> BTreeSet<Stri
         {
             entries.extend(media.entry.iter().chain(media.poster.iter()).cloned());
         }
-        if let Some(Fill::Image {
-            entry: Some(entry), ..
-        }) = &slide.background
+        let shapes = slide
+            .shapes
+            .iter()
+            .chain(master.into_iter().flat_map(|m| m.shapes.iter()));
+        for fill in shapes
+            .filter_map(|s| s.fill.as_ref())
+            .chain(slide.background.as_ref())
         {
-            entries.insert(entry.clone());
+            if let Fill::Image {
+                entry: Some(entry), ..
+            } = fill
+            {
+                entries.insert(entry.clone());
+            }
         }
         entries.extend(slide.thumbnail.iter().cloned());
     }

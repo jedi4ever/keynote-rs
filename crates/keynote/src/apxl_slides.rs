@@ -90,6 +90,7 @@ fn read_slide(index: usize, context: &Context<'_, '_>, master: Option<usize>) ->
         tables,
         media,
         shapes: Vec::new(),
+        order: Vec::new(),
         background: None,
         comments: comments(slide),
         master,

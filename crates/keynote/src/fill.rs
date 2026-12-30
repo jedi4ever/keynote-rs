@@ -33,7 +33,25 @@ pub enum Fill {
         entry: Option<String>,
         /// Repeat the picture.
         tile: bool,
+        /// How the picture is scaled to the area.
+        scale: PictureScale,
         /// Tile size in points, when stored.
         size: Option<Size>,
     },
+}
+
+/// How a picture fill is scaled (Keynote 6+ picture fill field 2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum PictureScale {
+    /// Original size, centred (value 0).
+    Original,
+    /// Stretched to the area (1).
+    Stretch,
+    /// Repeated (2).
+    Tile,
+    /// Covers the area, cropped (3).
+    #[default]
+    Fill,
+    /// Fits inside the area (4).
+    Fit,
 }

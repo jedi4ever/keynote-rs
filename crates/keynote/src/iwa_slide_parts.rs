@@ -1,0 +1,46 @@
+//! Adding drawables to a slide's content, keeping their drawing order.
+
+use iwork_core::protobuf::Message;
+
+use crate::iwa_shape_turn::Turn;
+use crate::iwa_slide_text::SlideContent;
+use crate::{Layer, Media, Shape, Table, TextBlock};
+
+/// Adds `shape` (turned by the enclosing groups, innermost last in `turns`). A shape of size
+/// 0 x 0 is auto-sizing text, not a drawn shape.
+pub(crate) fn push_shape(content: &mut SlideContent, turns: &[Turn], shape: Option<Shape>) {
+    let Some(mut shape) = shape.filter(|s| s.frame.width > 0.0 || s.frame.height > 0.0) else {
+        return;
+    };
+    for turn in turns.iter().rev() {
+        shape.path = turn.apply(&shape.path);
+    }
+    content.order.push(Layer::Shape(content.shapes.len()));
+    content.shapes.push(shape);
+}
+
+pub(crate) fn push_media(content: &mut SlideContent, media: Media) {
+    content.order.push(Layer::Media(content.media.len()));
+    content.media.push(media);
+}
+
+pub(crate) fn push_table(content: &mut SlideContent, table: Table) {
+    content.order.push(Layer::Table(content.tables.len()));
+    content.tables.push(table);
+}
+
+pub(crate) fn push_text(content: &mut SlideContent, block: TextBlock) {
+    content.order.push(Layer::Text(content.text.len()));
+    content.text.push(block);
+}
+
+pub(crate) fn reference(message: &Message<'_>, field: u32) -> Option<u64> {
+    message.message(field)?.varint(1)
+}
+
+pub(crate) fn references(message: &Message<'_>, field: u32) -> Vec<u64> {
+    message
+        .repeated_messages(field)
+        .filter_map(|r| r.varint(1))
+        .collect()
+}
