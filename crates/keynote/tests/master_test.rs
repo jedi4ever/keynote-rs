@@ -74,3 +74,44 @@ fn iwa_masters_come_from_the_theme_and_slide_field_17() {
     assert_eq!(slide_masters(&deck), vec![Some(1)]);
     assert_eq!(deck.slides().len(), 1, "masters are not slides");
 }
+
+#[test]
+fn iwa_master_photo_placeholders_are_not_drawn_on_slides() {
+    let mut w = IwaWriter::new();
+    let mut add = |id: u64, type_id: u32, payload: &ProtoWriter| {
+        w.object(&ArchiveSpec {
+            identifier: id,
+            messages: vec![(type_id, payload.finish())],
+            references: vec![],
+        });
+    };
+    add(1, 1, ProtoWriter::new().message(2, &reference(2)));
+    let mut tree = ProtoWriter::new();
+    tree.message(2, &reference(3));
+    add(
+        2,
+        2,
+        ProtoWriter::new().message(2, &reference(30)).message(3, &tree),
+    );
+    add(3, 4, ProtoWriter::new().message(2, &reference(10)));
+    add(10, 5, ProtoWriter::new().message(17, &reference(40)));
+    add(30, 10, ProtoWriter::new().message(2, &reference(31)));
+    add(31, 4, ProtoWriter::new().message(2, &reference(40)));
+    // Master drawables (field 7): a stock photo placeholder (picture field 7 = 3) and a
+    // decoration picture (field 7 = 1).
+    add(
+        40,
+        5,
+        ProtoWriter::new()
+            .message(7, &reference(50))
+            .message(7, &reference(51)),
+    );
+    let mut placeholder = ProtoWriter::new();
+    placeholder.varint(7, 3);
+    add(50, 3005, &placeholder);
+    let mut decoration = ProtoWriter::new();
+    decoration.varint(7, 1);
+    add(51, 3005, &decoration);
+    let deck = open_bytes(zip_package(&[("Index/Document.iwa", &w.finish())], false)).unwrap();
+    assert_eq!(deck.masters()[0].media.len(), 1, "only the decoration is drawn");
+}

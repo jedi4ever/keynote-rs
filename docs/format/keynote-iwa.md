@@ -161,3 +161,9 @@ Type identifiers are `MessageInfo.type`; fields are protobuf field numbers. Refe
 | Shape style (2025) graphic style 11 -> 4 and media style (3016) 11 -> 3: shadow `{1: colour, 2: angle in degrees, 3: offset, 4: blur, 5: opacity, 6: shown (0/1), 7: kind (0 drop, 1 contact, 2 curved)}`; nearest set value up the parents wins | corpus: dir 7-9 `shape-style.key` vs libetonyek (`draw:shadow` visible only when 6 = 1; offset x = offset cos(angle), y = offset sin(angle), y downwards; opacity = field 5) and Keynote's thumbnails (slide 8: shadows fall down / down-right) |
 | A curved shadow (kind 2) with a real offset looks like an offset drop shadow; a contact shadow (kind 1) is a flat soft ellipse below the bottom edge | Keynote's thumbnails, dir 9 `shape-style.key` slide 8 |
 | A picture fill whose picture is not in the file (a theme asset) shows its tint colour (field 3) over a neutral grey of about 0.36 | Keynote's thumbnails, dir 9 `shapes-move.key` and `shape-style.key`: a 50% `#009bfd` tint shows as (46, 124, 172) |
+
+## Master photo placeholders
+
+| Fact | Source |
+| --- | --- |
+| A master picture (3005) with field 7 = 3 is a media placeholder (Keynote's stock photo, labelled in drawable field 8): it prompts for a picture on slides and is not drawn there; slides carry their own pictures. Field 7 = 1 master pictures are decoration and are drawn | private census: 441 master pictures with 7 = 3 (all labelled), 3 with 7 = 1; Keynote's thumbnails show none of the stock photos |

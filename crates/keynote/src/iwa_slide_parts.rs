@@ -52,3 +52,15 @@ pub(crate) fn rotation(shape: &Message<'_>) -> f64 {
         .and_then(|d| d.message(1)?.message(1)?.float(4))
         .map_or(0.0, f64::from)
 }
+
+/// Whether master drawable `id` only prompts for content on slides and is not drawn there:
+/// a text placeholder, or a picture (3005) marked as a media placeholder (field 7 = 3,
+/// Keynote's stock photo).
+pub(crate) fn is_prompt(store: &iwork_core::ObjectStore, id: u64) -> bool {
+    let Some(object) = store.get(id) else { return false };
+    match object.type_id() {
+        Some(crate::iwa_slide_text::PLACEHOLDER_TYPE) => true,
+        Some(3005) => object.message(0).and_then(|m| m.varint(7)) == Some(3),
+        _ => false,
+    }
+}

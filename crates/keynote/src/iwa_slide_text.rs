@@ -9,7 +9,7 @@ use crate::iwa_slide_parts::{reference, references};
 use crate::iwa_table::{self, TABLE_INFO_TYPE};
 use crate::{Comment, KeynoteError, Media, Table, TextBlock};
 
-const PLACEHOLDER_TYPE: u32 = 7;
+pub(crate) const PLACEHOLDER_TYPE: u32 = 7;
 const NOTE_TYPE: u32 = 15;
 const STORAGE_TYPE: u32 = 2001;
 const SHAPE_TYPE: u32 = 2011;
@@ -80,7 +80,7 @@ pub(crate) fn slide_content(
         turns: Vec::new(),
     };
     for drawable in references(&slide, SLIDE_DRAWABLES_FIELD) {
-        if prompts_out && store.get(drawable).and_then(|o| o.type_id()) == Some(PLACEHOLDER_TYPE) {
+        if prompts_out && crate::iwa_slide_parts::is_prompt(store, drawable) {
             continue;
         }
         walk.drawable(drawable, 0, (0.0, 0.0))?;
