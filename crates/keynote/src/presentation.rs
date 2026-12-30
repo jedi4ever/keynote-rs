@@ -62,11 +62,12 @@ impl Presentation {
             Generation::Iwa => Some(ObjectStore::load(&mut package, limits)?),
             Generation::Apxl1 | Generation::Apxl2 => None,
         };
-        let parts = match (&apxl, &objects) {
+        let mut parts = match (&apxl, &objects) {
             (Some(xml), _) => apxl_slides::slides(xml, limits)?,
             (None, Some(store)) => iwa_deck::slides(store, limits, &|name| package.contains(name))?,
             (None, None) => DeckParts::default(),
         };
+        movie_seconds(&mut parts, &mut package);
         Ok(Self {
             generation,
             package,
@@ -158,4 +159,29 @@ fn read_xml(package: &mut Package, name: &str, limits: &Limits) -> Result<Vec<u8
         .into());
     }
     Ok(xml)
+}
+
+/// Keynote 2-5 movie start and end times are in the movie's own units: divide by the time
+/// scale in the movie's header (one read per movie that has them).
+fn movie_seconds(parts: &mut DeckParts, package: &mut Package) {
+    let movies = parts.slides.iter_mut().flat_map(|s| s.media.iter_mut());
+    for media in movies {
+        let (Some(entry), Some(playback)) = (media.entry.as_deref(), media.playback.as_mut()) else {
+            continue;
+        };
+        let Some((start, end)) = playback.movie_units.take() else {
+            continue;
+        };
+        let Some(scale) = package
+            .read(entry)
+            .ok()
+            .and_then(|b| crate::media::movie_time_scale(&b))
+        else {
+            continue;
+        };
+        #[allow(clippy::cast_precision_loss)] // movie times are far below 2^52
+        let seconds = |units: u64| units as f64 / f64::from(scale);
+        playback.start = start.filter(|s| *s > 0).map(seconds);
+        playback.end = end.map(seconds);
+    }
 }

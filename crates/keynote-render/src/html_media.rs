@@ -1,6 +1,6 @@
 use std::fmt::Write;
 
-use keynote::{Media, MediaKind};
+use keynote::{Media, MediaKind, Repeat};
 
 use crate::escape::escape;
 
@@ -32,7 +32,8 @@ pub(crate) fn media_html(media: &Media, url: &dyn Fn(&str) -> String, out: &mut 
             let poster = poster.map(|p| format!(" poster=\"{p}\"")).unwrap_or_default();
             let _ = write!(
                 out,
-                "<video controls preload=\"none\" src=\"{src}\"{poster} {inner}></video>"
+                "<video controls preload=\"none\" src=\"{src}\"{poster}{} {inner}></video>",
+                playback_attributes(media)
             );
         }
         (MediaKind::Movie, None, Some(poster)) => {
@@ -44,4 +45,31 @@ pub(crate) fn media_html(media: &Media, url: &dyn Fn(&str) -> String, out: &mut 
         _ => {}
     }
     out.push_str("</div>");
+}
+
+/// `data-start`, `data-end`, `data-loop`, `data-volume` and `muted` for the viewer script.
+fn playback_attributes(media: &Media) -> String {
+    let Some(p) = &media.playback else {
+        return String::new();
+    };
+    let mut out = String::new();
+    if let Some(start) = p.start {
+        let _ = write!(out, " data-start=\"{start:.3}\"");
+    }
+    if let Some(end) = p.end {
+        let _ = write!(out, " data-end=\"{end:.3}\"");
+    }
+    match p.repeat {
+        Repeat::Loop => out.push_str(" data-loop=\"loop\""),
+        // Browsers cannot play backwards smoothly: back-and-forth loops forwards.
+        Repeat::BackAndForth => out.push_str(" data-loop=\"back-and-forth\""),
+        Repeat::None => {}
+    }
+    if let Some(volume) = p.volume {
+        let _ = write!(out, " data-volume=\"{volume:.2}\"");
+    }
+    if p.muted {
+        out.push_str(" muted");
+    }
+    out
 }

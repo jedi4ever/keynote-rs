@@ -66,22 +66,29 @@ def compare_deck(deck, args, work):
     thumbs = {int(p.stem): p for p in (out / "thumbnails").glob("*.*")}
     if not thumbs:
         return {"error": "no thumbnails"}
-    pdf = work / "deck.pdf"
-    pdf.unlink(missing_ok=True)
+    args.count += 1
+    pdf = work / f"deck-{args.count}.pdf"
+    profile = work / f"chrome-{args.count}"
     chrome = [
         args.chrome,
         "--headless=new",
         "--no-sandbox",
         "--disable-gpu",
         "--no-pdf-header-footer",
+        f"--user-data-dir={profile}",
         "--virtual-time-budget=10000",
         f"--print-to-pdf={pdf}",
         (out / "print.html").as_uri(),
     ]
     subprocess.run(chrome, capture_output=True, timeout=300, check=False)
+    shutil.rmtree(profile, ignore_errors=True)
     if not pdf.exists():
         return {"error": "chrome printed nothing"}
     pages = rasterise(str(pdf), None)
+    pdf.unlink()
+    slide_count = int(kn.stdout.split(": ", 1)[1].split()[0]) if ": " in kn.stdout else -1
+    if len(pages) != slide_count:
+        return {"error": f"{len(pages)} pages for {slide_count} slides"}
     slides = {}
     for number, path in sorted(thumbs.items()):
         if number > len(pages):
@@ -145,6 +152,7 @@ def main():
         items = [(d, d) for d in args.decks]
     if args.pairs:
         pathlib.Path(args.pairs).mkdir(parents=True, exist_ok=True)
+    args.count = 0
     work = pathlib.Path(args.work or tempfile.mkdtemp(prefix="thumbs-"))
     work.mkdir(parents=True, exist_ok=True)
     results = {}

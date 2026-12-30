@@ -49,7 +49,7 @@ pub use fill::{Fill, GradientKind};
 pub use generation::Generation;
 pub use geometry::{Frame, Size};
 pub use iwork_core::Limits;
-pub use media::{mime_type, Media, MediaKind};
+pub use media::{mime_type, Media, MediaKind, Playback, Repeat};
 pub use presentation::{open, open_bytes, open_bytes_with, open_with, Presentation};
 pub use slides::{Comment, Master, Slide, SlideRef, TextBlock};
 pub use table::{Cell, CellValue, Table};

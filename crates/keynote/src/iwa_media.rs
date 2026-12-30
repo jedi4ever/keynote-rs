@@ -79,10 +79,13 @@ pub(crate) fn image(store: &ObjectStore, message: &Message<'_>, data: &DataMap, 
         entry,
         poster: None,
         crop,
+        playback: None,
     }
 }
 
-/// A movie: field 1 drawable, field 14 the movie data, field 15 the poster picture.
+/// A movie: field 1 drawable, field 14 the movie data, field 15 the poster picture; field 3
+/// the start and field 4 the end in seconds, field 24 the repeat (0 none, 1 loop, 2 back
+/// and forth). Private-set census: 1,861 movies with data.
 pub(crate) fn movie(message: &Message<'_>, data: &DataMap, offset: (f64, f64)) -> Media {
     let frame = iwa_geometry::drawable_frame(message).map(|f| shifted(f, offset));
     Media {
@@ -91,5 +94,15 @@ pub(crate) fn movie(message: &Message<'_>, data: &DataMap, offset: (f64, f64)) -
         entry: data.entry(message, 14),
         poster: data.entry(message, 15),
         crop: None,
+        playback: Some(crate::Playback {
+            start: message.float(3).map(f64::from).filter(|s| *s > 0.0),
+            end: message.float(4).map(f64::from).filter(|e| *e > 0.0),
+            repeat: match message.varint(24) {
+                Some(1) => crate::Repeat::Loop,
+                Some(2) => crate::Repeat::BackAndForth,
+                _ => crate::Repeat::None,
+            },
+            ..crate::Playback::default()
+        }),
     }
 }

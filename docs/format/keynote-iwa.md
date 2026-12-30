@@ -81,7 +81,7 @@ Type identifiers are `MessageInfo.type`; fields are protobuf field numbers. Refe
 | Package metadata (11006, `Index/Metadata.iwa`) field 4: data entries `{1: id, 2: digest, 3: file name, 4: stored name, 5: asset (not embedded), 18: id}`; the data is `Data/<stored name>` | corpus: dir 9 `images.key` (id 129 -> `Data/mt13@2x-129.jpg`) |
 | Picture (3005): field 1 drawable, 5 mask ref, 9 natural size, 11 data id, 12 data id (both on nearly every picture; 11 is used) | corpus: dir 9 `images.key`; private set field census |
 | Mask (3006): its drawable geometry is the visible part, relative to the picture | corpus: dir 9 `images.key` #2899 (37.5, -12.5 + 475, 397 = libetonyek's 512.5, 384.5) |
-| Movie (3007): field 1 drawable, 14 movie data id (`.mov`/`.mp4`), 15 poster picture data id, 19 media style (3016). A second kind (fields 1, 15, 19, 30, 100) has a poster but no data | private set census (counts only) |
+| Movie (3007): field 1 drawable, 3 start and 4 end in seconds (floats; 0 = untrimmed), 5 poster time, 24 repeat (0 none, 1 loop, 2 back and forth), 14 movie data id (`.mov`/`.mp4`), 15 poster picture data id, 19 media style (3016). A second kind (fields 1, 15, 19, 30, 100) has a poster but no data | private set census (counts only) |
 | 3097: an empty object referenced from drawables (fields 10, 11 of the drawable) | private set census |
 
 ## Fills and masters

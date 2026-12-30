@@ -63,6 +63,7 @@ fn read<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Media> {
             entry,
             poster,
             crop,
+            playback: element.find("movie-media").map(playback),
         });
     }
     // What Keynote shows: the adjusted picture (`filtered`, else `leveled`), else the original.
@@ -77,6 +78,7 @@ fn read<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Media> {
         entry: Some(entry),
         poster: None,
         crop,
+        playback: None,
     })
 }
 
@@ -97,4 +99,22 @@ pub(crate) fn data_path<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Strin
         }
     }
     None
+}
+
+/// `sf:movie-media` attributes: `sf:looping` (`no`, `yes`, `palindrome`), `sf:volume`,
+/// `sf:muted`, `sf:start-time` and `sf:end-time` in the movie's own time units.
+fn playback(media: &Element) -> crate::Playback {
+    let units = |name: &str| media.attribute(name).and_then(|v| v.parse::<u64>().ok());
+    let (start, end) = (units("start-time"), units("end-time"));
+    crate::Playback {
+        repeat: match media.attribute("looping") {
+            Some("yes") => crate::Repeat::Loop,
+            Some("palindrome") => crate::Repeat::BackAndForth,
+            _ => crate::Repeat::None,
+        },
+        volume: media.attribute("volume").and_then(|v| v.parse().ok()),
+        muted: media.attribute("muted") == Some("true"),
+        movie_units: (start.is_some() || end.is_some()).then_some((start, end)),
+        ..crate::Playback::default()
+    }
 }

@@ -24,6 +24,48 @@ pub struct Media {
     pub poster: Option<String>,
     /// The visible part, relative to `frame`'s top left, when the object is cropped.
     pub crop: Option<Frame>,
+    /// For movies: how Keynote plays it, when stored.
+    pub playback: Option<Playback>,
+}
+
+/// What happens when a movie reaches its end.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Repeat {
+    /// Stop.
+    #[default]
+    None,
+    /// Start again.
+    Loop,
+    /// Play backwards, then forwards again.
+    BackAndForth,
+}
+
+/// A movie's playback settings.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Playback {
+    /// Where playing starts, in seconds, when trimmed.
+    pub start: Option<f64>,
+    /// Where playing stops, in seconds, when trimmed.
+    pub end: Option<f64>,
+    /// What happens at the end.
+    pub repeat: Repeat,
+    /// Volume from 0.0 to 1.0, when stored.
+    pub volume: Option<f64>,
+    /// Sound off.
+    pub muted: bool,
+    /// Keynote 2-5 store start and end in the movie's own time units; they become seconds
+    /// once the movie's time scale is read (see `Presentation`).
+    pub(crate) movie_units: Option<(Option<u64>, Option<u64>)>,
+}
+
+/// The time scale (units per second) in a `QuickTime` or MP4 movie header (`mvhd`).
+#[must_use]
+pub(crate) fn movie_time_scale(bytes: &[u8]) -> Option<u32> {
+    let at = bytes.windows(4).position(|w| w == b"mvhd")?;
+    let version = *bytes.get(at + 4)?;
+    let offset = if version == 1 { at + 24 } else { at + 16 };
+    let scale = u32::from_be_bytes(bytes.get(offset..offset + 4)?.try_into().ok()?);
+    (scale > 0).then_some(scale)
 }
 
 impl Media {

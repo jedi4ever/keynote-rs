@@ -60,7 +60,8 @@
 | Keynote 2-3 pictures: `sf:image` with `sf:geometry` and `sf:binary/sf:data sf:path`; Keynote 4-5: `sf:media` with `sf:content/sf:image-media/sf:filtered-image` | corpus: dir 2 `images.key`, dir 4 `media.key` |
 | An adjusted picture keeps the original in `sf:unfiltered` (or `sf:unfiltered-ref`) and the shown version in `sf:filtered` or `sf:leveled`; libetonyek uses `filtered`, then `leveled` | corpus: dir 3-5 `image-adjust.key` |
 | `sf:crop-geometry` is the visible part, in slide coordinates; libetonyek prints that frame | corpus: dir 2-5 `masters.key`, dir 4 `images.key` slide 5 |
-| Movies: `sf:movie-media/sf:self-contained-movie/sf:main-movie sf:path`, still in `sf:poster-image`; attributes `sf:looping`, `sf:start-time`, `sf:end-time`, `sf:volume` | corpus: dir 4 `media.key` |
+| Movies: `sf:movie-media/sf:self-contained-movie/sf:main-movie sf:path`, still in `sf:poster-image`; attributes `sf:looping` (`no`, `yes`, `palindrome`), `sf:volume`, `sf:muted`, `sf:start-time` / `sf:end-time` | corpus: dir 4 `media.key` |
+| Start and end times are in the movie's own time units (the `mvhd` time scale): 48-1566 at 600/s is 0.08-2.61 s of a 2.9 s clip, 7218-76080 at 1000/s is 7.2-76.1 s of 85.5 s | corpus: dir 4 `media.key` (`test-2-stereo-23.mov`, `sample_iTunes-32.mov`) |
 | Data is referenced by `*-ref sfa:IDREF` anywhere (`sf:data-ref`, `sf:unfiltered-ref`) | corpus: dir 2 `media.key`, dir 4 `images.key` |
 | Group children: Keynote 2 (`key:version` 2004102100) stores slide coordinates, Keynote 3 on (2005112100 and later) coordinates relative to the group | corpus: dir 2 vs dir 3 `media.key` slide 2 |
 
