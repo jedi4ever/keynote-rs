@@ -18,6 +18,7 @@ Usage: kn <command> [options] FILE
 Read:
   text     The text of every slide, optionally with speaker notes
   table    Every table as tab-separated rows
+  media    List or extract the pictures, movies and sounds on the slides
 
 Convert:
   html     Every slide as an HTML page, with its pictures and movies
@@ -104,6 +105,38 @@ Output:
 
 Examples:
   kn table talk.key > tables.tsv  Every table into one file
+```
+
+## `kn media`
+
+```text
+kn media - List or extract the pictures, movies and sounds on the slides
+
+Usage: kn media [--slides LIST] FILE
+       kn media -o DIR [--slides LIST] [--png] FILE
+
+Without `-o`, prints one line per picture, movie or sound on each slide: slide number,
+kind (picture, movie or sound), MIME type, size in bytes and the entry inside the
+file, separated by tabs. With `-o DIR`, writes each stored file once into DIR under its own name, exactly
+as stored. Pictures of masters, fills and movie posters are not included.
+
+Arguments:
+  FILE  A .key file or .key bundle folder (Keynote 1 to today)
+
+Options:
+  -o, --output DIR   Write the files into DIR, created if missing (default: list only)
+      --slides LIST  Only these slides, e.g. `1-3,7` (default: all)
+      --png          With `-o`: write TIFF pictures (pasted screenshots) as PNG, which
+                     browsers can show (default: off, files as stored)
+  -h, --help         Print this help
+
+Output:
+  A tab-separated list on standard output, or files in DIR and a one-line summary.
+
+Examples:
+  kn media talk.key                              What pictures and movies the slides hold
+  kn media -o talk-media talk.key                Extract them all
+  kn media -o shots --slides 3-5 --png talk.key  Pictures of slides 3 to 5, TIFFs as PNG
 ```
 
 ## `kn html`

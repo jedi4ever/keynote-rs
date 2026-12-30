@@ -63,6 +63,7 @@ target/release/kn dump --fields talk.key
 | --- | --- |
 | `kn text` | The text of every slide, optionally with notes, comments, frames, styles |
 | `kn table` | Every table as tab-separated rows |
+| `kn media` | List the pictures and movies on the slides, or extract them (`-o DIR`, `--slides`, `--png`) |
 | `kn html` | Every slide as an HTML page with its media (`-o DIR`, `--slides`, `--thumbnails`) |
 | `kn html --print` | Also `print.html`, one slide per page: open it and Print -> Save as PDF |
 | `kn html --single-file` | One self-contained HTML file, pictures and movies inlined |
@@ -74,7 +75,7 @@ target/release/kn dump --fields talk.key
 ## Capabilities
 
 <!-- capabilities:start -->
-31 of 35 capabilities done (✅ done, 🟡 partial; the same list as the [timelapse](docs/HISTORY.md), from [docs/history/capabilities.toml](docs/history/capabilities.toml)).
+44 of 52 capabilities done (✅ done, 🟡 partial; the same list as the [timelapse](docs/HISTORY.md), from [docs/history/capabilities.toml](docs/history/capabilities.toml)).
 
 | Read the deck | Draw the slide | Show and share | Prove and ship |
 |---|---|---|---|
@@ -83,12 +84,16 @@ target/release/kn dump --fields talk.key
 | ✅ Keynote 6+ (IWA) | ✅ Movies and audio | ✅ Present mode | ✅ Install with curl |
 | ✅ Slides and notes | ✅ Backgrounds | ✅ Slide thumbnails | ✅ kn update |
 | ✅ Skipped slides | ✅ Opacity | ✅ Grid view | ✅ Release workflow |
-| ✅ Text | 🟡 Text box layout | ✅ Media view |  |
-| 🟡 Text styles | 🟡 Shape paths | ✅ Markdown view |  |
-| ✅ Lists | ✅ Fills and strokes | ✅ PDF and zip export |  |
-| ✅ Tables | ✅ Groups |  |  |
-| ✅ Comments | ✅ Shadows |  |  |
-| ✅ Masters | ✅ Font fallbacks |  |  |
+| ✅ Text | 🟡 Text box layout | ✅ Media view | ✅ Library guide |
+| 🟡 Text styles | 🟡 Shape paths | ✅ Markdown view | ✅ CLI reference |
+| ✅ Lists | ✅ Fills and strokes | ✅ PDF and zip export | ✅ macOS build |
+| ✅ Tables | ✅ Groups | ✅ Single-file HTML | ✅ Browser tests |
+| ✅ Comments | ✅ Shadows | ✅ Web player | ✅ History and timelapse |
+| ✅ Masters | ✅ Font fallbacks | 🟡 Desktop app |  |
+| 🟡 Table styling | ✅ Callouts and line ends | ✅ Diff overlay |  |
+| 🟡 Charts | ✅ Drawing order | ✅ Builds in present mode |  |
+| 🟡 Builds and transitions | ✅ Font weights by name |  |  |
+|  | ✅ TIFF pictures |  |  |
 <!-- capabilities:end -->
 
 ## How we know it works

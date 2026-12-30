@@ -32,6 +32,9 @@ _DATA = load("measurements")
 LIBETONYEK = _series(_DATA["libetonyek"])
 THUMBNAILS = _series(_DATA["thumbnails"])
 PRIVATE = {**_DATA["private"], "at": stamp(_DATA["private"]["at"])}
+# Every private-set measurement, oldest first: (time, slides close).
+PRIVATE_POINTS = [(stamp(p["at"]), p["close"]) for p in _DATA["private"].get("earlier", [])]
+PRIVATE_POINTS.append((PRIVATE["at"], PRIVATE["close"]))
 JUMPS = [{**j, "at": stamp(j["at"])} for j in _DATA["jump"]]
 MILESTONES = [(stamp(r["at"]), r["label"]) for r in _DATA["milestone"]]
 # label -> [(time, matching, of)], for the timelapse's counters.

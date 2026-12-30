@@ -12,7 +12,7 @@ import sys
 from datetime import datetime
 
 import matplotlib as mpl
-from data import JUMPS, LIBETONYEK, MILESTONES, PRIVATE, THUMBNAILS, private_percent, t
+from data import JUMPS, LIBETONYEK, MILESTONES, PRIVATE, PRIVATE_POINTS, THUMBNAILS, private_percent, t
 
 mpl.use("svg")
 import matplotlib.dates as mdates  # noqa: E402
@@ -22,7 +22,7 @@ mpl.rcParams["svg.fonttype"] = "none"  # keep text as text in the SVG
 mpl.rcParams["svg.hashsalt"] = "keynote-rs"  # stable ids, so re-runs give the same file
 mpl.rcParams["font.size"] = 9
 
-START, LAST, END = t("12-30 07:00"), t("12-30 16:52"), t("12-30 17:05")
+START, LAST, END = t("12-30 07:00"), t("12-30 22:12"), t("12-30 22:30")
 
 
 def spread(values: list[float], gap: float, low: float) -> list[float]:
@@ -84,7 +84,9 @@ def thumbnails(ax) -> None:
             fontsize=8.5,
         )
     x, y = t(PRIVATE["at"]), private_percent()
-    ax.plot([x], [y], "D", color="#6741d9", markersize=7)
+    xs = [t(when) for when, _ in PRIVATE_POINTS]
+    ys = [close / PRIVATE["slides"] * 100 for _, close in PRIVATE_POINTS]
+    ax.plot(xs, ys, "-D", color="#6741d9", markersize=6, linewidth=1.5)
     name = f"Private set ({PRIVATE['decks']} decks): {PRIVATE['close']:,}/{PRIVATE['slides']:,}"
     label(ax, (x, y), y, name, "#6741d9")
     ax.text(

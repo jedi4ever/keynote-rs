@@ -136,3 +136,55 @@ text = "Install with curl, kn update, release workflow"
 [[caption]]
 at = "2026-12-30 16:52"
 text = "Master photo placeholders are not drawn"
+
+[[caption]]
+at = "2026-12-30 17:17"
+text = "make macos: universal binary; steadier update tests"
+
+[[caption]]
+at = "2026-12-30 17:34"
+text = "Library layer with doctests, CLI reference, single-file HTML"
+
+[[caption]]
+at = "2026-12-30 17:36"
+text = "Web player (WebAssembly), embedding; this history"
+
+[[caption]]
+at = "2026-12-30 18:22"
+text = "Diff overlay (D); browser tests in Rust"
+
+[[caption]]
+at = "2026-12-30 18:25"
+text = "Desktop app: Tauri around the web player"
+
+[[caption]]
+at = "2026-12-30 20:19"
+text = "Painted title placeholders; title-shift probe"
+
+[[caption]]
+at = "2026-12-30 20:20"
+text = "Callouts, arrow heads: shapes 104/111; charts as SVG"
+
+[[caption]]
+at = "2026-12-30 20:24"
+text = "Builds and transitions play in present mode (626)"
+
+[[caption]]
+at = "2026-12-30 20:55"
+text = "Movie play button centred on what shows"
+
+[[caption]]
+at = "2026-12-30 21:24"
+text = "Fonts: weight from the face name; print pages shrink text"
+
+[[caption]]
+at = "2026-12-30 21:25"
+text = "Table styling: fills, header rows, grid lines"
+
+[[caption]]
+at = "2026-12-30 21:27"
+text = "Keynote 2-5 themes, drawing order (thumbnails 633)"
+
+[[caption]]
+at = "2026-12-30 22:12"
+text = "TIFF pictures shown as PNG"

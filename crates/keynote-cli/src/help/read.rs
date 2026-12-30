@@ -1,4 +1,4 @@
-//! Help for the commands that read the content: `text`, `table`.
+//! Help for the commands that read the content: `text`, `table`, `media`.
 
 use super::{CommandHelp, FILE};
 
@@ -55,4 +55,29 @@ cell this reader cannot decode yet.",
     options: &[],
     output: "Tab-separated text on standard output.",
     examples: &[("kn table talk.key > tables.tsv", "Every table into one file")],
+};
+
+pub(crate) const MEDIA: CommandHelp = CommandHelp {
+    name: "media",
+    summary: "List or extract the pictures, movies and sounds on the slides",
+    usage: &["media [--slides LIST] FILE", "media -o DIR [--slides LIST] [--png] FILE"],
+    about: "Without `-o`, prints one line per picture, movie or sound on each slide: slide number,\n\
+kind (picture, movie or sound), MIME type, size in bytes and the entry inside the\n\
+file, separated by tabs. With `-o DIR`, writes each stored file once into DIR under its own name, exactly\n\
+as stored. Pictures of masters, fills and movie posters are not included.",
+    arguments: &[FILE],
+    options: &[
+        ("-o, --output DIR", "Write the files into DIR, created if missing (default: list only)"),
+        ("--slides LIST", "Only these slides, e.g. `1-3,7` (default: all)"),
+        (
+            "--png",
+            "With `-o`: write TIFF pictures (pasted screenshots) as PNG, which\nbrowsers can show (default: off, files as stored)",
+        ),
+    ],
+    output: "A tab-separated list on standard output, or files in DIR and a one-line summary.",
+    examples: &[
+        ("kn media talk.key", "What pictures and movies the slides hold"),
+        ("kn media -o talk-media talk.key", "Extract them all"),
+        ("kn media -o shots --slides 3-5 --png talk.key", "Pictures of slides 3 to 5, TIFFs as PNG"),
+    ],
 };

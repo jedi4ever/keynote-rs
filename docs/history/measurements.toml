@@ -38,7 +38,10 @@ points = [{ at = "2026-12-30 08:20", matching = 34, of = 34 }]
 [[libetonyek]]
 label = "Backgrounds"
 colour = "#0b7285"
-points = [{ at = "2026-12-30 11:12", matching = 118, of = 122 }]
+points = [
+  { at = "2026-12-30 11:12", matching = 118, of = 122 },
+  { at = "2026-12-30 21:27", matching = 279, of = 284 },  # Keynote 2-5 decks compared too
+]
 
 [[libetonyek]]
 label = "Comments"
@@ -48,7 +51,11 @@ points = [{ at = "2026-12-30 08:29", matching = 21, of = 25 }]
 [[libetonyek]]
 label = "Lists"
 colour = "#e8590c"
-points = [{ at = "2026-12-30 13:01", matching = 25, of = 30 }]
+points = [
+  { at = "2026-12-30 13:01", matching = 25, of = 30 },
+  # Keynote 2-5 decks left out: libetonyek picks the bullet one level off (Keynote agrees with us).
+  { at = "2026-12-30 21:27", matching = 16, of = 21 },
+]
 
 [[libetonyek]]
 label = "Pictures and movies"
@@ -63,7 +70,14 @@ points = [
   { at = "2026-12-30 14:15", matching = 24, of = 50 },
   { at = "2026-12-30 14:41", matching = 42, of = 50 },
   { at = "2026-12-30 14:53", matching = 91, of = 111 },
+  { at = "2026-12-30 20:20", matching = 104, of = 111 },
 ]
+
+# Table cells (not files) whose fill and borders match.
+[[libetonyek]]
+label = "Table cell styles"
+colour = "#7048e8"
+points = [{ at = "2026-12-30 21:25", matching = 148, of = 224 }]
 
 # Rendered slides close (mean pixel difference <= 3 %) to Keynote's own thumbnails.
 [[thumbnails]]
@@ -75,6 +89,8 @@ points = [
   { at = "2026-12-30 14:15", matching = 618, of = 689 },
   { at = "2026-12-30 14:53", matching = 621, of = 689 },
   { at = "2026-12-30 16:33", matching = 625, of = 689 },
+  { at = "2026-12-30 20:24", matching = 626, of = 689 },
+  { at = "2026-12-30 21:27", matching = 633, of = 689 },
 ]
 
 # The private set (65 decks), measured once on the final build: counts only.
@@ -123,3 +139,19 @@ label = "print in batches of 15"
 [[milestone]]
 at = "2026-12-30 16:46"
 label = "install and release"
+
+[[milestone]]
+at = "2026-12-30 17:36"
+label = "library, web player"
+
+[[milestone]]
+at = "2026-12-30 18:25"
+label = "desktop app, e2e tests"
+
+[[milestone]]
+at = "2026-12-30 20:24"
+label = "charts, callouts, builds"
+
+[[milestone]]
+at = "2026-12-30 21:27"
+label = "tables, themes, fonts"

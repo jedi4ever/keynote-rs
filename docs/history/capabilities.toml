@@ -54,6 +54,18 @@ steps = [
   { at = "2026-12-30 11:12", state = "done" },
 ]
 
+[[group.capability]]
+name = "Table styling"
+steps = [{ at = "2026-12-30 21:25", state = "partial" }]
+
+[[group.capability]]
+name = "Charts"
+steps = [{ at = "2026-12-30 20:20", state = "partial" }]
+
+[[group.capability]]
+name = "Builds and transitions"
+steps = [{ at = "2026-12-30 20:24", state = "partial" }]
+
 [[group]]
 title = "Draw the slide"
 
@@ -101,6 +113,22 @@ steps = [{ at = "2026-12-30 16:33", state = "done" }]
 name = "Font fallbacks"
 steps = [{ at = "2026-12-30 14:59", state = "done" }]
 
+[[group.capability]]
+name = "Callouts and line ends"
+steps = [{ at = "2026-12-30 20:20", state = "done" }]
+
+[[group.capability]]
+name = "Drawing order"
+steps = [{ at = "2026-12-30 14:41", state = "partial" }, { at = "2026-12-30 21:27", state = "done" }]
+
+[[group.capability]]
+name = "Font weights by name"
+steps = [{ at = "2026-12-30 21:24", state = "done" }]
+
+[[group.capability]]
+name = "TIFF pictures"
+steps = [{ at = "2026-12-30 22:12", state = "done" }]
+
 [[group]]
 title = "Show and share"
 
@@ -136,6 +164,26 @@ steps = [{ at = "2026-12-30 11:53", state = "partial" }, { at = "2026-12-30 13:0
 name = "PDF and zip export"
 steps = [{ at = "2026-12-30 11:57", state = "done" }]
 
+[[group.capability]]
+name = "Single-file HTML"
+steps = [{ at = "2026-12-30 17:34", state = "done" }]
+
+[[group.capability]]
+name = "Web player"
+steps = [{ at = "2026-12-30 17:36", state = "done" }]
+
+[[group.capability]]
+name = "Desktop app"
+steps = [{ at = "2026-12-30 18:25", state = "partial" }]
+
+[[group.capability]]
+name = "Diff overlay"
+steps = [{ at = "2026-12-30 18:22", state = "done" }]
+
+[[group.capability]]
+name = "Builds in present mode"
+steps = [{ at = "2026-12-30 20:24", state = "done" }]
+
 [[group]]
 title = "Prove and ship"
 
@@ -158,3 +206,23 @@ steps = [{ at = "2026-12-30 16:46", state = "done" }]
 [[group.capability]]
 name = "Release workflow"
 steps = [{ at = "2026-12-30 16:46", state = "done" }]
+
+[[group.capability]]
+name = "Library guide"
+steps = [{ at = "2026-12-30 17:34", state = "done" }]
+
+[[group.capability]]
+name = "CLI reference"
+steps = [{ at = "2026-12-30 17:34", state = "done" }]
+
+[[group.capability]]
+name = "macOS build"
+steps = [{ at = "2026-12-30 17:17", state = "done" }]
+
+[[group.capability]]
+name = "Browser tests"
+steps = [{ at = "2026-12-30 18:22", state = "done" }]
+
+[[group.capability]]
+name = "History and timelapse"
+steps = [{ at = "2026-12-30 17:36", state = "done" }]

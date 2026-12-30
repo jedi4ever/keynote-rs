@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 
 import matplotlib as mpl
 from capabilities import CAPTIONS, COLUMNS, DONE, PARTIAL
-from data import COUNTS, JUMPS, LIBETONYEK, PRIVATE, THUMBNAILS, t
+from data import COUNTS, JUMPS, LIBETONYEK, PRIVATE, PRIVATE_POINTS, THUMBNAILS, t
 from matplotlib.patches import Rectangle
 
 mpl.rcParams["font.family"] = ["Liberation Sans", "DejaVu Sans"]
@@ -18,7 +18,10 @@ FILL = {None: "#e9ecef", PARTIAL: "#e69f00", DONE: "#009e73"}
 TEXT = {None: "#5c636a", PARTIAL: "#2b1d00", DONE: "#ffffff"}
 GLYPH = {None: "○", PARTIAL: "◐", DONE: "✓"}
 FLASH = timedelta(minutes=12)
-COL_X, COL_W, COL_GAP, TILE_Y, TILE_H, TILE_PITCH = 24, 178, 8, 148, 39, 45
+COL_X, COL_W, COL_GAP, TILE_Y = 24, 178, 8, 148
+# Tiles shrink so the longest column still ends above the legend.
+TILE_PITCH = min(45.0, 508 / max(len(items) for _, items in COLUMNS))
+TILE_H = TILE_PITCH - 6
 PANEL_X, PANEL_W = 800, 456
 # libetonyek facts in the order they were first measured.
 FACTS = sorted(LIBETONYEK, key=lambda s: t(s[2][0][0]))
@@ -117,7 +120,8 @@ def thumbnails(ax, now):
         k = min(1.0, (now - t(jump["at"])) / timedelta(minutes=8))
         seen = (round(jump["before"] + (jump["after"] - jump["before"]) * k), jump["of"])
     gauge(ax, 556, "One private deck (Display P3 fix)", "85 slides", seen)
-    done = (PRIVATE["close"], PRIVATE["slides"]) if now >= t(PRIVATE["at"]) else None
+    seen = [close for when, close in PRIVATE_POINTS if t(when) <= now]
+    done = (seen[-1], PRIVATE["slides"]) if seen else None
     gauge(ax, 616, f"Private set ({PRIVATE['decks']} decks)", f"{PRIVATE['slides']:,} slides", done)
 
 
