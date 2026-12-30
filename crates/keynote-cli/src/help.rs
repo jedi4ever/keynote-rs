@@ -69,7 +69,7 @@ Example:
 const HTML: &str = "\
 kn html - every slide as an HTML page
 
-Usage: kn html [-o DIR] FILE
+Usage: kn html [-o DIR] [--slides LIST] FILE
 
 Writes DIR/index.html with every slide scaled to fit the browser window:
 text with its fonts, sizes, colours and alignment at its stored position, tables,
@@ -79,6 +79,7 @@ breaks can differ from Keynote's.
 
 Options:
   -o, --output DIR   Where to write (default: FILE with the extension .html)
+  --slides LIST      Only these slides, e.g. 1-3,7 (default: all)
 
 Example:
   kn html talk.key -o talk-html
@@ -98,7 +99,8 @@ Keys: arrows, Page Up/Down, Space, Home, End move between slides; P presents (Es
 leaves); B, I, N toggle the file browser, info and notes panes; H shows or hides
 skipped slides; G switches to a grid; T shows Keynote's thumbnail on each slide.
 The Media view lists every picture and movie; the Markdown view shows the deck as
-Markdown (with a download link). Click a picture to zoom.
+Markdown (with a download link). X exports chosen slides as a PDF (through the
+browser's print dialog) or an HTML zip. Click a picture to zoom.
 
 Options:
   --addr HOST:PORT   Where to listen (default 127.0.0.1:8650)

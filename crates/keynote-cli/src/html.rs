@@ -1,7 +1,7 @@
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use keynote_render::{deck_html, safe_name};
+use keynote_render::safe_name;
 
 use crate::Failure;
 
@@ -10,6 +10,7 @@ use crate::Failure;
 pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
     let mut path = None;
     let mut dir = None;
+    let mut slides = String::from("all");
     let mut rest = args.iter();
     while let Some(arg) = rest.next() {
         match arg.as_str() {
@@ -18,6 +19,11 @@ pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
                     .next()
                     .ok_or_else(|| Failure::Usage("`-o` needs a DIR".into()))?;
                 dir = Some(PathBuf::from(value));
+            }
+            "--slides" => {
+                rest.next()
+                    .ok_or_else(|| Failure::Usage("`--slides` needs a list like 1-3,7".into()))?
+                    .clone_into(&mut slides);
             }
             flag if flag.starts_with('-') => return Err(Failure::Usage(format!("unknown option `{flag}`"))),
             file if path.is_none() => path = Some(Path::new(file)),
@@ -29,7 +35,8 @@ pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
     let mut deck = crate::open(path)?;
     let media_dir = dir.join("media");
     std::fs::create_dir_all(&media_dir)?;
-    let entries = keynote_render::used_entries(&deck);
+    let indices = keynote_render::parse_slides(&slides, deck.slides().len()).map_err(Failure::Usage)?;
+    let entries = keynote_render::used_entries_for(&deck, &indices);
     let mut written = 0;
     for entry in &entries {
         let target = media_dir.join(safe_name(entry));
@@ -45,14 +52,16 @@ pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
         .file_stem()
         .map(|s| s.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let html = deck_html(&deck, &title, &|entry| format!("media/{}", safe_name(entry)));
+    let html = keynote_render::deck_html_for(&deck, &title, &indices, &|entry| {
+        format!("media/{}", safe_name(entry))
+    });
     std::fs::write(dir.join("index.html"), html)?;
     std::fs::write(dir.join("viewer.js"), keynote_render::VIEWER_JS)?;
     writeln!(
         out,
         "{}: {} slides, {written} media files",
         dir.join("index.html").display(),
-        deck.slides().len()
+        indices.len()
     )?;
     Ok(())
 }

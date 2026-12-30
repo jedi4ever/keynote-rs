@@ -7,6 +7,18 @@
   const frames = Array.from(document.querySelectorAll('.frame'));
   const $ = (selector) => document.querySelector(selector);
 
+  /* Print page: load every picture, then open the print dialog ("Save as PDF"). */
+  if (body.classList.contains('print')) {
+    const pictures = Array.from(document.images);
+    pictures.forEach((img) => { img.loading = 'eager'; });
+    const loaded = pictures.map((img) => (img.complete ? Promise.resolve() : new Promise((done) => {
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', done, { once: true });
+    })));
+    Promise.all(loaded).then(() => setTimeout(() => window.print(), 300));
+    return;
+  }
+
   /* Pane visibility, remembered across visits. */
   const remember = {
     get(key, fallback) {
@@ -171,11 +183,55 @@
     if (presenting() && !event.target.closest('video, a, button')) go(current + 1);
   });
 
+  /* Export dialog: slides as a list (`1-3, 7`), as an HTML zip or a print page (PDF). */
+  const deckPath = location.pathname.startsWith('/deck/') ? location.pathname.slice('/deck/'.length) : null;
+  const ranges = (numbers) => {
+    const parts = [];
+    for (let i = 0; i < numbers.length; i++) {
+      let j = i;
+      while (j + 1 < numbers.length && numbers[j + 1] === numbers[j] + 1) j++;
+      parts.push(i === j ? String(numbers[i]) : numbers[i] + '-' + numbers[j]);
+      i = j;
+    }
+    return parts.join(', ');
+  };
+  let dialog = null;
+  const exportDialog = () => {
+    if (!deckPath) return;
+    if (!dialog) {
+      dialog = document.createElement('dialog');
+      dialog.className = 'export';
+      dialog.innerHTML = '<form method="dialog"><h3>Export slides</h3>'
+        + '<label>Slides <input name="slides" value="all" autocomplete="off"></label>'
+        + '<div class="quick"><button type="button" data-pick="current">Current</button>'
+        + '<button type="button" data-pick="shown">All shown</button><button type="button" data-pick="all">All</button></div>'
+        + '<label><input type="radio" name="format" value="pdf" checked> PDF (print, then Save as PDF)</label>'
+        + '<label><input type="radio" name="format" value="html"> HTML (zip with media)</label>'
+        + '<p class="error"></p><div class="actions"><button value="cancel">Cancel</button><button value="go" class="go">Export</button></div></form>';
+      body.appendChild(dialog);
+      const input = dialog.querySelector('input[name=slides]');
+      dialog.querySelector('.quick').addEventListener('click', (event) => {
+        const pick = event.target.dataset.pick;
+        if (pick === 'current') input.value = String(current + 1);
+        if (pick === 'all') input.value = 'all';
+        if (pick === 'shown') input.value = ranges(frames.map((f, i) => (hidden(i) ? 0 : i + 1)).filter(Boolean)) || 'all';
+      });
+      dialog.addEventListener('close', () => {
+        if (dialog.returnValue !== 'go') return;
+        const slides = encodeURIComponent(input.value.trim() || 'all');
+        const format = dialog.querySelector('input[name=format]:checked').value;
+        if (format === 'html') location.href = '/export/' + deckPath + '?slides=' + slides;
+        else window.open('/deck/' + deckPath + '?view=print&slides=' + slides, '_blank', 'noopener');
+      });
+    }
+    dialog.showModal();
+  };
+
   /* Toolbar. */
   for (const button of document.querySelectorAll('[data-toggle]')) {
     button.addEventListener('click', () => toggle(button.dataset.toggle));
   }
-  const actions = { next: () => go(current + 1), prev: () => go(current - 1), present: () => present(!presenting()), grid: () => grid(!body.classList.contains('grid')), thumbs: () => remember.set('thumbs', body.classList.toggle('thumbs')) };
+  const actions = { next: () => go(current + 1), prev: () => go(current - 1), present: () => present(!presenting()), grid: () => grid(!body.classList.contains('grid')), export: () => exportDialog(), thumbs: () => remember.set('thumbs', body.classList.toggle('thumbs')) };
   for (const button of document.querySelectorAll('[data-action]')) {
     button.addEventListener('click', () => actions[button.dataset.action]?.());
   }
@@ -192,6 +248,7 @@
       h: () => toggle('skipped'),
       g: () => grid(!body.classList.contains('grid')),
       t: () => remember.set('thumbs', body.classList.toggle('thumbs')),
+      x: () => exportDialog(),
       p: () => present(!presenting()), Escape: () => presenting() && present(false),
       b: () => toggle('files'), i: () => toggle('info'), n: () => toggle('notes'),
     };

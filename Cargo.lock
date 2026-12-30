@@ -150,6 +150,7 @@ dependencies = [
  "iwork-testkit",
  "keynote",
  "keynote-render",
+ "zip",
 ]
 
 [[package]]

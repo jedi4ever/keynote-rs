@@ -28,29 +28,6 @@ table.kn{position:absolute;border-collapse:collapse;table-layout:fixed}\
 table.kn td{border:1px solid #999;padding:2px 4px;font-size:14px;overflow:hidden}\
 ";
 
-/// A whole deck as one HTML page, slides one below the other, with keyboard navigation and
-/// present mode from `viewer.js` next to it ([`crate::VIEWER_JS`]). `url` maps a package
-/// entry (a picture or movie) to the URL the page loads it from.
-#[must_use]
-pub fn deck_html(deck: &Presentation, title: &str, url: &dyn Fn(&str) -> String) -> String {
-    format!(
-        "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">\
-<title>{}</title><style>{STYLE}{}</style></head><body><main class=\"deck\">{}</main>\
-<script src=\"viewer.js\" defer></script></body></html>",
-        escape(title),
-        crate::VIEWER_CSS,
-        slides_html(deck, url)
-    )
-}
-
-/// Every slide's frame (see [`slide_html`]), in order.
-#[must_use]
-pub fn slides_html(deck: &Presentation, url: &dyn Fn(&str) -> String) -> String {
-    (0..deck.slides().len())
-        .map(|index| slide_html(deck, index, url))
-        .collect()
-}
-
 /// One slide: a `div.frame` (id `sN`, N from 1) holding the scaled `section.slide` and,
 /// hidden, its notes (`div.slide-notes`) and info (`div.slide-meta`); empty out of range. Pictures and
 /// movies come first (Keynote draws them in stored order; text usually sits on top).

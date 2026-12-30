@@ -6,6 +6,7 @@
 
 mod entries;
 mod escape;
+mod export;
 mod fonts;
 mod html;
 mod html_fill;
@@ -16,7 +17,10 @@ mod markdown;
 mod media_page;
 
 pub use entries::used_entries;
-pub use html::{deck_html, slide_html, slides_html, STYLE};
+pub use export::{
+    deck_html, deck_html_for, parse_slides, print_html, slides_html, slides_html_for, used_entries_for,
+};
+pub use html::{slide_html, STYLE};
 pub use markdown::deck_markdown;
 pub use media_page::media_page_html;
 

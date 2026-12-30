@@ -1,6 +1,7 @@
 //! `kn`: inspect and convert Apple Keynote presentations.
 
 mod dump;
+mod export_zip;
 mod help;
 mod html;
 mod info;

@@ -16,6 +16,7 @@ path = "src/main.rs"
 keynote = { path = "../keynote" }
 keynote-render = { path = "../keynote-render" }
 iwork-core = { path = "../iwork-core" }
+zip.workspace = true
 
 [dev-dependencies]
 iwork-testkit = { path = "../iwork-testkit" }

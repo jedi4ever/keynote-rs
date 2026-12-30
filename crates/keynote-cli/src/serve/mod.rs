@@ -7,6 +7,7 @@
 mod decks;
 mod http;
 mod page;
+mod routes;
 
 use std::io::Write;
 use std::net::{TcpListener, TcpStream};
@@ -14,12 +15,9 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
-use keynote::mime_type;
-
 use crate::Failure;
 use decks::Decks;
-use http::{decode, read_request, respond, respond_ranged};
-use keynote_render::used_entries;
+use http::{decode, read_request, respond};
 
 const MAX_CONNECTIONS: usize = 16;
 const HTML: &str = "text/html; charset=utf-8";
@@ -64,15 +62,10 @@ fn handle(mut stream: TcpStream, decks: &Decks) -> std::io::Result<()> {
     let Some(request) = read_request(&stream) else {
         return respond(&mut stream, "400 Bad Request", "text/plain", b"bad request");
     };
-    let not_found = |stream: &mut TcpStream| respond(stream, "404 Not Found", "text/plain", b"not found");
     let path = request.path.as_str();
     if path == "/" {
-        return respond(
-            &mut stream,
-            "200 OK",
-            HTML,
-            page::page(&decks.list(), None, page::View::Slides).as_bytes(),
-        );
+        let html = page::page(&decks.list(), None, page::View::Slides);
+        return respond(&mut stream, "200 OK", HTML, html.as_bytes());
     }
     if path == "/assets/viewer.js" {
         return respond(
@@ -82,62 +75,17 @@ fn handle(mut stream: TcpStream, decks: &Decks) -> std::io::Result<()> {
             keynote_render::VIEWER_JS.as_bytes(),
         );
     }
-    if let Some(relative) = path.strip_prefix("/deck/").and_then(decode) {
-        let Some(deck) = decks.open(&relative) else {
-            return not_found(&mut stream);
-        };
-        let Ok(deck) = deck.lock() else {
-            return not_found(&mut stream);
-        };
-        let view = page::View::parse(query_value(request.query.as_deref(), "view").as_deref());
-        if view == page::View::Markdown && query_value(request.query.as_deref(), "download").is_some() {
-            let encoded = http::encode(&relative);
-            let markdown = keynote_render::deck_markdown(&deck, &relative, &|entry| {
-                format!("/media/{encoded}?e={}", http::encode(entry))
-            });
-            let name = relative
-                .rsplit('/')
-                .next()
-                .unwrap_or("deck")
-                .trim_end_matches(".key");
-            return http::respond_download(
-                &mut stream,
-                "text/markdown; charset=utf-8",
-                &format!("{name}.md"),
-                markdown.as_bytes(),
-            );
+    let routes: [(&str, Route); 3] = [
+        ("/deck/", routes::deck),
+        ("/export/", routes::export),
+        ("/media/", routes::media),
+    ];
+    for (prefix, route) in routes {
+        if let Some(relative) = path.strip_prefix(prefix).and_then(decode) {
+            return route(&mut stream, decks, &relative, &request);
         }
-        let html = page::page(&decks.list(), Some((&relative, &deck)), view);
-        return respond(&mut stream, "200 OK", HTML, html.as_bytes());
     }
-    if let Some(relative) = path.strip_prefix("/media/").and_then(decode) {
-        let entry = request
-            .query
-            .as_deref()
-            .and_then(|q| q.strip_prefix("e="))
-            .and_then(decode);
-        let bytes = entry.as_deref().and_then(|entry| {
-            let deck = decks.open(&relative)?;
-            let mut deck = deck.lock().ok()?;
-            if !used_entries(&deck).contains(entry) {
-                return None;
-            }
-            deck.read_entry(entry).ok()
-        });
-        return match (bytes, entry) {
-            (Some(bytes), Some(entry)) => {
-                respond_ranged(&mut stream, mime_type(&entry), &bytes, request.range.as_deref())
-            }
-            _ => not_found(&mut stream),
-        };
-    }
-    not_found(&mut stream)
+    routes::not_found(&mut stream)
 }
 
-/// The decoded value of `name` in a query string.
-fn query_value(query: Option<&str>, name: &str) -> Option<String> {
-    query?.split('&').find_map(|pair| {
-        let (key, value) = pair.split_once('=').unwrap_or((pair, ""));
-        (key == name).then(|| decode(value)).flatten()
-    })
-}
+type Route = fn(&mut TcpStream, &Decks, &str, &http::Request) -> std::io::Result<()>;
