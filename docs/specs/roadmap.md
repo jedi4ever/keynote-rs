@@ -1,0 +1,26 @@
+# Roadmap
+
+| Item | Status |
+| --- | --- |
+| Container, IWA objects, generation detection (`kn info`, `kn dump`) | done |
+| Slide list for all generations, slide-count differential (286/286) | done |
+| Slide text for all generations, text differential vs libetonyek | next |
+| Speaker notes, master slides, shapes and images | todo |
+| Native renderer (PDF, SVG, HTML, Markdown) | todo |
+| Keynote itself as rendering oracle on a Mac (Tart VM + AppleScript export), ADR 0008 | todo (later) |
+| Original Keynote 1-3 / '09 in QEMU on Linux (PPC 10.4, x86 10.6), ADR 0008 | todo (later) |
+| Spike: current Keynote in an emulated arm64 macOS on Linux (Snapintosh), ADR 0008 | todo (later, curiosity) |
+
+## Keynote oracle todo (ADR 0008)
+
+Spikes, riskiest first; each gets a README with a verdict before anything is built:
+
+- [ ] S1 App Store sign-in and Keynote install inside a Tart macOS VM; survives cloning.
+- [ ] S2 `osascript` drives Keynote over SSH without a manual Automation (TCC) prompt.
+- [ ] S3 Current Keynote opens all 286 corpus decks (Keynote 1-5 included) without blocking
+  dialogs; seconds per deck.
+- [ ] S4 Fonts in the VM vs the decks' fonts; record substitutions.
+- [ ] S5 Snapintosh (arm64 macOS emulated on x86 Linux, Metal to Vulkan): does Keynote launch
+  and export at all? Curiosity only, not a gate (translated graphics).
+- [ ] S6 Keynote 1-3 on Mac OS X 10.4 under `qemu-system-ppc`, Keynote '09 on 10.6 under KVM:
+  scripted export of the corpus decks of their own generation.

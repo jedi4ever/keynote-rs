@@ -49,7 +49,7 @@ target/release/kn dump --fields talk.key
 ## Internals
 
 [How it works](docs/HOW-IT-WORKS.md) · [Format notes](docs/format/README.md) ·
-[Decisions](docs/adrs/README.md) · [Dead ends](docs/DEAD-ENDS.md) · [Agent rules](AGENTS.md)
+[Decisions](docs/adrs/README.md) · [Roadmap](docs/specs/roadmap.md) · [Dead ends](docs/DEAD-ENDS.md) · [Agent rules](AGENTS.md)
 
 ## Development
 
