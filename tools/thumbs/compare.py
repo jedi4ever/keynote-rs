@@ -21,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 
+import stats
 from PIL import Image, ImageChops, ImageStat
 
 try:
@@ -94,11 +95,13 @@ def compare_deck(deck, args, work):
         if number > len(pages):
             continue
         try:
-            theirs = Image.open(path).convert("RGB")
+            theirs = stats.to_srgb(Image.open(path))
         except OSError:
             continue
         value, ours = score(pages[number - 1], theirs)
         slides[number] = round(value, 2)
+        if args.stats is not None:
+            args.stats.append(stats.pair_stats(ours, theirs))
         if args.pairs:
             pair = Image.new("RGB", (theirs.width * 2 + 4, theirs.height), "red")
             pair.paste(ours, (0, 0))
@@ -144,6 +147,7 @@ def main():
     parser.add_argument("--report", default=None)
     parser.add_argument("--markdown", default=None)
     parser.add_argument("--private", action="store_true")
+    parser.add_argument("--stats", action="store_const", const=[], default=None, help="print aggregate image stats")
     parser.add_argument("decks", nargs="+")
     args = parser.parse_args()
     if args.decks == ["-"]:
@@ -178,6 +182,8 @@ def main():
             f"ALL\tslides {len(every)}\tclose (<= {CLOSE}%) {buckets[0]}\t"
             f"partial {buckets[1]}\tdifferent (> {PARTIAL}%) {buckets[2]}"
         )
+    if args.stats is not None:
+        print("STATS\t" + stats.summary(args.stats))
     if args.markdown:
         pathlib.Path(args.markdown).write_text(markdown(results))
     if args.report:
