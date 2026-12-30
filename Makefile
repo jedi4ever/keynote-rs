@@ -20,6 +20,7 @@ lint-python:
 
 lint-shell:
 	shellcheck .githooks/pre-commit .githooks/pre-push tools/corpus/*.sh
+	shellcheck -s sh install.sh scripts/package.sh
 
 lint-md:
 	uvx --quiet --from pymarkdownlnt pymarkdown -d md013,md024,md033 scan README.md AGENTS.md docs

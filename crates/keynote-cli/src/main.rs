@@ -9,6 +9,7 @@ mod serve;
 mod styles;
 mod table;
 mod text;
+mod update;
 
 use std::io::{self, Write};
 use std::path::Path;
@@ -60,6 +61,8 @@ fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
             None => help::overview(out),
         },
         "--version" | "-V" => Ok(writeln!(out, "kn {}", env!("CARGO_PKG_VERSION"))?),
+        "version" => update::version(rest, out),
+        "update" => update::update(rest, out),
         "info" => info::run(single_path(command, rest)?, out),
         "dump" => dump::run(rest, out),
         "text" => text::run(rest, out),

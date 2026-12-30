@@ -20,6 +20,22 @@ Keynote) without Keynote, LibreOffice or a Mac, as a Rust library and the `kn` c
 Not yet: styles, images, Keynote 1 tables; then a native renderer (PDF, SVG, HTML,
 Markdown). See the [roadmap](docs/specs/roadmap.md). Pages and Numbers can reuse the `iwork-core` layer later.
 
+## Install
+
+Linux (x86_64, arm64) and macOS (Intel and Apple silicon):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/jedi4ever/keynote-rs/main/install.sh | sh
+kn version --check     # installed version, and whether a newer release exists
+kn update              # replace kn with the latest release
+```
+
+It installs to `~/.local/bin` (`KN_INSTALL_DIR` changes that, `KN_VERSION=v0.1.0` picks a
+release) and checks the download against the release's `SHA256SUMS`. While the repository
+is private, the plain download needs the GitHub CLI logged in (`gh auth login`); the
+script then uses it. Release builds come from `.github/workflows/release.yml` on a `v*`
+tag.
+
 ## Quick start
 
 ```sh

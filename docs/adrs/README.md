@@ -16,3 +16,4 @@
 | 0012 | [Styled runs with resolved properties](0012-text-styles.md) | accepted |
 | 0013 | [Media model and HTML renderer](0013-media-and-html.md) | accepted |
 | 0014 | [Licence: MIT](0014-license-mit.md) | accepted |
+| 0015 | [Install with curl, update through the same script](0015-install-and-update.md) | accepted |

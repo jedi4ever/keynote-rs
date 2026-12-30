@@ -20,8 +20,9 @@ Inspect:
   dump     List the stored objects (Keynote 6+) for format research
 
 Other:
+  version          Version and build; --check looks for a newer release
+  update           Replace this kn with the latest release
   help <command>   Help for one command
-  --version        Print the version
 
 Examples:
   kn text --notes talk.key
@@ -143,6 +144,23 @@ Example:
   kn dump --type 2001 --fields talk.key
 ";
 
+const UPDATE: &str = "\
+kn update - replace this kn with a release
+
+Usage: kn update [--check] [--force] [--version TAG]
+       kn version [--check]
+
+Finds the latest release on GitHub and, when it is newer, runs the same install.sh as a
+first install with the folder of this kn as target: the download is checked against the
+release's SHA256SUMS before it replaces the binary. Needs curl (or wget); for a private
+repository the GitHub CLI `gh`, logged in.
+
+Options:
+  --check         Only report the installed and the latest version
+  --force         Reinstall even when already up to date
+  --version TAG   Install this release (e.g. v0.1.0), also an older one
+";
+
 pub(crate) fn overview(out: &mut dyn Write) -> Result<(), Failure> {
     Ok(out.write_all(OVERVIEW.as_bytes())?)
 }
@@ -155,6 +173,7 @@ pub(crate) fn command(name: &str, out: &mut dyn Write) -> Result<(), Failure> {
         "table" => TABLE,
         "html" => HTML,
         "serve" => SERVE,
+        "update" | "version" => UPDATE,
         _ => return Err(Failure::Usage(format!("no help for `{name}`"))),
     };
     Ok(out.write_all(text.as_bytes())?)
