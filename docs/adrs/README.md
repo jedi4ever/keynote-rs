@@ -1,0 +1,11 @@
+# Architecture decision records
+
+| # | Decision | Status |
+| --- | --- | --- |
+| 0001 | [Record architecture decisions](0001-record-architecture-decisions.md) | accepted |
+| 0002 | [Clean parser, not a port](0002-clean-parser-not-a-port.md) | accepted |
+| 0003 | [libetonyek's test set as corpus and oracle](0003-libetonyek-testset-as-corpus-and-oracle.md) | accepted |
+| 0004 | [Licence: MIT OR Apache-2.0](0004-license-mit-or-apache.md) | accepted |
+| 0005 | [Schema-less protobuf reading](0005-schema-less-protobuf.md) | accepted |
+| 0006 | [A reusable iWork layer](0006-reusable-iwork-layer.md) | accepted |
+| 0007 | [Well-known crates for standard codecs](0007-dependencies-for-standard-codecs.md) | accepted |

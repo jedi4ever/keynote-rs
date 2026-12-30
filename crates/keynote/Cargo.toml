@@ -1,0 +1,19 @@
+[package]
+name = "keynote"
+description = "Clean-room reader for Apple Keynote presentations, every generation (APXL 1, APXL 2-5, IWA)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+iwork-core = { path = "../iwork-core" }
+flate2.workspace = true
+
+[dev-dependencies]
+iwork-testkit = { path = "../iwork-testkit" }
+
+[lints]
+workspace = true

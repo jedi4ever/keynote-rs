@@ -1,0 +1,7 @@
+# Python tooling lint (tools/, scripts/). Run via `make lint-python`.
+line-length = 120
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "PL"]
+ignore = ["PLR2004"]  # magic numbers are format offsets here, named where it helps

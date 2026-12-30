@@ -1,0 +1,23 @@
+[package]
+name = "keynote-cli"
+description = "Command-line tool for inspecting and converting Keynote presentations"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "kn"
+path = "src/main.rs"
+
+[dependencies]
+keynote = { path = "../keynote" }
+iwork-core = { path = "../iwork-core" }
+
+[dev-dependencies]
+iwork-testkit = { path = "../iwork-testkit" }
+
+[lints]
+workspace = true

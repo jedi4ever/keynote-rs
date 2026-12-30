@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Fast gate on what is being committed: formatters and linters, file size, tests.
+set -euo pipefail
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$staged" ] && exit 0
+cargo fmt --all -- --check
+# shellcheck disable=SC2086
+/usr/bin/python3 scripts/check_file_size.py $staged
+make --no-print-directory lint lint-python lint-shell lint-md
+cargo test --workspace --quiet

@@ -1,0 +1,59 @@
+# keynote-rs
+
+Read Apple **Keynote** presentations of every generation (Keynote 1 from 2003 to today's
+Keynote) without Keynote, LibreOffice or a Mac, as a Rust library and the `kn` command.
+
+> [!CAUTION]
+> **This project was written by AI agents** (Claude, directed and reviewed by a human), code,
+> tests and docs alike. It is tested (see [How we know it works](#how-we-know-it-works)), but
+> it has not had a line-by-line human review. Keep your original files and check important
+> output by eye.
+
+## What it does
+
+| You have | You get (today) |
+| --- | --- |
+| A Keynote 1 deck (`presentation.apxl`) | generation and container detection, the XML |
+| A Keynote 2-5 / iWork '05-'09 deck (`index.apxl`) | the same |
+| A Keynote 6+ deck (`Index/*.iwa`) | every stored object, decoded protobuf fields |
+
+Planned: slides, text and notes for all generations, then a native renderer (PDF, SVG,
+HTML, Markdown). Pages and Numbers can reuse the `iwork-core` layer later.
+
+## Quick start
+
+```sh
+make corpus            # fetch the public test corpus (not committed)
+cargo build --release
+target/release/kn info talk.key
+target/release/kn dump --fields talk.key
+```
+
+## Interfaces
+
+| Interface | Entry point |
+| --- | --- |
+| CLI | `kn info`, `kn dump` (`kn --help`) |
+| Rust | `keynote::open`, `keynote::open_with` (limits for untrusted input) |
+
+## How we know it works
+
+- Unit and integration tests on synthetic files (`iwork-testkit`), including truncation at
+  every byte.
+- Corpus: all 326 Keynote files of the libetonyek test set (Keynote 1 to 9) open, the
+  generation matches the folder they were saved in, and every IWA component decodes.
+
+## Internals
+
+[How it works](docs/HOW-IT-WORKS.md) · [Format notes](docs/format/README.md) ·
+[Decisions](docs/adrs/README.md) · [Dead ends](docs/DEAD-ENDS.md) · [Agent rules](AGENTS.md)
+
+## Development
+
+`make check` runs formatting, clippy (pedantic), Python/shell/Markdown lint, the file-size
+limit (200 lines), rustdoc and all tests; the git hooks run it (`git config core.hooksPath
+.githooks`).
+
+## Licence
+
+MIT OR Apache-2.0, see `NOTICE`.

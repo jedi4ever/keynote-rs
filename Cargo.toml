@@ -1,0 +1,28 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/iwork-core",
+    "crates/iwork-testkit",
+    "crates/keynote",
+    "crates/keynote-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/jedi4ever/keynote-rs"
+rust-version = "1.95"
+
+[workspace.dependencies]
+# Standard codecs come from well-known crates (ADR 0007), pinned in Cargo.lock.
+snap = "1.1"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }

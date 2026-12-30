@@ -1,0 +1,17 @@
+# How it works
+
+```text
+.key (zip | folder) --package--> entries --+-- presentation.apxl / index.apxl(.gz) --> APXL XML
+                                           +-- Index/*.iwa --chunks--> archive stream --> objects
+```
+
+1. `iwork_core::package::Package` opens a zip, a zip with a nested `Index.zip`, or a bundle
+   folder, and presents one list of entry names relative to the document root.
+2. `keynote::Generation` is decided by the root file: `presentation.apxl` (Keynote 1),
+   `index.apxl` (Keynote 2-5) or `Index/Document.iwa` (Keynote 6+).
+3. For IWA, every `Index/*.iwa` is decompressed (Snappy chunks) and split into archived
+   objects (`ArchiveInfo` + payloads); `ObjectStore` indexes them by identifier. Components
+   with another codec are listed as opaque, damaged ones with their error.
+4. Payloads are read with the schema-less protobuf reader (ADR 0005).
+
+Limits: every size read from a file is checked against `Limits` before allocating.

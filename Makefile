@@ -1,0 +1,46 @@
+# One entry point for every gate. `make check` is what the hooks run.
+PYTHON ?= /usr/bin/python3
+export CARGO_INCREMENTAL = 0
+export CARGO_PROFILE_DEV_DEBUG = 0
+export CARGO_PROFILE_TEST_DEBUG = 0
+
+.PHONY: check fmt lint lint-md lint-python lint-shell doc test test-python file-size deny corpus
+
+check: fmt lint lint-md lint-python lint-shell file-size doc test test-python
+
+fmt:
+	cargo fmt --all -- --check
+
+lint:
+	cargo clippy --workspace --all-targets -- -D warnings
+
+lint-python:
+	uvx --quiet ruff check scripts tools
+	uvx --quiet ruff format --check scripts tools
+
+lint-shell:
+	shellcheck .githooks/pre-commit .githooks/pre-push tools/corpus/*.sh
+
+lint-md:
+	uvx --quiet --from pymarkdownlnt pymarkdown -d md013,md024,md033 scan README.md AGENTS.md docs
+
+# Rustdoc with warnings as errors; library crates have `missing_docs`.
+doc:
+	RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --workspace --quiet
+
+test:
+	cargo test --workspace --quiet
+
+test-python:
+	cd scripts && $(PYTHON) -m unittest -q test_check_file_size
+
+file-size:
+	$(PYTHON) scripts/check_file_size.py
+
+# Permissive licences only (ADR 0004), known sources, no yanked crates.
+deny:
+	cargo deny check
+
+# Fetch the public test corpus into corpus/ (not committed, ADR 0003).
+corpus:
+	tools/corpus/fetch_corpus.sh

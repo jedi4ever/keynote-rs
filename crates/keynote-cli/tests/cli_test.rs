@@ -1,0 +1,66 @@
+use std::process::Command;
+
+use iwork_testkit::{zip_package, ArchiveSpec, IwaWriter, ProtoWriter};
+
+fn kn(args: &[&str]) -> (i32, String) {
+    let output = Command::new(env!("CARGO_BIN_EXE_kn"))
+        .args(args)
+        .output()
+        .expect("kn runs");
+    (
+        output.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&output.stdout).into_owned(),
+    )
+}
+
+fn deck() -> std::path::PathBuf {
+    let mut writer = IwaWriter::new();
+    let text = ProtoWriter::new().string(3, "Hello").finish();
+    writer.object(&ArchiveSpec {
+        identifier: 1,
+        messages: vec![(1, vec![])],
+        references: vec![9],
+    });
+    writer.object(&ArchiveSpec {
+        identifier: 9,
+        messages: vec![(2001, text)],
+        references: vec![],
+    });
+    let path = std::env::temp_dir().join(format!("kn-cli-{}.key", std::process::id()));
+    std::fs::write(
+        &path,
+        zip_package(&[("Index/Document.iwa", &writer.finish())], false),
+    )
+    .unwrap();
+    path
+}
+
+#[test]
+fn help_version_and_usage_errors() {
+    assert_eq!(kn(&["--help"]).0, 0);
+    assert!(kn(&["help", "dump"]).1.contains("--fields"));
+    assert!(kn(&["--version"]).1.starts_with("kn "));
+    assert_eq!(kn(&["frobnicate"]).0, 2);
+    assert_eq!(kn(&["info"]).0, 2);
+    assert_eq!(kn(&["info", "/no/such/file.key"]).0, 1);
+}
+
+#[test]
+fn info_and_dump_read_an_iwa_deck() {
+    let path = deck();
+    let file = path.to_str().unwrap();
+    let (code, info) = kn(&["info", file]);
+    assert_eq!(code, 0);
+    assert!(
+        info.contains("generation: iwa") && info.contains("objects: 2"),
+        "{info}"
+    );
+    let (code, dump) = kn(&["dump", "--type", "2001", "--fields", file]);
+    assert_eq!(code, 0);
+    assert!(
+        dump.contains("#9 type 2001") && dump.contains("3: \"Hello\""),
+        "{dump}"
+    );
+    assert!(!dump.contains("#1 "), "filtered by type");
+    std::fs::remove_file(path).unwrap();
+}

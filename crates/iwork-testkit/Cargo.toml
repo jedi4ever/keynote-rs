@@ -1,0 +1,17 @@
+[package]
+name = "iwork-testkit"
+description = "Builds synthetic iWork packages for tests (protobuf, IWA chunks, zip)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+snap.workspace = true
+zip.workspace = true
+flate2.workspace = true
+
+[lints]
+workspace = true

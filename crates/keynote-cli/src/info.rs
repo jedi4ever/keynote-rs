@@ -1,0 +1,24 @@
+use std::io::Write;
+use std::path::Path;
+
+use crate::Failure;
+
+pub(crate) fn run(path: &Path, out: &mut dyn Write) -> Result<(), Failure> {
+    let deck = crate::open(path)?;
+    writeln!(out, "generation: {}", deck.generation().name())?;
+    writeln!(out, "container: {:?}", deck.shape())?;
+    writeln!(out, "entries: {}", deck.entry_names().count())?;
+    if let Some(xml) = deck.apxl() {
+        writeln!(out, "apxl bytes: {}", xml.len())?;
+    }
+    if let Some(store) = deck.objects() {
+        writeln!(out, "objects: {}", store.len())?;
+        for name in store.opaque_components() {
+            writeln!(out, "opaque component: {name}")?;
+        }
+        for (name, error) in store.damaged_components() {
+            writeln!(out, "damaged component: {name}: {error}")?;
+        }
+    }
+    Ok(())
+}

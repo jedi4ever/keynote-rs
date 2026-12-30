@@ -1,0 +1,28 @@
+keynote-rs
+Copyright (c) 2026 Patrick Debois and keynote-rs contributors
+
+Licensed under either of the MIT licence (LICENSE-MIT) or the Apache License 2.0
+(LICENSE-APACHE), at your option.
+
+How it was written
+------------------
+The code, tests and documentation were written by AI agents (Anthropic's Claude) under
+the direction and review of Patrick Debois. Parts of AI-generated work may not be
+protected by copyright in some jurisdictions; to the extent any part is not, it is
+offered without restriction, and the licences above apply to everything that is.
+It comes with no warranty (see the licences); keep your original documents.
+
+Clean room
+----------
+No code from libetonyek, LibreOffice or other Keynote/iWork readers is included or
+translated, and no protobuf schema extracted from Apple software is included.
+libetonyek (MPL-2.0) was only run as a black-box reference; format facts come from its
+output, published notes and corpus experiments (docs/adrs/0002-clean-parser-not-a-port.md).
+
+Not included
+------------
+Sample documents: the public test corpus is downloaded by `make corpus` and not
+redistributed.
+
+Trademarks: Keynote, iWork and Apple are trademarks of Apple Inc. This project is not
+affiliated with or endorsed by Apple.

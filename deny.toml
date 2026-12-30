@@ -1,0 +1,39 @@
+# cargo-deny: licences, advisories, banned and unknown sources (ADR 0007). Run `make deny`.
+# Only permissive licences may enter the dependency tree (ADR 0004): no copyleft, not even
+# weak copyleft such as MPL-2.0 or LGPL, so the crates stay MIT OR Apache-2.0 in practice.
+
+[graph]
+all-features = true
+
+[licenses]
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "Zlib",
+    "ISC",
+    "Unicode-3.0",
+]
+confidence-threshold = 0.9
+# The list is the policy, not an inventory: allowed licences may be absent today.
+unused-allowed-license = "allow"
+
+[licenses.private]
+# Our own crates are not published; they carry the workspace licence.
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+# Internal path dependencies are fine in the unpublished crates (`publish = false`).
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+
+[advisories]
+yanked = "deny"

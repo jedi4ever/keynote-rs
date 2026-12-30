@@ -1,0 +1,6 @@
+/target
+/corpus
+/reports/*.tmp
+__pycache__/
+*.pyc
+/.ruff_cache

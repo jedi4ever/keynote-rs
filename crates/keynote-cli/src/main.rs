@@ -1,0 +1,73 @@
+//! `kn`: inspect and convert Apple Keynote presentations.
+
+mod dump;
+mod help;
+mod info;
+
+use std::io::{self, Write};
+use std::path::Path;
+use std::process::ExitCode;
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let mut out = io::stdout().lock();
+    let result = run(&args, &mut out);
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(Failure::Io(e)) if e.kind() == io::ErrorKind::BrokenPipe => ExitCode::SUCCESS,
+        Err(Failure::Io(e)) => fail(1, &e.to_string()),
+        Err(Failure::Usage(message)) => fail(2, &format!("{message}\nRun `kn --help` for usage.")),
+        Err(Failure::Runtime(message)) => fail(1, &message),
+    }
+}
+
+fn fail(code: u8, message: &str) -> ExitCode {
+    eprintln!("kn: {message}");
+    ExitCode::from(code)
+}
+
+/// What went wrong, mapped to exit codes 1 (runtime) and 2 (usage).
+pub(crate) enum Failure {
+    Io(io::Error),
+    Usage(String),
+    Runtime(String),
+}
+
+impl From<io::Error> for Failure {
+    fn from(error: io::Error) -> Self {
+        Self::Io(error)
+    }
+}
+
+fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
+    let Some(command) = args.first().map(String::as_str) else {
+        return Err(Failure::Usage("no command given".to_owned()));
+    };
+    let rest = &args[1..];
+    if rest.iter().any(|a| a == "--help" || a == "-h") {
+        return help::command(command, out);
+    }
+    match command {
+        "--help" | "-h" => help::overview(out),
+        "help" => match rest.first() {
+            Some(name) => help::command(name, out),
+            None => help::overview(out),
+        },
+        "--version" | "-V" => Ok(writeln!(out, "kn {}", env!("CARGO_PKG_VERSION"))?),
+        "info" => info::run(single_path(command, rest)?, out),
+        "dump" => dump::run(rest, out),
+        other => Err(Failure::Usage(format!("unknown command `{other}`"))),
+    }
+}
+
+pub(crate) fn single_path<'a>(command: &str, rest: &'a [String]) -> Result<&'a Path, Failure> {
+    match rest {
+        [path] if !path.starts_with('-') => Ok(Path::new(path)),
+        _ => Err(Failure::Usage(format!("`kn {command}` takes one FILE"))),
+    }
+}
+
+pub(crate) fn open(path: &Path) -> Result<keynote::Presentation, Failure> {
+    keynote::open_with(path, &keynote::Limits::default())
+        .map_err(|e| Failure::Runtime(format!("{}: {e}", path.display())))
+}

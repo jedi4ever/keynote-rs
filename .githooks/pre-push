@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Full gate on the exact commit being pushed, in a clean temporary worktree,
+# so uncommitted files can neither break nor fake-pass the push.
+set -euo pipefail
+commit=$(git rev-parse HEAD)
+tmp=$(mktemp -d)
+trap 'git worktree remove --force "$tmp" >/dev/null 2>&1 || true' EXIT
+git worktree add --detach --quiet "$tmp" "$commit"
+cd "$tmp"
+ln -s "$OLDPWD/corpus" corpus
+CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$OLDPWD/target}" make check
