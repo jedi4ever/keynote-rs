@@ -13,6 +13,7 @@ Read:
 
 Convert:
   html     Every slide as an HTML page, with its pictures and movies
+  serve    A read-only web viewer for the decks in a folder
 
 Inspect:
   info     Generation, container and contents of a presentation
@@ -83,6 +84,22 @@ Example:
   kn html talk.key -o talk-html
 ";
 
+const SERVE: &str = "\
+kn serve - a read-only web viewer for the decks in a folder
+
+Usage: kn serve [--addr HOST:PORT] DIR
+
+Lists every .key file or bundle below DIR (numbered in path order) and renders a deck as
+one page like `kn html`, loading its pictures and movies from the deck on demand. Serves
+only entries the deck's slides use; no scripts. Bind it to a private address.
+
+Options:
+  --addr HOST:PORT   Where to listen (default 127.0.0.1:8650)
+
+Example:
+  kn serve --addr 127.0.0.1:8650 ~/decks
+";
+
 const TABLE: &str = "\
 kn table - every table as tab-separated rows
 
@@ -126,6 +143,7 @@ pub(crate) fn command(name: &str, out: &mut dyn Write) -> Result<(), Failure> {
         "text" => TEXT,
         "table" => TABLE,
         "html" => HTML,
+        "serve" => SERVE,
         _ => return Err(Failure::Usage(format!("no help for `{name}`"))),
     };
     Ok(out.write_all(text.as_bytes())?)

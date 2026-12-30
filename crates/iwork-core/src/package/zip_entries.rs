@@ -2,8 +2,9 @@ use std::io::{Read, Seek};
 
 use crate::{IworkError, Limits};
 
-pub(crate) trait ReadSeek: Read + Seek {}
-impl<T: Read + Seek> ReadSeek for T {}
+/// A readable, seekable source; `Send` so opened presentations can move between threads.
+pub(crate) trait ReadSeek: Read + Seek + Send {}
+impl<T: Read + Seek + Send> ReadSeek for T {}
 
 pub(crate) type ZipSource = zip::ZipArchive<Box<dyn ReadSeek>>;
 

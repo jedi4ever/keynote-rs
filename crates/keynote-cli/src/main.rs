@@ -4,6 +4,7 @@ mod dump;
 mod help;
 mod html;
 mod info;
+mod serve;
 mod styles;
 mod table;
 mod text;
@@ -63,6 +64,7 @@ fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
         "text" => text::run(rest, out),
         "table" => table::run(rest, out),
         "html" => html::run(rest, out),
+        "serve" => serve::run(rest, out),
         other => Err(Failure::Usage(format!("unknown command `{other}`"))),
     }
 }

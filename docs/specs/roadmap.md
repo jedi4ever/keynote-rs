@@ -12,7 +12,7 @@
 | Text styles: runs with font, size, bold, italic, colour, links; paragraph alignment (284/286), `kn text --styles` | done |
 | Pictures and movies: data, crops, adjusted versions, posters (24/29) | done |
 | HTML renderer (`kn html`): positioned styled text, tables, pictures, movies | done |
-| Viewer (`kn serve`) on tatoine | next |
+| Viewer (`kn serve`): deck list, rendered decks, media with byte ranges | done |
 | Master slide content, backgrounds, shapes and fills, rotation | next |
 | Keynote 1 text styles; paragraph levels, spacing, indents | todo |
 | Sizes of auto-growing text boxes (needs text layout, i.e. the renderer) | todo |

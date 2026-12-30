@@ -26,7 +26,7 @@ pub(crate) fn media_html(media: &Media, url: &dyn Fn(&str) -> String, out: &mut 
     let src = |entry: &Option<String>| entry.as_deref().map(|e| escape(&url(e)));
     match (media.kind, src(&media.entry), src(&media.poster)) {
         (MediaKind::Image, Some(src), _) => {
-            let _ = write!(out, "<img alt=\"\" src=\"{src}\" {inner}>");
+            let _ = write!(out, "<img alt=\"\" loading=\"lazy\" src=\"{src}\" {inner}>");
         }
         (MediaKind::Movie, Some(src), poster) => {
             let poster = poster.map(|p| format!(" poster=\"{p}\"")).unwrap_or_default();
@@ -38,7 +38,7 @@ pub(crate) fn media_html(media: &Media, url: &dyn Fn(&str) -> String, out: &mut 
         (MediaKind::Movie, None, Some(poster)) => {
             let _ = write!(
                 out,
-                "<img alt=\"movie not stored in the file\" src=\"{poster}\" {inner}>"
+                "<img alt=\"movie not stored in the file\" loading=\"lazy\" src=\"{poster}\" {inner}>"
             );
         }
         _ => {}
