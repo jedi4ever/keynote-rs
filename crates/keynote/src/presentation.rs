@@ -5,7 +5,7 @@ use iwork_core::package::{ContainerShape, Package};
 use iwork_core::{IworkError, Limits, ObjectStore};
 
 use crate::generation::{detect, Generation};
-use crate::{apxl_slides, iwa_slide_text, iwa_slide_tree, KeynoteError, Slide, SlideRef};
+use crate::{apxl_slides, iwa_deck, KeynoteError, Master, Slide};
 
 /// An opened presentation.
 pub struct Presentation {
@@ -14,6 +14,7 @@ pub struct Presentation {
     apxl: Option<Vec<u8>>,
     objects: Option<ObjectStore>,
     slides: Vec<Slide>,
+    masters: Vec<Master>,
 }
 
 /// Opens a `.key` file or bundle folder with default [`Limits`].
@@ -59,10 +60,10 @@ impl Presentation {
             Generation::Iwa => Some(ObjectStore::load(&mut package, limits)?),
             Generation::Apxl1 | Generation::Apxl2 => None,
         };
-        let slides = match (&apxl, &objects) {
+        let (slides, masters) = match (&apxl, &objects) {
             (Some(xml), _) => apxl_slides::slides(xml, limits)?,
-            (None, Some(store)) => iwa_slides(store, limits)?,
-            (None, None) => Vec::new(),
+            (None, Some(store)) => iwa_deck::slides(store, limits)?,
+            (None, None) => (Vec::new(), Vec::new()),
         };
         Ok(Self {
             generation,
@@ -70,6 +71,7 @@ impl Presentation {
             apxl,
             objects,
             slides,
+            masters,
         })
     }
 
@@ -107,29 +109,17 @@ impl Presentation {
         &self.slides
     }
 
+    /// The master slides, in stored order ([`Slide::master`] indexes this list).
+    #[must_use]
+    pub fn masters(&self) -> &[Master] {
+        &self.masters
+    }
+
     /// The protobuf objects, for Keynote 6 onwards.
     #[must_use]
     pub fn objects(&self) -> Option<&ObjectStore> {
         self.objects.as_ref()
     }
-}
-
-fn iwa_slides(store: &ObjectStore, limits: &Limits) -> Result<Vec<Slide>, KeynoteError> {
-    let mut slides = Vec::new();
-    for reference in iwa_slide_tree::slide_order(store) {
-        let content = match reference {
-            SlideRef::Object(id) => iwa_slide_text::slide_content(store, id, limits)?,
-            SlideRef::XmlElement(_) => iwa_slide_text::SlideContent::default(),
-        };
-        slides.push(Slide {
-            reference,
-            text: content.text,
-            notes: content.notes,
-            tables: content.tables,
-            comments: content.comments,
-        });
-    }
-    Ok(slides)
 }
 
 fn read_xml(package: &mut Package, name: &str, limits: &Limits) -> Result<Vec<u8>, KeynoteError> {

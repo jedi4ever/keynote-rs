@@ -22,7 +22,14 @@ pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
     let path = path.ok_or_else(|| Failure::Usage("`kn text` needs a FILE".into()))?;
     let deck = crate::open(path)?;
     for (index, slide) in deck.slides().iter().enumerate() {
-        writeln!(out, "--- slide {} ---", index + 1)?;
+        let master = slide
+            .master
+            .and_then(|m| deck.masters().get(m))
+            .and_then(|m| m.name.as_deref());
+        match master {
+            Some(name) => writeln!(out, "--- slide {} ({name}) ---", index + 1)?,
+            None => writeln!(out, "--- slide {} ---", index + 1)?,
+        }
         for (number, block) in slide.text.iter().enumerate() {
             if number > 0 {
                 writeln!(out)?;

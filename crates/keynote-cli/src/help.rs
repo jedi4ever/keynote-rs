@@ -46,7 +46,7 @@ kn text - the text of every slide
 
 Usage: kn text [--notes] [--comments] FILE
 
-Prints `--- slide N ---` before each slide (hidden slides included), then the text of its
+Prints `--- slide N (MASTER) ---` before each slide (hidden slides included), then the text of its
 visible placeholders, text boxes and shapes in stored order: one paragraph per line, a
 blank line between objects. Tables are printed by `kn table`.
 

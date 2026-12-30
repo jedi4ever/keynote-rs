@@ -21,3 +21,11 @@
 | Notes: `key:notes` text storage (Keynote 2-5), `notes/content` (Keynote 1) | corpus: `notes1.key` per dir |
 | Tables (`sf:table-info`, `sf:tabular-info`) are left out of slide text for now | ADR 0009 |
 | Reading text this way matches libetonyek for 158 of 162 APXL files; the 4 others are hand-indented test files (whitespace between inline elements, see upstream-issues) | `reports/text.md` |
+
+## Master slides
+
+| Fact | Source |
+| --- | --- |
+| Keynote 1: `master-slide` elements with `id` and `name`; a slide names its master with `master-slide-id` | corpus: dir 1 `test1.key` |
+| Keynote 2-5: `key:master-slide` (`sfa:ID`, `key:name`) under `key:theme/key:master-slides`, possibly in several themes; a slide references its master with `key:master-ref sfa:IDREF` | corpus: dir 2-5 `masters.key`, `themes.key` (16 themes, 225 masters) |
+| Master names repeat across themes | corpus: `themes.key` (libetonyek appends a counter) |

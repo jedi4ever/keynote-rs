@@ -46,3 +46,10 @@ Type identifiers are `MessageInfo.type`; fields are protobuf field numbers. Refe
 | --- | --- |
 | A comment is a slide drawable of type 2014; field 1 is its shape, whose field 2 references the text storage | corpus: dir 6-9 `comment*.key` |
 | Comment field 2 references type 3056; its field 3 references the author (type 212, field 1 = name, in `AnnotationAuthorStorage.iwa`) | corpus: dir 9 `comment2.key` (two authors) |
+
+## Master slides
+
+| Fact | Source |
+| --- | --- |
+| Show field 2 references the theme (type 10); theme repeated field 2 references slide nodes (type 4), each naming a master slide (type 5, in `MasterSlide*.iwa`) | corpus: dir 9 `notes1.key` (12 masters) |
+| Slide field 17 references the slide's master; slide (and master) field 10 is the name | corpus: dir 9 `notes1.key`, dir 6 `slide-hierarchy.key` |

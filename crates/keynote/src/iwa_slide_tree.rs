@@ -12,7 +12,10 @@ const SHOW_TYPE: u32 = 2;
 const SLIDE_NODE_TYPE: u32 = 4;
 const SLIDE_TYPE: u32 = 5;
 const DOCUMENT_SHOW_FIELD: u32 = 2;
+const SHOW_THEME_FIELD: u32 = 2;
 const SHOW_SLIDE_TREE_FIELD: u32 = 3;
+const THEME_TYPE: u32 = 10;
+const THEME_MASTER_NODES_FIELD: u32 = 2;
 const TREE_ROOT_NODE_FIELD: u32 = 1;
 const TREE_NODE_LIST_FIELD: u32 = 2;
 const NODE_CHILD_FIELD: u32 = 1;
@@ -49,17 +52,48 @@ pub(crate) fn slide_order(store: &ObjectStore) -> Vec<SlideRef> {
     walk.slides
 }
 
-fn slide_tree(store: &ObjectStore) -> Option<Message<'_>> {
+/// The master slides: show field 2 -> theme (type 10) -> repeated field 2 -> slide nodes.
+pub(crate) fn master_order(store: &ObjectStore) -> Vec<SlideRef> {
+    let theme = show(store)
+        .and_then(|show| show.message(SHOW_THEME_FIELD)?.varint(1))
+        .and_then(|id| {
+            store
+                .get(id)
+                .filter(|o| o.type_id() == Some(THEME_TYPE))?
+                .message(0)
+        });
+    let Some(theme) = theme else {
+        return Vec::new();
+    };
+    let mut walk = Walk {
+        store,
+        seen: HashSet::new(),
+        slides: Vec::new(),
+    };
+    let nodes: Vec<u64> = theme
+        .repeated_messages(THEME_MASTER_NODES_FIELD)
+        .filter_map(|r| r.varint(1))
+        .collect();
+    for node in nodes {
+        walk.node(node, 0);
+    }
+    walk.slides
+}
+
+fn show(store: &ObjectStore) -> Option<Message<'_>> {
     let document = store
         .get(1)
         .filter(|o| o.type_id() == Some(DOCUMENT_TYPE))?
         .message(0)?;
     let show_id = document.message(DOCUMENT_SHOW_FIELD)?.varint(1)?;
-    let show = store
+    store
         .get(show_id)
         .filter(|o| o.type_id() == Some(SHOW_TYPE))?
-        .message(0)?;
-    show.message(SHOW_SLIDE_TREE_FIELD)
+        .message(0)
+}
+
+fn slide_tree(store: &ObjectStore) -> Option<Message<'_>> {
+    show(store)?.message(SHOW_SLIDE_TREE_FIELD)
 }
 
 struct Walk<'s> {

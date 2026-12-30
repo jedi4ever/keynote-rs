@@ -10,6 +10,7 @@
 #![warn(missing_docs)]
 
 mod apxl_cell_value;
+mod apxl_masters;
 mod apxl_obsolete_table;
 mod apxl_slides;
 mod apxl_tables;
@@ -18,6 +19,7 @@ pub mod calendar;
 mod error;
 mod generation;
 mod iwa_cell_record;
+mod iwa_deck;
 mod iwa_slide_text;
 mod iwa_slide_tree;
 mod iwa_table;
@@ -31,5 +33,5 @@ pub use error::KeynoteError;
 pub use generation::Generation;
 pub use iwork_core::Limits;
 pub use presentation::{open, open_bytes, open_bytes_with, open_with, Presentation};
-pub use slides::{Comment, Slide, SlideRef, TextBlock};
+pub use slides::{Comment, Master, Slide, SlideRef, TextBlock};
 pub use table::{Cell, CellValue, Table};

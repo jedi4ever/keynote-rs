@@ -21,6 +21,17 @@ pub struct Slide {
     pub tables: Vec<crate::Table>,
     /// The slide's comments (sticky notes), in stored order.
     pub comments: Vec<Comment>,
+    /// Index into [`crate::Presentation::masters`] of the master this slide is based on.
+    pub master: Option<usize>,
+}
+
+/// A master slide (a layout slides are based on).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Master {
+    /// Where the master is stored (an XML element index counts the masters in order).
+    pub reference: SlideRef,
+    /// Its name, e.g. `Title & Bullets`.
+    pub name: Option<String>,
 }
 
 /// A comment on a slide.

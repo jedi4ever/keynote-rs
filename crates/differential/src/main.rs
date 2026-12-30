@@ -4,6 +4,7 @@
 
 mod comment_compare;
 mod corpus;
+mod master_compare;
 mod oracle_tables;
 mod oracle_text;
 mod report;
@@ -31,6 +32,7 @@ fn main() -> ExitCode {
     let mut text_rows = Vec::new();
     let mut table_rows = Vec::new();
     let mut comment_rows = Vec::new();
+    let mut master_rows = Vec::new();
     for (folder, path) in corpus_files(root) {
         let oracle = oracle_slide_count(&path);
         let opened = keynote::open(&path);
@@ -42,6 +44,8 @@ fn main() -> ExitCode {
             Err(error) => Outcome::Failed(error.to_string()),
         };
         if let (Ok(deck), Some(theirs)) = (&opened, oracle_text::oracle_slides(&path)) {
+            let (same, example) = master_compare::compare_deck(deck, &theirs);
+            master_rows.push((folder.clone(), path.clone(), same, example));
             if let Some((verdict, example)) = comment_compare::compare_deck(deck.slides(), &theirs) {
                 comment_rows.push(comment_compare::CommentRow {
                     folder: folder.clone(),
@@ -102,7 +106,13 @@ fn main() -> ExitCode {
         comment_compare::matches(&comment_rows),
         "reports/comments-baseline.txt",
     );
-    if slides_ok && text_ok && tables_ok && comments_ok {
+    let masters_ok = gate(
+        "master matches",
+        &report::write_masters(Path::new("reports/masters.md"), &master_rows),
+        master_rows.iter().filter(|r| r.2).count(),
+        "reports/masters-baseline.txt",
+    );
+    if slides_ok && text_ok && tables_ok && comments_ok && masters_ok {
         ExitCode::SUCCESS
     } else {
         ExitCode::FAILURE

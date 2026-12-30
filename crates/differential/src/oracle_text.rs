@@ -9,6 +9,8 @@ pub(crate) struct OracleSlide {
     pub notes: Vec<String>,
     /// Paragraphs of each comment.
     pub comments: Vec<Vec<String>>,
+    /// The `librevenge:master-page-name` of `startSlide`.
+    pub master: Option<String>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -34,7 +36,13 @@ pub(crate) fn oracle_slides(path: &Path) -> Option<Vec<OracleSlide>> {
         let call = call.strip_prefix("RawPainter::").unwrap_or(call);
         let name = call.split(['(', ' ']).next().unwrap_or("");
         match name {
-            "startSlide" => slide = Some(OracleSlide::default()),
+            "startSlide" => {
+                let master = command_master(call);
+                slide = Some(OracleSlide {
+                    master,
+                    ..OracleSlide::default()
+                });
+            }
             "endSlide" => slides.extend(slide.take()),
             "startNotes" => part = Part::Notes,
             // Tables are compared separately later, so their cell text is left out here.
@@ -83,4 +91,25 @@ fn current(open: &mut Vec<String>) -> &mut String {
         open.push(String::new());
     }
     open.last_mut().expect("just pushed")
+}
+
+fn command_master(call: &str) -> Option<String> {
+    const KEY: &str = "librevenge:master-page-name: ";
+    let rest = &call[call.find(KEY)? + KEY.len()..];
+    let rest = rest.strip_suffix(')').unwrap_or(rest);
+    // Attributes are `, prefix:name: value`; the value ends where the next one starts.
+    let mut end = rest.len();
+    for (at, _) in rest.match_indices(", ") {
+        let next = &rest[at + 2..];
+        let key = next.split(": ").next().unwrap_or("");
+        let is_attribute = key.contains(':')
+            && key
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c == ':' || c == '-');
+        if is_attribute && next.len() > key.len() {
+            end = at;
+            break;
+        }
+    }
+    Some(rest[..end].to_owned())
 }

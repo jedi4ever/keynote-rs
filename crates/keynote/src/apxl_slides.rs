@@ -2,24 +2,31 @@
 
 use iwork_core::Limits;
 
+use crate::apxl_masters::Masters;
 use crate::apxl_text::{content_block, notes_paragraphs, storage_blocks, storage_blocks_all, NOT_SLIDE_TEXT};
 use crate::xml_tree::{self, Element};
-use crate::{apxl_tables, Comment, KeynoteError, Slide, SlideRef, Table, TextBlock};
+use crate::{apxl_tables, Comment, KeynoteError, Master, Slide, SlideRef, Table, TextBlock};
 
-/// Slides are the `slide` children of `slide-list`, in order.
-pub(crate) fn slides(xml: &[u8], limits: &Limits) -> Result<Vec<Slide>, KeynoteError> {
+/// Slides are the `slide` children of `slide-list`, in order; masters come with them.
+pub(crate) fn slides(xml: &[u8], limits: &Limits) -> Result<(Vec<Slide>, Vec<Master>), KeynoteError> {
     let root = xml_tree::parse(xml)?;
+    let masters = Masters::read(&root);
     let Some(list) = root.find("slide-list") else {
-        return Ok(Vec::new());
+        return Ok((Vec::new(), masters.list));
     };
-    let slides = list.elements().filter(|e| e.name == "slide");
-    slides
-        .enumerate()
-        .map(|(index, slide)| read_slide(index, slide, limits))
-        .collect()
+    let mut slides = Vec::new();
+    for (index, slide) in list.elements().filter(|e| e.name == "slide").enumerate() {
+        slides.push(read_slide(index, slide, &masters, limits)?);
+    }
+    Ok((slides, masters.list))
 }
 
-fn read_slide(index: usize, slide: &Element, limits: &Limits) -> Result<Slide, KeynoteError> {
+fn read_slide(
+    index: usize,
+    slide: &Element,
+    masters: &Masters<'_>,
+    limits: &Limits,
+) -> Result<Slide, KeynoteError> {
     let mut text = Vec::new();
     let mut tables = Vec::new();
     // Keynote 1 text boxes and shapes live in `drawables`; Keynote 2-5 in page layers.
@@ -62,6 +69,7 @@ fn read_slide(index: usize, slide: &Element, limits: &Limits) -> Result<Slide, K
         notes,
         tables,
         comments,
+        master: masters.of(slide),
     })
 }
 

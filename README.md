@@ -17,7 +17,7 @@ Keynote) without Keynote, LibreOffice or a Mac, as a Rust library and the `kn` c
 | A Keynote 2-5 / iWork '05-'09 deck (`index.apxl`) | the same, plus tables (values, merges) and comments |
 | A Keynote 6+ deck (`Index/*.iwa`) | the same with comment authors (table merges not yet), plus every stored object with decoded protobuf fields |
 
-Not yet: master slides, styles, images, Keynote 1 tables; then a native renderer (PDF, SVG, HTML,
+Not yet: styles, images, Keynote 1 tables; then a native renderer (PDF, SVG, HTML,
 Markdown). See the [roadmap](docs/specs/roadmap.md). Pages and Numbers can reuse the `iwork-core` layer later.
 
 ## Quick start
@@ -52,7 +52,9 @@ target/release/kn dump --fields talk.key
   - tables equal (size, covered cells, spans, values) for **34/34** files with tables
     ([report](reports/tables.md));
   - comments equal for **21/25** files with comments ([report](reports/comments.md)); the other
-    4 are Keynote 3 comments and an old trace, which libetonyek does not print.
+    4 are Keynote 3 comments and an old trace, which libetonyek does not print;
+  - each slide's master equal for **284/286** files ([report](reports/masters.md)); the other 2
+    are an old trace and a libetonyek slide-order bug on nested Keynote 6 slides.
 
 ## Internals
 
