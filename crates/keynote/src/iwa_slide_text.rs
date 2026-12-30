@@ -76,17 +76,18 @@ pub(crate) fn slide_content(
         if prompts_out && crate::iwa_slide_parts::is_prompt(store, drawable) {
             continue;
         }
+        let start = walk.content.order.len();
         walk.drawable(drawable, 0, (0.0, 0.0))?;
+        walk.content
+            .drawn
+            .push((drawable, start..walk.content.order.len()));
     }
     let mut content = walk.content;
     content.text.retain(|b| !b.is_empty());
-    let notes = reference(&slide, SLIDE_NOTE_FIELD)
-        .and_then(|note| payload(store, note, NOTE_TYPE))
-        .and_then(|note| reference(&note, NOTE_STORAGE_FIELD))
-        .and_then(|storage| storage_text(store, storage))
-        .map(|block| block.paragraphs)
-        .unwrap_or_default();
-    content.notes = notes;
+    let note = reference(&slide, SLIDE_NOTE_FIELD).and_then(|note| payload(store, note, NOTE_TYPE));
+    let storage = note.and_then(|note| reference(&note, NOTE_STORAGE_FIELD));
+    let block = storage.and_then(|storage| storage_text(store, storage));
+    content.notes = block.map(|block| block.paragraphs).unwrap_or_default();
     Ok(content)
 }
 
@@ -98,8 +99,7 @@ impl Walk<'_> {
         author.string(1).map(str::to_owned)
     }
 
-    /// Reads a drawable; `offset` is the position of the enclosing groups (group children
-    /// are positioned relative to their group).
+    /// Reads a drawable; `offset` is where the enclosing groups sit (children are relative).
     fn drawable(&mut self, id: u64, depth: usize, offset: (f64, f64)) -> Result<(), KeynoteError> {
         let Some(object) = self.store.get(id) else {
             return Ok(());
@@ -125,10 +125,8 @@ impl Walk<'_> {
         if let (Some(kind @ (SHAPE_TYPE | PLACEHOLDER_TYPE)), Some(shape), Some(frame)) =
             (object.type_id(), text_shape.as_ref(), frame)
         {
-            // A placeholder (title, body) is drawn only when its style paints it.
-            let shape = crate::iwa_shape::read(self.store, shape, self.data, frame)
-                .filter(|s| kind == SHAPE_TYPE || s.fill.is_some() || s.stroke.is_some());
-            crate::iwa_slide_parts::push_shape(&mut self.content, &self.turns, shape);
+            let shape = crate::iwa_shape::read(self.store, shape, self.data, frame);
+            crate::iwa_slide_parts::push_painted(&mut self.content, &self.turns, shape, kind == SHAPE_TYPE);
         }
         let storage = match object.type_id() {
             Some(PLACEHOLDER_TYPE | SHAPE_TYPE) => text_shape

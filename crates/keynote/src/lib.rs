@@ -9,6 +9,8 @@
 //! ```
 #![warn(missing_docs)]
 
+mod animation;
+mod apxl_animation;
 mod apxl_bullets;
 mod apxl_cell_value;
 mod apxl_chart;
@@ -35,6 +37,7 @@ mod error;
 mod fill;
 mod generation;
 mod geometry;
+mod iwa_builds;
 mod iwa_cell_record;
 mod iwa_chart;
 mod iwa_chart_style;
@@ -73,6 +76,7 @@ mod table_tsv;
 mod text_style;
 mod xml_tree;
 
+pub use animation::{Build, BuildKind, Delivery, Effect, Transition, Trigger};
 pub use calendar::calendar;
 pub use chart::{Chart, ChartKind, ChartSeries, ChartStyle, ValueAxis};
 pub use error::KeynoteError;

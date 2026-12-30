@@ -3,6 +3,8 @@
 //! (`WebDriver`, `fantoccini`). Skipped with a note when Chrome or chromedriver is missing;
 //! `make e2e` fetches chromedriver and requires them.
 
+#[path = "viewer_e2e/builds.rs"]
+mod builds;
 #[path = "viewer_e2e/decks.rs"]
 mod decks;
 #[path = "viewer_e2e/harness.rs"]

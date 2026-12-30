@@ -38,6 +38,11 @@ pub struct Slide {
     pub order: Vec<Layer>,
     /// The slide's charts, in stored order.
     pub charts: Vec<crate::Chart>,
+
+    /// How the show moves on from this slide to the next, when stored.
+    pub transition: Option<crate::Transition>,
+    /// The slide's builds (animations of its objects), in play order.
+    pub builds: Vec<crate::Build>,
 }
 
 /// One object in a slide's drawing order: an index into the slide's list of that kind.

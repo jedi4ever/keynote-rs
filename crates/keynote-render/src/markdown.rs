@@ -47,6 +47,9 @@ pub fn deck_markdown(deck: &Presentation, title: &str, url: &dyn Fn(&str) -> Str
             }
             out.push('\n');
         }
+        if let Some(note) = crate::animation_text::markdown_note(slide) {
+            let _ = writeln!(out, "{note}\n");
+        }
         for table in &slide.tables {
             table_markdown(table, &mut out);
         }

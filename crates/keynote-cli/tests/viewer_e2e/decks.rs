@@ -34,6 +34,20 @@ fn presentation(slides: &[String]) -> Vec<u8> {
     .into_bytes()
 }
 
+/// `builds.key`: slide 1 holds a text box (`Built`) with a dissolve build-in on click and a
+/// push transition; slide 2 is a headline.
+fn builds_deck() -> Vec<u8> {
+    let first = "<key:slide><key:stylesheet><sf:styles><sf:slide-style><sf:property-map><sf:transition>\
+<sf:transition-attributes key:type=\"apple:push\"/></sf:transition></sf:property-map></sf:slide-style>\
+</sf:styles></key:stylesheet><key:page><sf:layers><sf:layer><sf:drawables><sf:shape sfa:ID=\"box\">\
+<sf:geometry><sf:size sfa:w=\"300\" sfa:h=\"60\"/><sf:position sfa:x=\"100\" sfa:y=\"100\"/></sf:geometry>\
+<sf:text><sf:text-storage><sf:text-body><sf:p>Built</sf:p></sf:text-body></sf:text-storage></sf:text>\
+</sf:shape></sf:drawables></sf:layer></sf:layers></key:page><key:events><key:build key:duration=\"0.2\">\
+<key:info-ref sfa:IDREF=\"box\"/><key:style key:type=\"apple:dissolve\"><key:animationType>\
+<key:number sfa:number=\"1\"/></key:animationType></key:style></key:build></key:events></key:slide>";
+    presentation(&[first.to_owned(), slide("After the build", "", None)])
+}
+
 /// `five.key`: five slides titled `Slide N title` with notes `Note N`, no thumbnails.
 /// `thumbs.key`: slide 1 has Keynote's thumbnail (`thumb.gif`), slide 2 has none.
 pub fn write_decks(dir: &Path) {
@@ -49,4 +63,10 @@ pub fn write_decks(dir: &Path) {
     let xml = presentation(&thumbs);
     let entries: [(&str, &[u8]); 2] = [("index.apxl", &xml), ("thumb.gif", WHITE_GIF)];
     std::fs::write(dir.join("thumbs.key"), zip_package(&entries, false)).unwrap();
+    let xml = builds_deck();
+    std::fs::write(
+        dir.join("builds.key"),
+        zip_package(&[("index.apxl", &xml)], false),
+    )
+    .unwrap();
 }

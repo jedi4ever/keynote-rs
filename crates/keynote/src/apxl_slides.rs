@@ -11,7 +11,7 @@ use crate::apxl_styles::Styles;
 use crate::apxl_text::{content_block, notes_paragraphs, storage_blocks_all, NOT_SLIDE_TEXT};
 use crate::deck_parts::DeckParts;
 use crate::xml_tree::{self, Element};
-use crate::{Comment, KeynoteError, Size, Slide, SlideRef};
+use crate::{Comment, KeynoteError, Layer, Size, Slide, SlideRef};
 
 /// Slides are the `slide` children of `slide-list`, in order; masters and the slide size
 /// come with them (Keynote 1: `theme slide-size="W H"`; Keynote 2-5: the root's `size`).
@@ -73,20 +73,38 @@ fn read_slide(index: usize, context: &Context<'_, '_>, master: Option<usize>) ->
     if let Some(bullets) = slide.child("bullets") {
         text.extend(bullet_blocks(context, bullets));
     }
-    // Keynote 2-5 objects live in the page layers.
+    text.retain(|block| !block.is_empty());
+    // Keynote 2-5 objects live in the page layers; builds name them by ID.
+    let mut drawn = Vec::new();
     if let Some(page) = slide.child("page") {
         let mut layers = Vec::new();
         page.find_all("drawables", &mut layers);
         for drawable in layers.into_iter().flat_map(Element::elements) {
-            text.extend(context.drawable_blocks(drawable));
+            let before = (shapes.len(), media.len(), text.len(), tables.len());
+            text.extend(
+                context
+                    .drawable_blocks(drawable)
+                    .into_iter()
+                    .filter(|b| !b.is_empty()),
+            );
             context.collect_tables(drawable, &mut tables)?;
             collect_media(context, drawable, &mut media);
             crate::apxl_shape::collect_shapes(context, drawable, &mut shapes);
             crate::apxl_chart::collect_charts(context, drawable, &mut charts);
+            let names = ["ID", "IDREF"]
+                .iter()
+                .filter_map(|a| drawable.attribute(a))
+                .collect();
+            let made = (before.0..shapes.len())
+                .map(Layer::Shape)
+                .chain((before.1..media.len()).map(Layer::Media));
+            let made = made
+                .chain((before.2..text.len()).map(Layer::Text))
+                .chain((before.3..tables.len()).map(Layer::Table));
+            drawn.push((names, made.collect()));
         }
     }
     let notes = slide.child("notes").map(notes_paragraphs).unwrap_or_default();
-    text.retain(|block| !block.is_empty());
     Ok(Slide {
         reference: SlideRef::XmlElement(index),
         text,
@@ -104,6 +122,8 @@ fn read_slide(index: usize, context: &Context<'_, '_>, master: Option<usize>) ->
         thumbnail: slide
             .child("thumbnails")
             .and_then(|t| crate::apxl_media::data_path(t, context.ids)),
+        transition: crate::apxl_animation::transition(slide, context.master),
+        builds: crate::apxl_animation::builds(slide, context.ids, &drawn),
     })
 }
 

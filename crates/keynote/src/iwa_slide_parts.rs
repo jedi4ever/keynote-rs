@@ -16,6 +16,9 @@ pub(crate) struct SlideContent {
     pub comments: Vec<Comment>,
     pub order: Vec<crate::Layer>,
     pub charts: Vec<crate::Chart>,
+
+    /// Each slide drawable (field 7) with the part of `order` it became, for builds.
+    pub drawn: Vec<(u64, std::ops::Range<usize>)>,
 }
 
 /// Adds `shape` (turned by the enclosing groups, innermost last in `turns`). A shape of size
@@ -29,6 +32,12 @@ pub(crate) fn push_shape(content: &mut SlideContent, turns: &[Turn], shape: Opti
     }
     content.order.push(Layer::Shape(content.shapes.len()));
     content.shapes.push(shape);
+}
+
+/// Adds a shape, or a placeholder (title, body), which is drawn only when its style paints it.
+pub(crate) fn push_painted(content: &mut SlideContent, turns: &[Turn], shape: Option<Shape>, always: bool) {
+    let shape = shape.filter(|s| always || s.fill.is_some() || s.stroke.is_some());
+    push_shape(content, turns, shape);
 }
 
 pub(crate) fn push_media(content: &mut SlideContent, media: Media) {

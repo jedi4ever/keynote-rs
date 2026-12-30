@@ -190,3 +190,20 @@ Type identifiers are `MessageInfo.type`; fields are protobuf field numbers. Refe
 | Fact | Source |
 | --- | --- |
 | A slide placeholder (type 7, title or body) has a shape style like any shape: when that style (or a parent) sets a fill or stroke, Keynote paints the placeholder's box behind its text | private census (a title with a white fill over a full-slide picture; Keynote's thumbnail shows the box); libetonyek comparison unchanged |
+
+## Transitions and builds
+
+Private set census, counts only (65 decks, 14,444 slides); the public Keynote 6+ decks hold
+no transition and no build (all 2,115 slides `none`).
+
+| Fact | Source |
+| --- | --- |
+| Slide field 4 -> 2 -> 8 is the transition: `{1: "Transition", 2: kind, 3: duration (double, 1), 5: delay (double, 0), 6, 11, 16}`; kind `none` = no transition | corpus: dirs 6-9 (2,115 slides, all `none`); private census (14,444 slides, all `none`) |
+| Duration (3) and delay (5) are read by analogy with the build effect message below (same layout: 1 label, 2 name, 3 duration, 5 delay); automatic start and direction are not known yet | inferred |
+| Slide field 2 lists the builds (type 8); field 43 lists the build chunks (type 153) in play order; both on the same 1,750 slides | private census |
+| Build (8): 1 drawable (a slide field 7 object; nearly all movies 3007, a few shapes 2011 and pictures 3005), 2 delivery name (`All at Once` on all 1,847), 3 double (0), 4 attributes -> 18 effect `{1: In / Out / Action, 2: effect name, 3: duration, 5: delay}` | private census |
+| Effect names: `apple:movie-start` (1,797 In), `apple:bc-appear` (25 In, 17 Out), `apple:web-video-start` (5 In), `apple:action-pulse` (2 Action), `apple:dissolve` (1 In) | private census |
+| Build chunk (153): 1 build, 3 delay (s; 0, or 4 on 17 chunks), 4 duration (s; equals the effect's 3 on 1,802), 5 automatic (1,111 on, 736 off), 6 referent (1 on 1,845, 0 on 2), 7 and 8 identifiers | private census |
+| Automatic chunks with referent 1 come first on a slide (1,092: after the transition) or after a build with a delay (17 Outs 4 s after their In); the 2 with referent 0 are later automatic chunks: with the previous build | private census (position, 5, 6 and delay counted together) |
+| `By Paragraph`, `By Bullet`: Keynote's other delivery names, read as such but not seen | inferred from Keynote's build inspector |
+| Object hyperlinks: no link-like string is stored on any drawable (shapes, pictures, movies, groups, placeholders); links sit only in text (storage 2001 field 11 -> 2032) | private census (10,436 text links, 0 on drawables) |

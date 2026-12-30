@@ -35,6 +35,8 @@ fn line_of(series: &keynote::ChartSeries) -> Option<Stroke> {
             width: DEFAULT_LINE_WIDTH,
             dashes: Vec::new(),
             round: false,
+            start: None,
+            end: None,
         })
     })
 }

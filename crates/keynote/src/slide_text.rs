@@ -73,6 +73,9 @@ mod tests {
             thumbnail: None,
             order: Vec::new(),
             charts: Vec::new(),
+
+            transition: None,
+            builds: Vec::new(),
         }
     }
 

@@ -25,6 +25,8 @@
 mod chart_plot;
 mod chart_scale;
 mod chart_svg;
+
+mod animation_text;
 mod entries;
 mod escape;
 mod export;
@@ -36,6 +38,8 @@ mod html_chart_bars;
 mod html_chart_lines;
 mod html_chart_paint;
 mod html_chart_pie;
+
+mod html_builds;
 mod html_fill;
 mod html_folder;
 mod html_line_end;
@@ -80,9 +84,9 @@ pub mod prelude {
 #[doc = include_str!("../../../docs/library.md")]
 pub struct LibraryGuideExamples;
 
-/// The viewer script: keyboard navigation, present mode, panes, playback. Serve it as
-/// `viewer.js` next to [`deck_html`] pages.
-pub const VIEWER_JS: &str = include_str!("viewer.js");
+/// The viewer script: keyboard navigation, present mode (with transitions and builds),
+/// panes, playback. Serve it as `viewer.js` next to [`deck_html`] pages.
+pub const VIEWER_JS: &str = concat!(include_str!("viewer_builds.js"), include_str!("viewer.js"));
 
 /// Styles for the viewer's toolbar, panes and present mode.
 pub const VIEWER_CSS: &str = include_str!("viewer.css");

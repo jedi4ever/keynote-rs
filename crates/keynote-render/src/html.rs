@@ -47,12 +47,13 @@ pub fn slide_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) -> Strin
     // slide's aspect ratio; the slide scales to it: `tan(atan2(a, b))` is a / b for lengths.
     let (w, h) = (size.width, size.height);
     let mut out = format!(
-        "<div class=\"frame{skipped}\" id=\"s{number}\" data-slide=\"{number}\" style=\"--r:{ratio};aspect-ratio:{w} / {h}\">\
+        "<div class=\"frame{skipped}\" id=\"s{number}\" data-slide=\"{number}\"{anim} style=\"--r:{ratio};aspect-ratio:{w} / {h}\">\
 <section class=\"slide\" style=\"width:{w}px;height:{h}px;transform:scale(tan(atan2(100cqw,{w}px)));{}\">",
         escape(&background),
         ratio = w / h.max(1.0),
         number = index + 1,
         skipped = if slide.skipped { " skipped" } else { "" },
+        anim = crate::html_builds::anim_attribute(slide),
     );
     // The master's objects lie under the slide's own.
     if let Some(master) = slide.master.and_then(|m| deck.masters().get(m)) {
@@ -63,7 +64,7 @@ pub fn slide_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) -> Strin
             &master.text,
             &[],
             &[],
-            url,
+            (url, &[]),
             &mut out,
         );
     }
@@ -90,10 +91,13 @@ fn slide_content(slide: &Slide, url: &dyn Fn(&str) -> String, out: &mut String) 
         &slide.text,
         &slide.tables,
         &slide.charts,
-        url,
+        (url, &crate::html_builds::targets(slide)),
         out,
     );
 }
+
+/// Entry URLs, and the objects builds animate (wrapped for the viewer).
+type UrlsAndBuilt<'a> = (&'a dyn Fn(&str) -> String, &'a [Layer]);
 
 /// Objects in drawing order when known, else shapes, media, text, tables, charts.
 #[allow(clippy::too_many_arguments)] // one list per kind of object, as on `Slide`
@@ -104,7 +108,7 @@ fn layers(
     text: &[TextBlock],
     tables: &[keynote::Table],
     charts: &[keynote::Chart],
-    url: &dyn Fn(&str) -> String,
+    (url, built): UrlsAndBuilt<'_>,
     out: &mut String,
 ) {
     let fallback: Vec<Layer>;
@@ -121,6 +125,15 @@ fn layers(
         order
     };
     for layer in order {
+        // A built object is wrapped (without a box of its own) for the viewer to animate.
+        let wrap = built.contains(layer);
+        if wrap {
+            let name = crate::html_builds::layer_name(*layer);
+            let _ = write!(
+                out,
+                "<div class=\"layer\" data-layer=\"{name}\" style=\"display:contents\">"
+            );
+        }
         match *layer {
             Layer::Shape(i) => shapes
                 .get(i)
@@ -133,6 +146,9 @@ fn layers(
                 .get(i)
                 .iter()
                 .for_each(|c| crate::html_chart::chart_html(c, url, out)),
+        }
+        if wrap {
+            out.push_str("</div>");
         }
     }
 }
