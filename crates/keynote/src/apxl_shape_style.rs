@@ -43,7 +43,8 @@ fn shadow(value: &Element) -> Option<crate::Shadow> {
     })
 }
 
-fn fill(context: &Context<'_, '_>, value: &Element) -> Option<Fill> {
+/// A `fill` property value (also a table cell's fill).
+pub(crate) fn fill(context: &Context<'_, '_>, value: &Element) -> Option<Fill> {
     let value = context.styles.resolve(value);
     match value.name.as_str() {
         "color" => crate::apxl_style_props::color(value).map(Fill::Color),

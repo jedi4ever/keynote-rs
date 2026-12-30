@@ -72,6 +72,7 @@ impl Presentation {
             (None, None) => DeckParts::default(),
         };
         movie_seconds(&mut parts, &mut package);
+        crate::table_style::drop_missing_pictures(&mut parts.slides, &|name| package.contains(name));
         Ok(Self {
             generation,
             package,

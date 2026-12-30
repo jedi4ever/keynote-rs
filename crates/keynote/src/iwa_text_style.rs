@@ -141,3 +141,11 @@ pub(crate) fn styled_paragraphs(store: &ObjectStore, storage: &Message<'_>, text
     paragraphs.extend(current.map(|(p, _)| p));
     paragraphs
 }
+
+/// The character properties and alignment of paragraph style `id` (a table area's text).
+pub(crate) fn paragraph_style(store: &ObjectStore, id: Option<u64>) -> (CharStyle, Option<Alignment>) {
+    let chain = chain(store, id, PARAGRAPH_STYLE_TYPE);
+    let mut style = CharStyle::default();
+    fill(&mut style, &chain);
+    (style, alignment(&chain))
+}

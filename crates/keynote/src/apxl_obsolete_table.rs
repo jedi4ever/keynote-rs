@@ -55,15 +55,7 @@ pub(crate) fn read_table(element: &Element, limits: &Limits) -> Result<Option<Ta
             .or_else(|| cell_text(cell).map(CellValue::Text))
             .unwrap_or(CellValue::Empty);
         if table
-            .place(
-                y0,
-                x0,
-                Cell {
-                    value,
-                    row_span,
-                    column_span,
-                },
-            )
+            .place(y0, x0, Cell::spanning(value, row_span, column_span))
             .is_none()
         {
             return Ok(None);

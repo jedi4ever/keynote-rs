@@ -1,9 +1,8 @@
 //! Tables of Keynote 4-5 (`sf:tabular-info`) and 2-3 (`sf:table-info`) XML.
 //! Facts: `docs/format/apxl-tables.md`.
 
-use iwork_core::Limits;
-
 use crate::apxl_cell_value::{cell_value, span};
+use crate::apxl_drawables::Context;
 use crate::table::TableGrid;
 use crate::xml_tree::Element;
 use crate::{apxl_obsolete_table, Cell, CellValue, KeynoteError, Table};
@@ -13,7 +12,11 @@ const ROW_STRIDE: u64 = 256;
 
 /// The table of a `tabular-info` or `table-info` element; `Ok(None)` when it does not
 /// validate (missing grid, a cell outside the grid).
-pub(crate) fn read_table(element: &Element, limits: &Limits) -> Result<Option<Table>, KeynoteError> {
+pub(crate) fn read_table(
+    element: &Element,
+    context: &Context<'_, '_>,
+) -> Result<Option<Table>, KeynoteError> {
+    let limits = context.limits;
     if element.name == "table-info" {
         return apxl_obsolete_table::read_table(element, limits);
     }
@@ -31,24 +34,28 @@ pub(crate) fn read_table(element: &Element, limits: &Limits) -> Result<Option<Ta
         return Ok(None);
     };
     let Some(datasource) = grid.child("datasource") else {
-        return Ok(Some(table.finish()));
+        let mut table = table.finish();
+        crate::apxl_table_style::apply(context, element, &[], &mut table);
+        return Ok(Some(table));
     };
     let mut previous: Option<u64> = None;
+    let mut styled = Vec::new();
     for element in datasource.elements() {
         let Some((row, column)) = position(element, &mut previous) else {
             return Ok(None);
         };
         let (row_span, column_span) = (span(element, "row-span"), span(element, "col-span"));
-        let cell = Cell {
-            value: cell_value(element),
-            row_span,
-            column_span,
-        };
+        let cell = Cell::spanning(cell_value(element), row_span, column_span);
         if table.place(row, column, cell).is_none() {
             return Ok(None);
         }
+        if let Some(style) = element.attribute("s") {
+            styled.push((row, column, style));
+        }
     }
-    Ok(Some(table.finish()))
+    let mut table = table.finish();
+    crate::apxl_table_style::apply(context, element, &styled, &mut table);
+    Ok(Some(table))
 }
 
 /// Keynote 4 cells carry `col` and `row`. Keynote 5 cells step from the previous cell by

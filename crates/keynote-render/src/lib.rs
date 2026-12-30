@@ -36,6 +36,8 @@ mod html_paragraph;
 mod html_shadow;
 mod html_shape;
 mod html_table;
+mod html_table_lines;
+mod html_table_text;
 mod html_text_box;
 mod markdown;
 mod media_page;

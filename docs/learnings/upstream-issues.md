@@ -81,6 +81,17 @@ set, so its maintainers have every file).
 - **Proposed fix**: read Keynote 3 comments the way Keynote 4 comments are read.
 - **Status**: ready (`reports/comments.md`, "Ours only").
 
+### 7. Keynote 6+: banded table rows start one row early
+
+- **Reproduction**: `9/table-borders-colors.key` (one header row): libetonyek prints the
+  banded fill `#e3e5e8` on table rows 1 and 3; `8/group_complex.key` likewise (`#efefef`).
+- **Expected**: rows 2 and 4, the second and fourth body rows, as Keynote's `preview.jpg`
+  of both decks shows (the first body row stays white).
+- **Proposed fix**: band every second body row counting from the first body row, so the
+  first body row is never banded.
+- **Impact**: every banded Keynote 6+ table has its stripes on the wrong rows.
+- **Status**: ready (`reports/cell-styles.md`).
+
 ## libetonyek: drafts
 
 | Finding | Evidence | Still to check | Status |
@@ -95,6 +106,7 @@ set, so its maintainers have every file).
 | Whitespace-only character data between inline elements is dropped (`another` + newline + `text` gives "anothertext") | 2, 3, 5 `styles.key`, 3 `text-long.key`; hand-indented files, Keynote writes no such whitespace | not a bug (ambiguous input); our reader keeps it |
 | Repeated master names get a counter (`Title & Bullets0`) | 2-4 `themes.key` (16 themes) | not a bug (ODF needs unique page names) |
 | Colour channels come out as `unsigned(v * 256 - 0.5)`, not rounded `v * 255` (0.5124 gives 0x82, not 0x83) | 9 `text-format.key` | note: colours one step off |
+| Table grid lines from the table style (header separators, outer frame, body lines) and picture cell fills are not printed; only a cell's own borders and colour fills are | 6-9 `table-borders-colors.key`: the dashed purple frame and blue body lines of Keynote's preview are missing | note: a gap, not wrong output |
 | Older traces prefix calls with `RawPainter::` | `5/media.key.raw` | not a bug (old trace format) |
 | Radial gradients look swapped (`start-color #00397a`, `end-color #0065c0`) | 6-9 `slide-bg.key` slide 4; Keynote's thumbnail is lighter in the centre | not a bug: an ODF radial gradient runs from the edge (start) to the centre (end) |
 | A picture fill whose picture is not in the file prints as solid `#a8a8a8` | 7-9 `slide-bg.key` slide 5; Keynote's thumbnail shows a grey texture | note: a fair fallback |
