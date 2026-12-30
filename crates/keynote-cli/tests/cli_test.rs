@@ -106,3 +106,35 @@ fn help_pages_start_with_their_title() {
         assert!(text.starts_with(&format!("kn {command} - ")), "{command}: {text}");
     }
 }
+
+#[test]
+fn serve_on_port_zero_prints_the_bound_port() {
+    use std::io::{BufRead, BufReader};
+    let dir = std::env::temp_dir().join(format!("kn-serve-port-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut child = Command::new(env!("CARGO_BIN_EXE_kn"))
+        .args(["serve", "--addr", "127.0.0.1:0"])
+        .arg(&dir)
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut line = String::new();
+    BufReader::new(child.stdout.take().unwrap())
+        .read_line(&mut line)
+        .unwrap();
+    let _ = child.kill();
+    let _ = child.wait();
+    std::fs::remove_dir_all(&dir).unwrap();
+    let port: u16 = line
+        .trim()
+        .trim_end_matches('/')
+        .rsplit(':')
+        .next()
+        .unwrap()
+        .parse()
+        .unwrap();
+    assert!(
+        line.starts_with("serving 0 decks on http://127.0.0.1:") && port != 0,
+        "{line}"
+    );
+}

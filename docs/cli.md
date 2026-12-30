@@ -167,20 +167,22 @@ the rendered slides use, and only its own script. Bind it to a private address.
 
 Keys: arrows, Page Up/Down, Space, Home, End move between slides; P presents (Esc
 leaves); B, I, N toggle the file browser, info and notes panes; H shows or hides
-skipped slides; G switches to a grid; T shows Keynote's thumbnail on each slide. The
-Media view lists every picture and movie; the Markdown view shows the deck as
-Markdown, previewed or as source, with a download link. X exports chosen slides as a
-PDF (through the browser's print dialog) or an HTML zip. Click a picture to zoom.
+skipped slides; G switches to a grid; T shows Keynote's thumbnail on each slide; D
+lays Keynote's thumbnail over the whole slide as a difference (same areas go black),
+pressed again as a 50% onion skin, then off. The Media view lists every picture and
+movie; the Markdown view shows the deck as Markdown, previewed or as source, with a
+download link. X exports chosen slides as a PDF (through the browser's print dialog)
+or an HTML zip. Click a picture to zoom.
 
 Arguments:
   DIR  The folder to browse
 
 Options:
-      --addr HOST:PORT  Where to listen (default: 127.0.0.1:8650)
+      --addr HOST:PORT  Where to listen (default: 127.0.0.1:8650; port 0 picks a free one)
   -h, --help            Print this help
 
 Output:
-  Serves until interrupted; logs the address on standard output.
+  Serves until interrupted; logs the bound address on standard output.
 
 Examples:
   kn serve ~/decks                  Browse at http://127.0.0.1:8650/

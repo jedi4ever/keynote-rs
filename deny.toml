@@ -37,3 +37,9 @@ allow-registry = ["https://github.com/rust-lang/crates.io-index"]
 
 [advisories]
 yanked = "deny"
+ignore = [
+    # cookie 0.16 private-jar nonce reuse after fork(): only the `private` feature is
+    # affected, which nothing here enables; cookie comes in through fantoccini's `webdriver`
+    # crate, a dev-dependency of the browser tests (ADR 0019) that never builds a jar.
+    { id = "RUSTSEC-2026-0594", reason = "dev-only, cookie `private` feature not enabled" },
+]

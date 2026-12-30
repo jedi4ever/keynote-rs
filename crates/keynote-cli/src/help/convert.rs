@@ -75,13 +75,18 @@ deck's URL is /deck/PATH#SLIDE, so a reload stays on the slide. Serves only entr
 the rendered slides use, and only its own script. Bind it to a private address.\n\n\
 Keys: arrows, Page Up/Down, Space, Home, End move between slides; P presents (Esc\n\
 leaves); B, I, N toggle the file browser, info and notes panes; H shows or hides\n\
-skipped slides; G switches to a grid; T shows Keynote's thumbnail on each slide. The\n\
-Media view lists every picture and movie; the Markdown view shows the deck as\n\
-Markdown, previewed or as source, with a download link. X exports chosen slides as a\n\
-PDF (through the browser's print dialog) or an HTML zip. Click a picture to zoom.",
+skipped slides; G switches to a grid; T shows Keynote's thumbnail on each slide; D\n\
+lays Keynote's thumbnail over the whole slide as a difference (same areas go black),\n\
+pressed again as a 50% onion skin, then off. The Media view lists every picture and\n\
+movie; the Markdown view shows the deck as Markdown, previewed or as source, with a\n\
+download link. X exports chosen slides as a PDF (through the browser's print dialog)\n\
+or an HTML zip. Click a picture to zoom.",
     arguments: &[("DIR", "The folder to browse")],
-    options: &[("--addr HOST:PORT", "Where to listen (default: 127.0.0.1:8650)")],
-    output: "Serves until interrupted; logs the address on standard output.",
+    options: &[(
+        "--addr HOST:PORT",
+        "Where to listen (default: 127.0.0.1:8650; port 0 picks a free one)",
+    )],
+    output: "Serves until interrupted; logs the bound address on standard output.",
     examples: &[
         ("kn serve ~/decks", "Browse at http://127.0.0.1:8650/"),
         ("kn serve --addr 127.0.0.1:9000 .", "Another port"),
