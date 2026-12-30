@@ -54,6 +54,7 @@ fn read_slide(index: usize, context: &Context<'_, '_>, master: Option<usize>) ->
     let mut text = Vec::new();
     let mut tables = Vec::new();
     let mut media = Vec::new();
+    let mut shapes = Vec::new();
     // Keynote 1 text boxes and shapes live in `drawables`, framed by their attributes.
     if let Some(drawables) = slide.child("drawables") {
         for drawable in drawables
@@ -79,6 +80,7 @@ fn read_slide(index: usize, context: &Context<'_, '_>, master: Option<usize>) ->
             text.extend(context.drawable_blocks(drawable));
             context.collect_tables(drawable, &mut tables)?;
             collect_media(context, drawable, &mut media);
+            crate::apxl_shape::collect_shapes(context, drawable, &mut shapes);
         }
     }
     let notes = slide.child("notes").map(notes_paragraphs).unwrap_or_default();
@@ -89,7 +91,7 @@ fn read_slide(index: usize, context: &Context<'_, '_>, master: Option<usize>) ->
         notes,
         tables,
         media,
-        shapes: Vec::new(),
+        shapes,
         order: Vec::new(),
         background: None,
         comments: comments(slide),

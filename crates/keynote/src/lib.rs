@@ -17,6 +17,8 @@ mod apxl_list;
 mod apxl_masters;
 mod apxl_media;
 mod apxl_obsolete_table;
+mod apxl_shape;
+mod apxl_shape_style;
 mod apxl_slides;
 mod apxl_style_props;
 mod apxl_styled_text;

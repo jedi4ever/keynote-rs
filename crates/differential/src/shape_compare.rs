@@ -1,4 +1,4 @@
-//! Shape paths vs libetonyek: per Keynote 6+ deck (masters excluded) every shape's path,
+//! Shape paths vs libetonyek: per Keynote 2+ deck (masters excluded) every shape's path,
 //! as `M x y L x y C ... Z` in whole points on the slide, in drawing order.
 
 use std::path::Path;
@@ -68,7 +68,7 @@ fn theirs(path: &Path) -> Option<Vec<String>> {
 
 /// `(same, example)`; `None` for decks without shapes on either side or without a trace.
 pub(crate) fn compare_deck(deck: &Presentation, path: &Path) -> Option<(bool, Option<String>)> {
-    if !matches!(deck.generation(), keynote::Generation::Iwa) {
+    if matches!(deck.generation(), keynote::Generation::Apxl1) {
         return None;
     }
     let theirs = theirs(path)?;

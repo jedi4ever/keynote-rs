@@ -51,7 +51,10 @@ pub(crate) fn natural_path(source: &Message<'_>) -> Option<(Vec<PathOp>, (f64, f
 
 /// A free-form path moved so its true bounds (curves included) start at 0, 0; those bounds
 /// are what Keynote fits to the frame (the stored size can be stale after a resize).
-fn fitted(path: Vec<PathOp>, kind: &'static str) -> Option<(Vec<PathOp>, (f64, f64), &'static str)> {
+pub(crate) fn fitted(
+    path: Vec<PathOp>,
+    kind: &'static str,
+) -> Option<(Vec<PathOp>, (f64, f64), &'static str)> {
     let (x0, y0, w, h) = crate::iwa_shape_bounds::bounds(&path)?;
     let moved = path
         .into_iter()
@@ -136,7 +139,7 @@ pub(crate) fn rectangle(w: f64, h: f64) -> Vec<PathOp> {
 }
 
 /// An outline that ends on its starting point is closed (as Keynote draws it).
-fn close_if_back_at_start(path: &mut Vec<PathOp>) {
+pub(crate) fn close_if_back_at_start(path: &mut Vec<PathOp>) {
     let start = path.iter().rev().find_map(|op| match *op {
         PathOp::Move(x, y) => Some((x, y)),
         _ => None,

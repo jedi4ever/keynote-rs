@@ -85,3 +85,11 @@
 | Fact | Source |
 | --- | --- |
 | A drawable's `sf:style` holds a `sf:graphic-style-ref`; the graphic style's `opacity` property (`sf:number`) is its opacity, inherited through parents | corpus: dir 5 `shape-style.key` (0.6631, 0.3336), dir 4 `themes.key` (0.7) |
+
+## Shapes
+
+| Fact | Source |
+| --- | --- |
+| `sf:shape`: `sf:geometry` (`sf:angle` degrees, `sf:horizontalFlip`, `sf:verticalFlip`), `sf:style` graphic style, `sf:path` holding `sf:point-path` (`sf:type` right, double, star; `sf:point`; `sf:size`), `sf:scalar-path` (`sf:type` 0 rounded rectangle, 1 polygon; `sf:scalar`), `sf:bezier-path` or `sf:editable-bezier-path` (`sf:bezier sfa:path` with `M L C Z`) | corpus: dir 2-5 `shapes.key`, `point-shapes.key`, `editable-shapes.key` vs libetonyek paths (same formulas as Keynote 6+) |
+| Graphic style `fill`: `sf:color`, `sf:angle-gradient` (`sf:angle` radians, `sf:stops` with `sf:fraction`), `sf:textured-fill` (`sf:technique` natural, stretch, tile, fill, fit; `sf:image-ref`) or `sf:null`; `stroke`: `sf:stroke` (`sf:width`, `sf:color`, `sf:pattern sf:type` empty, solid, pattern) | corpus: dir 3-5 (8283 solid, 16765 empty, 156 pattern strokes) |
+| A shape without fill and stroke is a text box (libetonyek draws no path for it) | corpus: dir 2 `text-box.key` |

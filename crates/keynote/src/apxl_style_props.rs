@@ -4,7 +4,7 @@ use crate::apxl_styles::{lookup, number};
 use crate::xml_tree::Element;
 use crate::{Alignment, CharStyle, Color};
 
-fn color(value: &Element) -> Option<Color> {
+pub(crate) fn color(value: &Element) -> Option<Color> {
     let channel = |key: &str| value.attribute(key).and_then(|v| v.parse::<f64>().ok());
     let alpha = channel("a").unwrap_or(1.0);
     match channel("w") {
