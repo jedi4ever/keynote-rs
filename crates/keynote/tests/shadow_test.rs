@@ -99,6 +99,67 @@ fn iwa_shapes_and_pictures_take_their_shadow_from_the_style() {
     assert_eq!(slide.media[0].shadow.as_ref().unwrap().kind, ShadowKind::Contact);
 }
 
+/// A deck whose slide holds one title placeholder (type 7 -> field 1 shape) of 100 x 100 with
+/// shape style 40, painted red when `filled`.
+fn placeholder_deck(filled: bool) -> keynote::Presentation {
+    let mut w = IwaWriter::new();
+    let mut add = |id: u64, type_id: u32, payload: &ProtoWriter| {
+        w.object(&ArchiveSpec {
+            identifier: id,
+            messages: vec![(type_id, payload.finish())],
+            references: vec![],
+        });
+    };
+    add(1, 1, ProtoWriter::new().message(2, &reference(2)));
+    add(
+        2,
+        2,
+        ProtoWriter::new().message(3, ProtoWriter::new().message(2, &reference(3))),
+    );
+    add(3, 4, ProtoWriter::new().message(2, &reference(10)));
+    add(10, 5, ProtoWriter::new().message(7, &reference(20)));
+    let mut size = ProtoWriter::new();
+    size.fixed32(1, 100.0_f32.to_bits())
+        .fixed32(2, 100.0_f32.to_bits());
+    let mut position = ProtoWriter::new();
+    position
+        .fixed32(1, 10.0_f32.to_bits())
+        .fixed32(2, 20.0_f32.to_bits());
+    let mut geometry = ProtoWriter::new();
+    geometry.message(1, &position).message(2, &size);
+    let mut drawable = ProtoWriter::new();
+    drawable.message(1, &geometry);
+    let mut inner = ProtoWriter::new();
+    inner.message(1, &drawable).message(2, &reference(40));
+    let mut shape = ProtoWriter::new();
+    shape.message(1, &inner).message(2, &reference(50));
+    add(20, 7, ProtoWriter::new().message(1, &shape));
+    let mut props = ProtoWriter::new();
+    if filled {
+        props.message(1, ProtoWriter::new().message(1, &color([1.0, 0.0, 0.0, 1.0])));
+    }
+    add(
+        40,
+        2025,
+        ProtoWriter::new().message(1, ProtoWriter::new().message(11, &props)),
+    );
+    add(50, 2001, ProtoWriter::new().string(3, "Title"));
+    open_bytes(zip_package(&[("Index/Document.iwa", &w.finish())], false)).unwrap()
+}
+
+#[test]
+fn iwa_placeholders_are_drawn_only_when_their_style_paints_them() {
+    let filled = placeholder_deck(true);
+    let slide = &filled.slides()[0];
+    assert_eq!(
+        slide.shapes.len(),
+        1,
+        "a title with a fill colour gets its box drawn"
+    );
+    assert_eq!(slide.text.len(), 1);
+    assert_eq!(placeholder_deck(false).slides()[0].shapes.len(), 0);
+}
+
 #[test]
 fn keynote_4_5_shapes_take_their_shadow_from_the_graphic_style() {
     let xml = br#"<key:presentation xmlns:key="k" xmlns:sf="s" xmlns:sfa="a" key:version="92008102400">

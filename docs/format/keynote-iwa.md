@@ -167,3 +167,9 @@ Type identifiers are `MessageInfo.type`; fields are protobuf field numbers. Refe
 | Fact | Source |
 | --- | --- |
 | A master picture (3005) with field 7 = 3 is a media placeholder (Keynote's stock photo, labelled in drawable field 8): it prompts for a picture on slides and is not drawn there; slides carry their own pictures. Field 7 = 1 master pictures are decoration and are drawn | private census: 441 master pictures with 7 = 3 (all labelled), 3 with 7 = 1; Keynote's thumbnails show none of the stock photos |
+
+## Painted placeholders
+
+| Fact | Source |
+| --- | --- |
+| A slide placeholder (type 7, title or body) has a shape style like any shape: when that style (or a parent) sets a fill or stroke, Keynote paints the placeholder's box behind its text | private census (a title with a white fill over a full-slide picture; Keynote's thumbnail shows the box); libetonyek comparison unchanged |

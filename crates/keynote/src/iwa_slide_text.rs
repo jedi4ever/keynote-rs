@@ -122,8 +122,12 @@ impl Walk<'_> {
             .and_then(|shape| crate::iwa_opacity::style_ref(shape, true));
         let opacity = crate::iwa_opacity::opacity(self.store, style);
         let layout = crate::iwa_text_layout::layout(self.store, style);
-        if let (Some(SHAPE_TYPE), Some(shape), Some(frame)) = (object.type_id(), text_shape.as_ref(), frame) {
-            let shape = crate::iwa_shape::read(self.store, shape, self.data, frame);
+        if let (Some(kind @ (SHAPE_TYPE | PLACEHOLDER_TYPE)), Some(shape), Some(frame)) =
+            (object.type_id(), text_shape.as_ref(), frame)
+        {
+            // A placeholder (title, body) is drawn only when its style paints it.
+            let shape = crate::iwa_shape::read(self.store, shape, self.data, frame)
+                .filter(|s| kind == SHAPE_TYPE || s.fill.is_some() || s.stroke.is_some());
             crate::iwa_slide_parts::push_shape(&mut self.content, &self.turns, shape);
         }
         let storage = match object.type_id() {

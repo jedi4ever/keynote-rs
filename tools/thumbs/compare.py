@@ -25,6 +25,7 @@ import sys
 import tempfile
 
 import printing
+import shift
 import stats
 from PIL import Image, ImageChops, ImageStat
 
@@ -82,6 +83,7 @@ def compare_deck(deck, args, work):
         slides[number] = round(value, 2)
         if args.stats is not None:
             args.stats.append(stats.pair_stats(ours, theirs))
+            args.shifts.append(shift.measure(ours, theirs))
         if args.pairs:
             pair = Image.new("RGB", (theirs.width * 2 + 4, theirs.height), "red")
             pair.paste(ours, (0, 0))
@@ -130,6 +132,7 @@ def main():
     parser.add_argument("--stats", action="store_const", const=[], default=None, help="print aggregate image stats")
     parser.add_argument("decks", nargs="+")
     args = parser.parse_args()
+    args.shifts = []
     if args.decks == ["-"]:
         items = [line.rstrip("\n").split("\t", 1) for line in sys.stdin if "\t" in line]
     else:
@@ -164,6 +167,7 @@ def main():
         )
     if args.stats is not None:
         print("STATS\t" + stats.summary(args.stats))
+        print("TITLES\n" + shift.summary(args.shifts))
     if args.markdown:
         pathlib.Path(args.markdown).write_text(markdown(results))
     if args.report:
