@@ -6,7 +6,7 @@ export CARGO_PROFILE_TEST_DEBUG = 0
 
 .PHONY: check fmt lint lint-md lint-python lint-shell doc test test-python file-size deny corpus differential
 
-check: fmt lint lint-md lint-python lint-shell file-size doc test test-python
+check: fmt lint lint-md lint-python lint-shell file-size doc test test-python readme-matrix-check
 
 fmt:
 	cargo fmt --all -- --check
@@ -56,3 +56,19 @@ thumbs:
 	cargo build --release -p keynote-cli
 	cd corpus/libetonyek-test/testset/Keynote && ls -d */*.key | awk '{print $$0"\t"$$0}' | \
 	  python3 $(CURDIR)/tools/thumbs/compare.py --kn $(CURDIR)/target/release/kn --markdown $(CURDIR)/reports/thumbnails.md -
+
+# History visuals (docs/HISTORY.md), drawn from docs/history/*.toml.
+.PHONY: history-chart history-timelapse readme-matrix readme-matrix-check
+history-chart:
+	uv run -q --with matplotlib tools/history/progress_chart.py docs/media/progress.svg
+
+# docs/media/timelapse.{mp4,gif,png} (needs ffmpeg; about 4 minutes).
+history-timelapse: readme-matrix
+	uv run -q --with matplotlib tools/history/timelapse.py docs/media
+
+# README.md capability table between the capabilities markers.
+readme-matrix:
+	$(PYTHON) tools/history/readme_matrix.py README.md
+
+readme-matrix-check:
+	$(PYTHON) tools/history/readme_matrix.py --check README.md

@@ -1,0 +1,138 @@
+# The caption under the timelapse's clock: the latest of these at each moment (first-parent
+# commit subjects on `main`, shortened). Times are UTC.
+
+[[caption]]
+at = "2026-12-30 07:19"
+text = "Scaffold: package, IWA, protobuf, kn info/dump"
+
+[[caption]]
+at = "2026-12-30 07:26"
+text = "Slide lists for every generation: 286/286"
+
+[[caption]]
+at = "2026-12-30 07:33"
+text = "Roadmap and the Keynote-oracle todo"
+
+[[caption]]
+at = "2026-12-30 07:51"
+text = "Slide text and notes: 282/286"
+
+[[caption]]
+at = "2026-12-30 08:20"
+text = "Tables, kn table: 34/34"
+
+[[caption]]
+at = "2026-12-30 08:29"
+text = "Comments with authors: 21/25"
+
+[[caption]]
+at = "2026-12-30 08:38"
+text = "Master slides: 284/286; a libetonyek bug found"
+
+[[caption]]
+at = "2026-12-30 09:00"
+text = "Geometry: slide size and frames: 283/286"
+
+[[caption]]
+at = "2026-12-30 09:51"
+text = "Text styles: font, size, colour, links: 284/286"
+
+[[caption]]
+at = "2026-12-30 11:00"
+text = "Pictures and movies, the HTML renderer: 24/29"
+
+[[caption]]
+at = "2026-12-30 11:03"
+text = "kn serve: a read-only viewer"
+
+[[caption]]
+at = "2026-12-30 11:12"
+text = "Slide backgrounds: 118/122; master content drawn"
+
+[[caption]]
+at = "2026-12-30 11:28"
+text = "Viewer: folder tree, keys, present mode"
+
+[[caption]]
+at = "2026-12-30 11:46"
+text = "Skipped slides"
+
+[[caption]]
+at = "2026-12-30 11:50"
+text = "Slide thumbnails; viewer grid view"
+
+[[caption]]
+at = "2026-12-30 11:53"
+text = "Viewer: Media and Markdown views"
+
+[[caption]]
+at = "2026-12-30 11:57"
+text = "Export chosen slides: PDF and HTML zip"
+
+[[caption]]
+at = "2026-12-30 12:02"
+text = "Thumbnail comparison tool"
+
+[[caption]]
+at = "2026-12-30 12:13"
+text = "Movie playback: start, end, repeat, volume"
+
+[[caption]]
+at = "2026-12-30 12:17"
+text = "Thumbnail ruler: 601 of 689 slides close"
+
+[[caption]]
+at = "2026-12-30 13:01"
+text = "Lists for Keynote 2-9: 25/30"
+
+[[caption]]
+at = "2026-12-30 13:31"
+text = "Opacity; Keynote-style movie play button"
+
+[[caption]]
+at = "2026-12-30 13:50"
+text = "Text box layout: alignment, shrink to fit (606)"
+
+[[caption]]
+at = "2026-12-30 14:15"
+text = "Shapes for Keynote 6+ (thumbnails 618)"
+
+[[caption]]
+at = "2026-12-30 14:41"
+text = "Shapes: true bounds, groups, z-order: 42/50"
+
+[[caption]]
+at = "2026-12-30 14:45"
+text = "Thumbnails read through their colour profile"
+
+[[caption]]
+at = "2026-12-30 14:53"
+text = "Keynote 2-5 shapes: 91/111 (thumbnails 621)"
+
+[[caption]]
+at = "2026-12-30 14:59"
+text = "Font stacks: metric-compatible free fonts"
+
+[[caption]]
+at = "2026-12-30 15:21"
+text = "List labels, dashed strokes, print in batches"
+
+[[caption]]
+at = "2026-12-30 15:24"
+text = "Probe tools: group scaling, slide geometry"
+
+[[caption]]
+at = "2026-12-30 16:33"
+text = "Shadows: drop, curved, contact (thumbnails 625)"
+
+[[caption]]
+at = "2026-12-30 16:39"
+text = "Licence: MIT only"
+
+[[caption]]
+at = "2026-12-30 16:46"
+text = "Install with curl, kn update, release workflow"
+
+[[caption]]
+at = "2026-12-30 16:52"
+text = "Master photo placeholders are not drawn"

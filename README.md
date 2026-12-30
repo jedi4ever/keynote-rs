@@ -57,6 +57,26 @@ target/release/kn dump --fields talk.key
 | CLI | `kn text`, `kn table`, `kn info`, `kn dump` (`kn --help`) |
 | Rust | `keynote::open`, `keynote::open_with` (limits for untrusted input) |
 
+## Capabilities
+
+<!-- capabilities:start -->
+31 of 35 capabilities done (✅ done, 🟡 partial; the same list as the [timelapse](docs/HISTORY.md), from [docs/history/capabilities.toml](docs/history/capabilities.toml)).
+
+| Read the deck | Draw the slide | Show and share | Prove and ship |
+|---|---|---|---|
+| 🟡 Keynote 1 (2003) | ✅ Geometry | ✅ HTML renderer | ✅ libetonyek gate |
+| ✅ Keynote 2-5 (XML) | ✅ Pictures | ✅ kn serve viewer | ✅ Thumbnail ruler |
+| ✅ Keynote 6+ (IWA) | ✅ Movies and audio | ✅ Present mode | ✅ Install with curl |
+| ✅ Slides and notes | ✅ Backgrounds | ✅ Slide thumbnails | ✅ kn update |
+| ✅ Skipped slides | ✅ Opacity | ✅ Grid view | ✅ Release workflow |
+| ✅ Text | 🟡 Text box layout | ✅ Media view |  |
+| 🟡 Text styles | 🟡 Shape paths | ✅ Markdown view |  |
+| ✅ Lists | ✅ Fills and strokes | ✅ PDF and zip export |  |
+| ✅ Tables | ✅ Groups |  |  |
+| ✅ Comments | ✅ Shadows |  |  |
+| ✅ Masters | ✅ Font fallbacks |  |  |
+<!-- capabilities:end -->
+
 ## How we know it works
 
 - Unit and integration tests on synthetic files (`iwork-testkit`), including truncation at
@@ -73,19 +93,21 @@ target/release/kn dump --fields talk.key
     4 are Keynote 3 comments and an old trace, which libetonyek does not print;
   - each slide's master equal for **284/286** files ([report](reports/masters.md)); the other 2
     are an old trace and a libetonyek slide-order bug on nested Keynote 6 slides;
-  - list items (level and label) equal for **25/30** files with lists
-    ([report](reports/lists.md));
-  - rendered slides close to Keynote's own thumbnails for **601/689** slides
-    ([report](reports/thumbnails.md));
-  - slide backgrounds (colour, gradient, picture) equal for **118/122** Keynote 6+ files
-    ([report](reports/backgrounds.md));
-  - pictures and movies (type, visible frame, exact data) equal for **24/29** files with
-    media ([report](reports/media.md));
-  - text styles (font, size, bold, italic, colour, alignment) of every run equal for
-    **284/286** files ([report](reports/styles.md)); Keynote 1 styles are not read yet;
   - slide size and the frames of text objects and tables equal for **283/286** files
     ([report](reports/geometry.md)): 1 libetonyek integer-size quirk, 2 auto-sizing text boxes
-    whose size libetonyek estimates from the text.
+    whose size libetonyek estimates from the text;
+  - text styles of every run equal for **284/286** files ([report](reports/styles.md));
+    Keynote 1 styles are not read yet;
+  - pictures and movies equal for **24/29** files with media ([report](reports/media.md));
+  - slide backgrounds equal for **118/122** Keynote 6+ files ([report](reports/backgrounds.md));
+  - list items (level and label) equal for **25/30** files with lists ([report](reports/lists.md));
+  - shape paths equal for **91/111** files with shapes ([report](reports/shapes.md)).
+- Rendered slides against Keynote's own thumbnails (`make thumbs`): **625 of 689** public
+  slides close ([report](reports/thumbnails.md)); on a private set of 65 decks (14,449
+  slides, counts only) 6,884 close, 6,810 partial, 755 different, median difference 3.1 %.
+- How these numbers grew over the first day: [docs/HISTORY.md](docs/HISTORY.md). Where
+  libetonyek is wrong (and where we are), ready to file upstream:
+  [upstream issues](docs/learnings/upstream-issues.md).
 
 ## Internals
 

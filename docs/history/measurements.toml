@@ -1,0 +1,125 @@
+# The project's measurements over time, as in docs/HISTORY.md. Each point is a commit on
+# `main` (`git log --first-parent main`), times UTC, with the number that commit measured:
+# its `reports/*-baseline.txt` and commit message for libetonyek, `reports/thumbnails.md` and
+# commit messages for Keynote's thumbnails. The progress chart (docs/media/progress.svg) and
+# the timelapse read this file. Private-set numbers are aggregate counts only.
+
+# Facts matching libetonyek's output, per public test-set file (`make differential`).
+[[libetonyek]]
+label = "Slide count"
+colour = "#1b4965"
+points = [{ at = "2026-12-30 07:26", matching = 286, of = 286 }]
+
+[[libetonyek]]
+label = "Masters"
+colour = "#5fa8d3"
+points = [{ at = "2026-12-30 08:38", matching = 284, of = 286 }]
+
+[[libetonyek]]
+label = "Text styles"
+colour = "#9c36b5"
+points = [{ at = "2026-12-30 09:51", matching = 284, of = 286 }]
+
+[[libetonyek]]
+label = "Geometry"
+colour = "#495057"
+points = [{ at = "2026-12-30 09:00", matching = 283, of = 286 }]
+
+[[libetonyek]]
+label = "Text and notes"
+colour = "#2f6fdf"
+points = [{ at = "2026-12-30 07:51", matching = 282, of = 286 }]
+
+[[libetonyek]]
+label = "Tables"
+colour = "#2b9348"
+points = [{ at = "2026-12-30 08:20", matching = 34, of = 34 }]
+
+[[libetonyek]]
+label = "Backgrounds"
+colour = "#0b7285"
+points = [{ at = "2026-12-30 11:12", matching = 118, of = 122 }]
+
+[[libetonyek]]
+label = "Comments"
+colour = "#c2255c"
+points = [{ at = "2026-12-30 08:29", matching = 21, of = 25 }]
+
+[[libetonyek]]
+label = "Lists"
+colour = "#e8590c"
+points = [{ at = "2026-12-30 13:01", matching = 25, of = 30 }]
+
+[[libetonyek]]
+label = "Pictures and movies"
+colour = "#a07a00"
+points = [{ at = "2026-12-30 11:00", matching = 24, of = 29 }]
+
+# Shapes: Keynote 6+ only (50 files) until 14:53, then Keynote 2-9 (111 files).
+[[libetonyek]]
+label = "Shape paths"
+colour = "#d00000"
+points = [
+  { at = "2026-12-30 14:15", matching = 24, of = 50 },
+  { at = "2026-12-30 14:41", matching = 42, of = 50 },
+  { at = "2026-12-30 14:53", matching = 91, of = 111 },
+]
+
+# Rendered slides close (mean pixel difference <= 3 %) to Keynote's own thumbnails.
+[[thumbnails]]
+label = "Public test set (689 slides)"
+colour = "#2f6fdf"
+points = [
+  { at = "2026-12-30 12:17", matching = 601, of = 689 },
+  { at = "2026-12-30 13:50", matching = 606, of = 689 },
+  { at = "2026-12-30 14:15", matching = 618, of = 689 },
+  { at = "2026-12-30 14:53", matching = 621, of = 689 },
+  { at = "2026-12-30 16:33", matching = 625, of = 689 },
+]
+
+# The private set (65 decks), measured once on the final build: counts only.
+[private]
+at = "2026-12-30 16:52"
+decks = 65
+slides = 14449
+close = 6884
+partial = 6810
+different = 755
+median_percent = 3.1
+
+# A measurement fix, not a renderer change: one private deck (85 slides) before and after
+# thumbnails were read through their colour profile (Display P3).
+[[jump]]
+at = "2026-12-30 14:45"
+label = "one private deck: Display P3 fix"
+before = 6
+after = 37
+of = 85
+
+[[milestone]]
+at = "2026-12-30 07:19"
+label = "first commit, libetonyek ruler"
+
+[[milestone]]
+at = "2026-12-30 11:00"
+label = "first rendered slide"
+
+[[milestone]]
+at = "2026-12-30 12:17"
+label = "thumbnail ruler"
+
+[[milestone]]
+at = "2026-12-30 14:15"
+label = "shapes"
+
+[[milestone]]
+at = "2026-12-30 14:45"
+label = "Display P3 fix"
+
+[[milestone]]
+at = "2026-12-30 15:21"
+label = "print in batches of 15"
+
+[[milestone]]
+at = "2026-12-30 16:46"
+label = "install and release"

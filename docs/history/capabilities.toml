@@ -1,0 +1,160 @@
+# The capability checklist: the timelapse (docs/media/timelapse.*) and the README capability
+# table are drawn from this file. Each capability lists its steps, oldest first: the time (UTC)
+# of the commit on `main` (`git log --first-parent main`) that landed it and the state it
+# reached then ("partial" or "done"). A capability whose last step is "partial" stays amber.
+# After editing, run `make readme-matrix` (and `make history-timelapse` for the video).
+
+[[group]]
+title = "Read the deck"
+
+[[group.capability]]
+name = "Keynote 1 (2003)"
+steps = [{ at = "2026-12-30 07:26", state = "partial" }]  # no styles, no plug-in tables
+
+[[group.capability]]
+name = "Keynote 2-5 (XML)"
+steps = [{ at = "2026-12-30 07:26", state = "partial" }, { at = "2026-12-30 14:53", state = "done" }]
+
+[[group.capability]]
+name = "Keynote 6+ (IWA)"
+steps = [{ at = "2026-12-30 07:26", state = "partial" }, { at = "2026-12-30 14:41", state = "done" }]
+
+[[group.capability]]
+name = "Slides and notes"
+steps = [{ at = "2026-12-30 07:26", state = "partial" }, { at = "2026-12-30 07:51", state = "done" }]
+
+[[group.capability]]
+name = "Skipped slides"
+steps = [{ at = "2026-12-30 11:46", state = "done" }]
+
+[[group.capability]]
+name = "Text"
+steps = [{ at = "2026-12-30 07:51", state = "done" }]
+
+[[group.capability]]
+name = "Text styles"
+steps = [{ at = "2026-12-30 09:51", state = "partial" }]  # Keynote 1 styles not read
+
+[[group.capability]]
+name = "Lists"
+steps = [{ at = "2026-12-30 13:01", state = "partial" }, { at = "2026-12-30 15:21", state = "done" }]
+
+[[group.capability]]
+name = "Tables"
+steps = [{ at = "2026-12-30 08:20", state = "done" }]
+
+[[group.capability]]
+name = "Comments"
+steps = [{ at = "2026-12-30 08:29", state = "done" }]
+
+[[group.capability]]
+name = "Masters"
+steps = [
+  { at = "2026-12-30 08:38", state = "partial" },
+  { at = "2026-12-30 11:12", state = "done" },
+]
+
+[[group]]
+title = "Draw the slide"
+
+[[group.capability]]
+name = "Geometry"
+steps = [{ at = "2026-12-30 09:00", state = "done" }]
+
+[[group.capability]]
+name = "Pictures"
+steps = [{ at = "2026-12-30 11:00", state = "done" }]
+
+[[group.capability]]
+name = "Movies and audio"
+steps = [{ at = "2026-12-30 11:00", state = "partial" }, { at = "2026-12-30 12:13", state = "done" }]
+
+[[group.capability]]
+name = "Backgrounds"
+steps = [{ at = "2026-12-30 11:12", state = "done" }]
+
+[[group.capability]]
+name = "Opacity"
+steps = [{ at = "2026-12-30 13:31", state = "done" }]
+
+[[group.capability]]
+name = "Text box layout"
+steps = [{ at = "2026-12-30 13:50", state = "partial" }]  # Keynote 2-5 boxes still open
+
+[[group.capability]]
+name = "Shape paths"
+steps = [{ at = "2026-12-30 14:15", state = "partial" }]  # callouts, connection lines open
+
+[[group.capability]]
+name = "Fills and strokes"
+steps = [{ at = "2026-12-30 14:15", state = "partial" }, { at = "2026-12-30 14:41", state = "done" }]
+
+[[group.capability]]
+name = "Groups"
+steps = [{ at = "2026-12-30 14:41", state = "done" }]
+
+[[group.capability]]
+name = "Shadows"
+steps = [{ at = "2026-12-30 16:33", state = "done" }]
+
+[[group.capability]]
+name = "Font fallbacks"
+steps = [{ at = "2026-12-30 14:59", state = "done" }]
+
+[[group]]
+title = "Show and share"
+
+[[group.capability]]
+name = "HTML renderer"
+steps = [{ at = "2026-12-30 11:00", state = "done" }]
+
+[[group.capability]]
+name = "kn serve viewer"
+steps = [{ at = "2026-12-30 11:03", state = "partial" }, { at = "2026-12-30 11:28", state = "done" }]
+
+[[group.capability]]
+name = "Present mode"
+steps = [{ at = "2026-12-30 11:28", state = "done" }]
+
+[[group.capability]]
+name = "Slide thumbnails"
+steps = [{ at = "2026-12-30 11:50", state = "done" }]
+
+[[group.capability]]
+name = "Grid view"
+steps = [{ at = "2026-12-30 11:50", state = "done" }]
+
+[[group.capability]]
+name = "Media view"
+steps = [{ at = "2026-12-30 11:53", state = "done" }]
+
+[[group.capability]]
+name = "Markdown view"
+steps = [{ at = "2026-12-30 11:53", state = "partial" }, { at = "2026-12-30 13:01", state = "done" }]
+
+[[group.capability]]
+name = "PDF and zip export"
+steps = [{ at = "2026-12-30 11:57", state = "done" }]
+
+[[group]]
+title = "Prove and ship"
+
+[[group.capability]]
+name = "libetonyek gate"
+steps = [{ at = "2026-12-30 07:26", state = "done" }]
+
+[[group.capability]]
+name = "Thumbnail ruler"
+steps = [{ at = "2026-12-30 12:02", state = "partial" }, { at = "2026-12-30 12:17", state = "done" }]
+
+[[group.capability]]
+name = "Install with curl"
+steps = [{ at = "2026-12-30 16:46", state = "done" }]
+
+[[group.capability]]
+name = "kn update"
+steps = [{ at = "2026-12-30 16:46", state = "done" }]
+
+[[group.capability]]
+name = "Release workflow"
+steps = [{ at = "2026-12-30 16:46", state = "done" }]
