@@ -22,6 +22,7 @@ lint-shell:
 	shellcheck .githooks/pre-commit .githooks/pre-push tools/corpus/*.sh
 	shellcheck -s sh install.sh scripts/package.sh scripts/build-macos.sh
 	shellcheck scripts/build-web.sh
+	shellcheck tools/e2e/chromedriver.sh
 
 lint-md:
 	uvx --quiet --from pymarkdownlnt pymarkdown -d md013,md024,md033 scan README.md AGENTS.md docs
@@ -80,6 +81,15 @@ web:
 
 web-smoke: web
 	$(PYTHON) scripts/web_smoke.py --expect 6
+
+# Browser end-to-end tests of the kn serve viewer (ADR 0019): fetches the chromedriver for
+# the installed Chrome into ~/.cache/kn-e2e/ and runs tests/viewer_e2e.rs, failing (not
+# skipping) when Chrome or chromedriver is missing. `make check` runs them too, skipping
+# them when there is no Chrome.
+.PHONY: e2e
+e2e:
+	driver="$$(tools/e2e/chromedriver.sh)" && KN_E2E_REQUIRED=1 KN_CHROMEDRIVER="$$driver" \
+	  cargo test --quiet -p keynote-cli --test viewer_e2e
 
 # History visuals (docs/HISTORY.md), drawn from docs/history/*.toml.
 .PHONY: history-chart history-timelapse readme-matrix readme-matrix-check

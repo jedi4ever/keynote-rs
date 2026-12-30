@@ -118,6 +118,9 @@ target/release/kn dump --fields talk.key
 - Rendered slides against Keynote's own thumbnails (`make thumbs`): **625 of 689** public
   slides close ([report](reports/thumbnails.md)); on a private set of 65 decks (14,449
   slides, counts only) 6,884 close, 6,810 partial, 755 different, median difference 3.1 %.
+- The `kn serve` viewer in a real headless Chrome (`make e2e`, [ADR 0019](docs/adrs/0019-browser-end-to-end-tests.md)):
+  navigation, slide fit, the scroll-tracked info pane, the Markdown view and the thumbnail
+  and diff overlays; `make check` runs the same tests and skips them without Chrome.
 - How these numbers grew over the first day: [docs/HISTORY.md](docs/HISTORY.md). Where
   libetonyek is wrong (and where we are), ready to file upstream:
   [upstream issues](docs/learnings/upstream-issues.md).
