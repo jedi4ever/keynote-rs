@@ -83,7 +83,7 @@ impl TextBlock {
                 style: crate::CharStyle::default(),
                 link: None,
             }],
-            alignment: None,
+            ..crate::Paragraph::default()
         };
         Self::from_styled(paragraphs.into_iter().map(unstyled).collect())
     }

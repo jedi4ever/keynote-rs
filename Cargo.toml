@@ -22,6 +22,8 @@ snap = "1.1"
 zip = { version = "9", default-features = false, features = ["deflate"] }
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 quick-xml = "0.43"
+# Markdown preview in the viewer.
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

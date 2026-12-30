@@ -55,6 +55,17 @@ pub struct Run {
     pub link: Option<String>,
 }
 
+/// The label in front of a list paragraph.
+#[derive(Debug, Clone, PartialEq)]
+pub enum ListLabel {
+    /// A bullet character, e.g. `•`.
+    Bullet(String),
+    /// A number already formatted for this paragraph, e.g. `3.`, `(iv)`, `B)`.
+    Number(String),
+    /// A picture bullet: its package entry, when stored.
+    Image(Option<String>),
+}
+
 /// A styled paragraph.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Paragraph {
@@ -62,6 +73,22 @@ pub struct Paragraph {
     pub runs: Vec<Run>,
     /// Alignment, when stored.
     pub alignment: Option<Alignment>,
+    /// List level, from 0 (also 0 outside lists).
+    pub level: u32,
+    /// The list label, for list paragraphs.
+    pub label: Option<ListLabel>,
+    /// Where the label starts, in points from the text box's inner left edge.
+    pub label_indent: Option<f64>,
+    /// Where the text starts, in points from the inner left edge, when stored.
+    pub text_indent: Option<f64>,
+    /// Label size relative to the text (1.0 = same size).
+    pub label_scale: Option<f64>,
+    /// Space above, in points.
+    pub space_before: Option<f64>,
+    /// Space below, in points.
+    pub space_after: Option<f64>,
+    /// Line spacing as a multiple of the normal line height.
+    pub line_spacing: Option<f64>,
 }
 
 impl Paragraph {

@@ -111,3 +111,22 @@ dialog.export .go { background: #4a90d9; border-color: #4a90d9; }
 
 .bar > *:not(.title) { flex-shrink: 0; }
 .bar .title { min-width: 40px; }
+
+/* Markdown view: Preview / Source. */
+.md-bar { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.md-bar a { color: #9cf; }
+.md-preview { max-width: 900px; color: #ddd; line-height: 1.5; font: 15px/1.5 -apple-system, sans-serif; }
+.md-preview h1, .md-preview h2 { color: #fff; border-bottom: 1px solid #444; padding-bottom: 4px; }
+.md-preview img { max-width: 100%; max-height: 360px; background: #fff; }
+.md-preview a { color: #9cf; }
+.md-preview blockquote { border-left: 3px solid #666; margin: 0; padding-left: 12px; color: #bbb; }
+.md-preview table { border-collapse: collapse; }
+.md-preview td, .md-preview th { border: 1px solid #555; padding: 3px 8px; }
+
+/* Media and Markdown views have no per-slide panes. */
+body.view-media, body.view-markdown { --info: 0px; --notes: 0px; }
+body.view-media .info-pane, body.view-media .notes-pane,
+body.view-markdown .info-pane, body.view-markdown .notes-pane { display: none; }
+.md-bar { flex-wrap: wrap; }
+.md-bar .views { flex-shrink: 0; }
+.md-preview h1 { overflow-wrap: anywhere; }

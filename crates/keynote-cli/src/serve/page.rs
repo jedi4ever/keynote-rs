@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::fmt::Write;
 
 use keynote::Presentation;
-use keynote_render::{deck_markdown, media_page_html, slides_html, STYLE, VIEWER_CSS};
+use keynote_render::{media_page_html, slides_html, STYLE, VIEWER_CSS};
 
 use super::http::encode;
 
@@ -109,23 +109,33 @@ fn views_html(encoded: &str, view: View) -> String {
 }
 
 /// The whole page; `deck` is the open deck and its path, if any.
-pub(crate) fn page(names: &[String], deck: Option<(&str, &Presentation)>, view: View) -> String {
+pub(crate) fn page(
+    names: &[String],
+    deck: Option<(&str, &Presentation)>,
+    view: View,
+    source: bool,
+) -> String {
     let current = deck.map(|(path, _)| path);
     let title = current.unwrap_or("Keynote decks");
     let mut out = format!(
         "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">\
-<title>{}</title><style>{STYLE}{VIEWER_CSS}</style></head><body class=\"viewer\">\
+<title>{}</title><style>{STYLE}{VIEWER_CSS}</style></head><body class=\"viewer {}\">\
 <header class=\"bar\"><button data-toggle=\"files\" title=\"File browser (B)\">Files</button>\
 <span class=\"title\">{}</span>",
         escape(title),
+        match view {
+            View::Slides => "view-slides",
+            View::Media => "view-media",
+            View::Markdown => "view-markdown",
+        },
         escape(title)
     );
     if let Some((path, _)) = deck {
         out.push_str(&views_html(&encode(path), view));
         if view == View::Slides {
             out.push_str(SLIDE_BUTTONS);
+            out.push_str("<button data-toggle=\"info\" title=\"Info (I)\">Info</button><button data-toggle=\"notes\" title=\"Notes (N)\">Notes</button>");
         }
-        out.push_str("<button data-toggle=\"info\" title=\"Info (I)\">Info</button><button data-toggle=\"notes\" title=\"Notes (N)\">Notes</button>");
     }
     let _ = write!(
         out,
@@ -143,14 +153,7 @@ pub(crate) fn page(names: &[String], deck: Option<(&str, &Presentation)>, view: 
                 View::Media => {
                     out.push_str(&media_page_html(deck, &url, &|n| format!("/deck/{encoded}#{n}")));
                 }
-                View::Markdown => {
-                    let markdown = deck_markdown(deck, path, &url);
-                    let _ = write!(
-                        out,
-                        "<div class=\"markdown-view\"><a href=\"/deck/{encoded}?view=markdown&amp;download=1\">Download Markdown</a><pre>{}</pre></div>",
-                        escape(&markdown)
-                    );
-                }
+                View::Markdown => out.push_str(&super::markdown::markdown_view(deck, path, &encoded, source)),
             }
         }
         None => out.push_str(

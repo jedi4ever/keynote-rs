@@ -70,3 +70,12 @@
 | Fact | Source |
 | --- | --- |
 | Keynote 2-5: `key:slide/key:thumbnails/key:binary/sf:data sf:path` (`thumbs/stN.jpg`, about 60 x 45) | corpus: dir 5 `images.key` |
+
+## Lists and paragraph spacing
+
+| Fact | Source |
+| --- | --- |
+| `sf:p sf:list-level` is the level from 1; the label comes from the paragraph style's `listStyle` (`sf:liststyle-ref`) | corpus: dir 3-5 `bullets.key` |
+| `sf:liststyle` properties are per-level arrays: `listLabelTypes` (`sf:list-label-typeinfo sf:type` none, text, image; text holds `sf:text-label sf:type="bullet" sf:format`), `listLabelIndents`, `listTextIndents`, `listLabelGeometries` (`sf:scale`); items may be `*-ref`s | corpus: dir 4 `bullets.key` (`SFWPListStyle-41`) |
+| `spaceBefore`, `spaceAfter` in points; `lineSpacing` `sf:linespacing sf:mode="relative" sf:amt` | corpus: dir 3-5 (446 `lineSpacing` properties) |
+| libetonyek writes empty list items for skipped levels (2 -> 5); they hold no text | corpus: dir 3-5 `styles2.key` |

@@ -6,6 +6,7 @@
 
 mod decks;
 mod http;
+mod markdown;
 mod page;
 mod routes;
 
@@ -64,7 +65,7 @@ fn handle(mut stream: TcpStream, decks: &Decks) -> std::io::Result<()> {
     };
     let path = request.path.as_str();
     if path == "/" {
-        let html = page::page(&decks.list(), None, page::View::Slides);
+        let html = page::page(&decks.list(), None, page::View::Slides, false);
         return respond(&mut stream, "200 OK", HTML, html.as_bytes());
     }
     if path == "/assets/viewer.js" {

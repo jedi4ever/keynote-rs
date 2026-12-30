@@ -101,7 +101,7 @@ Keys: arrows, Page Up/Down, Space, Home, End move between slides; P presents (Es
 leaves); B, I, N toggle the file browser, info and notes panes; H shows or hides
 skipped slides; G switches to a grid; T shows Keynote's thumbnail on each slide.
 The Media view lists every picture and movie; the Markdown view shows the deck as
-Markdown (with a download link). X exports chosen slides as a PDF (through the
+Markdown, previewed or as source, with a download link. X exports chosen slides as a PDF (through the
 browser's print dialog) or an HTML zip. Click a picture to zoom.
 
 Options:

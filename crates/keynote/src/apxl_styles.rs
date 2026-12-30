@@ -6,7 +6,6 @@
 use std::collections::HashMap;
 
 use crate::xml_tree::Element;
-use crate::{Alignment, CharStyle, Color};
 
 const MAX_DEPTH: usize = 32;
 
@@ -15,6 +14,8 @@ pub(crate) struct Styles<'a> {
     by_id: HashMap<&'a str, (&'a Element, Option<&'a Element>)>,
     by_ident: HashMap<(&'a str, &'a str), &'a Element>,
     sheets: HashMap<&'a str, &'a Element>,
+    /// Every element with an `sfa:ID`, for `*-ref` lookups.
+    all: HashMap<&'a str, &'a Element>,
 }
 
 impl<'a> Styles<'a> {
@@ -23,6 +24,7 @@ impl<'a> Styles<'a> {
             by_id: HashMap::new(),
             by_ident: HashMap::new(),
             sheets: HashMap::new(),
+            all: HashMap::new(),
         };
         styles.visit(root, None, 0);
         styles
@@ -37,6 +39,9 @@ impl<'a> Styles<'a> {
         } else {
             sheet
         };
+        if let Some(id) = element.attribute("ID") {
+            self.all.entry(id).or_insert(element);
+        }
         if element.name.ends_with("style") {
             if let Some(id) = element.attribute("ID") {
                 self.by_id.entry(id).or_insert((element, sheet));
@@ -52,6 +57,16 @@ impl<'a> Styles<'a> {
                 self.visit(child, sheet, depth + 1);
             }
         }
+    }
+
+    /// `element`, or the element its `*-ref` points at.
+    pub(crate) fn resolve(&self, element: &'a Element) -> &'a Element {
+        if element.name.ends_with("-ref") {
+            if let Some(target) = element.attribute("IDREF").and_then(|id| self.all.get(id)) {
+                return target;
+            }
+        }
+        element
     }
 
     /// `ident` in `sheet` or its parents.
@@ -127,7 +142,11 @@ fn property<'e>(style: &'e Element, name: &str) -> Property<'e> {
 }
 
 /// The nearest stored value of property `name` in `chain`, read with `read`.
-fn lookup<T>(chain: &[&Element], name: &str, read: impl Fn(&Element) -> Option<T>) -> Option<T> {
+pub(crate) fn lookup<'e, T>(
+    chain: &[&'e Element],
+    name: &str,
+    read: impl Fn(&'e Element) -> Option<T>,
+) -> Option<T> {
     for style in chain {
         match property(style, name) {
             Property::Absent => {}
@@ -138,51 +157,6 @@ fn lookup<T>(chain: &[&Element], name: &str, read: impl Fn(&Element) -> Option<T
     None
 }
 
-fn number(value: &Element) -> Option<f64> {
+pub(crate) fn number(value: &Element) -> Option<f64> {
     value.attribute("number")?.parse().ok()
-}
-
-fn color(value: &Element) -> Option<Color> {
-    let channel = |key: &str| value.attribute(key).and_then(|v| v.parse::<f64>().ok());
-    let alpha = channel("a").unwrap_or(1.0);
-    match channel("w") {
-        Some(white) => Some(Color {
-            red: white,
-            green: white,
-            blue: white,
-            alpha,
-        }),
-        None => Some(Color {
-            red: channel("r")?,
-            green: channel("g")?,
-            blue: channel("b")?,
-            alpha,
-        }),
-    }
-}
-
-/// The character properties of `chain` (nearest first: span style chain, then paragraph
-/// style chain).
-pub(crate) fn char_style(chain: &[&Element]) -> CharStyle {
-    CharStyle {
-        font: lookup(chain, "fontName", |v| v.attribute("string").map(str::to_owned)),
-        size: lookup(chain, "fontSize", number),
-        bold: lookup(chain, "bold", number).map(|v| v != 0.0),
-        italic: lookup(chain, "italic", number).map(|v| v != 0.0),
-        color: lookup(chain, "fontColor", color),
-    }
-}
-
-pub(crate) fn alignment(chain: &[&Element]) -> Option<Alignment> {
-    let value = lookup(chain, "alignment", number)?;
-    // Stored as small integers.
-    #[allow(clippy::cast_possible_truncation)]
-    let alignment = match value.round() as i64 {
-        0 => Alignment::Left,
-        1 => Alignment::Right,
-        2 => Alignment::Center,
-        3 => Alignment::Justified,
-        _ => Alignment::Natural,
-    };
-    Some(alignment)
 }

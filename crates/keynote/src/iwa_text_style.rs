@@ -83,6 +83,8 @@ fn at(entries: &[(usize, Option<u64>)], index: usize, carry: bool) -> Option<u64
 /// Object anchors (U+FFFC) are dropped.
 pub(crate) fn styled_paragraphs(store: &ObjectStore, storage: &Message<'_>, text: &str) -> Vec<Paragraph> {
     let paragraph_styles = table(storage, 5);
+    let list_styles = table(storage, 7);
+    let mut counters = crate::iwa_list::Counters::default();
     let char_styles = table(storage, 8);
     let links = table(storage, 11);
     let url = |id: Option<u64>| {
@@ -100,13 +102,20 @@ pub(crate) fn styled_paragraphs(store: &ObjectStore, storage: &Message<'_>, text
     for c in text.chars() {
         let (paragraph, para_chain) = current.get_or_insert_with(|| {
             let chain = chain(store, at(&paragraph_styles, index, true), PARAGRAPH_STYLE_TYPE);
-            (
-                Paragraph {
-                    runs: Vec::new(),
-                    alignment: alignment(&chain),
-                },
-                chain,
-            )
+            let mut paragraph = Paragraph {
+                alignment: alignment(&chain),
+                ..Paragraph::default()
+            };
+            let level = crate::iwa_list::level_at(storage, index);
+            crate::iwa_list::apply_list(
+                store,
+                at(&list_styles, index, true),
+                level,
+                &mut counters,
+                &mut paragraph,
+            );
+            crate::iwa_list::apply_spacing(&chain, &mut paragraph);
+            (paragraph, chain)
         });
         if c == '\n' || c == '\u{2029}' {
             paragraphs.push(std::mem::take(paragraph));

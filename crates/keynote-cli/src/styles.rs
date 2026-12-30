@@ -1,6 +1,6 @@
 use std::fmt::Write;
 
-use keynote::{Alignment, CharStyle, Paragraph};
+use keynote::{Alignment, CharStyle, ListLabel, Paragraph};
 
 /// One paragraph as `[align center] {Helvetica 20pt bold #ff0000}text{...}more`.
 pub(crate) fn describe(paragraph: &Paragraph) -> String {
@@ -14,6 +14,14 @@ pub(crate) fn describe(paragraph: &Paragraph) -> String {
             Alignment::Natural => "natural",
         };
         let _ = write!(out, "[align {name}] ");
+    }
+    let label = match &paragraph.label {
+        Some(ListLabel::Bullet(text) | ListLabel::Number(text)) => format!(" {text}"),
+        Some(ListLabel::Image(_)) => " picture".to_owned(),
+        None => String::new(),
+    };
+    if paragraph.level > 0 || !label.is_empty() {
+        let _ = write!(out, "[level {}{label}] ", paragraph.level + 1);
     }
     for run in &paragraph.runs {
         let mut style = style(&run.style);

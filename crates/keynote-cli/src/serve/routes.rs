@@ -88,7 +88,8 @@ pub(super) fn deck(
         let name = format!("{}.md", file_stem(relative));
         return respond_download(stream, "text/markdown; charset=utf-8", &name, markdown.as_bytes());
     }
-    let html = page::page(&decks.list(), Some((relative, &deck)), view);
+    let source = query_value(query, "mode").as_deref() == Some("source");
+    let html = page::page(&decks.list(), Some((relative, &deck)), view, source);
     respond(stream, "200 OK", HTML, html.as_bytes())
 }
 

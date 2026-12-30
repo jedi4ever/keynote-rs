@@ -128,6 +128,28 @@ impl<'a> Message<'a> {
         self.repeated_bytes(number).filter_map(Message::parse)
     }
 
+    /// Repeated floats (fixed32) of field `number`, packed or not.
+    #[must_use]
+    pub fn packed_floats(&self, number: u32) -> Vec<f32> {
+        let mut out = Vec::new();
+        for field in self.fields.iter().filter(|f| f.number == number) {
+            match field.value {
+                WireValue::Fixed32(v) => out.push(f32::from_bits(v)),
+                WireValue::Bytes(run) => {
+                    out.extend(run.as_chunks::<4>().0.iter().map(|c| f32::from_le_bytes(*c)));
+                }
+                _ => {}
+            }
+        }
+        out
+    }
+
+    /// Every value of repeated field `number` as UTF-8 text (invalid ones skipped).
+    pub fn repeated_strings(&self, number: u32) -> impl Iterator<Item = &'a str> + '_ {
+        self.repeated_bytes(number)
+            .filter_map(|b| std::str::from_utf8(b).ok())
+    }
+
     /// Repeated varints of field `number`, packed or not; a bad packed run yields nothing.
     #[must_use]
     pub fn packed_varints(&self, number: u32) -> Vec<u64> {

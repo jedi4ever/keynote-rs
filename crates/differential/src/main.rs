@@ -5,7 +5,9 @@
 mod background_compare;
 mod comment_compare;
 mod corpus;
+mod gate;
 mod geometry_compare;
+mod list_compare;
 mod master_compare;
 mod media_compare;
 mod oracle_geometry;

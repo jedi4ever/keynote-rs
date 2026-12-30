@@ -18,6 +18,7 @@ pub(crate) struct Rows {
     styles: Vec<(String, PathBuf, bool, Option<String>)>,
     media: Vec<crate::media_compare::MediaRow>,
     backgrounds: Vec<crate::media_compare::MediaRow>,
+    lists: Vec<crate::media_compare::MediaRow>,
 }
 
 impl Rows {
@@ -36,6 +37,9 @@ impl Rows {
             let theirs = crate::oracle_media::oracle_media(&path);
             if let Some((same, example)) = theirs.and_then(|t| crate::media_compare::compare_deck(deck, &t)) {
                 self.media.push((folder.clone(), path.clone(), same, example));
+            }
+            if let Some((same, example)) = crate::list_compare::compare_deck(deck, &path) {
+                self.lists.push((folder.clone(), path.clone(), same, example));
             }
             if let Some((same, example)) = crate::background_compare::compare_deck(deck, &path) {
                 self.backgrounds
@@ -152,6 +156,18 @@ impl Rows {
                 "media",
             ),
             (
+                "lists",
+                crate::media_compare::write_titled(
+                    Path::new("reports/lists.md"),
+                    "List items vs libetonyek",
+                    "Per file (masters excluded) every list item with a visible label: level and label kind.",
+                    "lists",
+                    &self.lists,
+                ),
+                self.lists.iter().filter(|r| r.2).count(),
+                "lists",
+            ),
+            (
                 "background",
                 crate::media_compare::write_titled(
                     Path::new("reports/backgrounds.md"),
@@ -166,26 +182,8 @@ impl Rows {
         ];
         let mut ok = true;
         for (what, summary, matches, name) in gates {
-            ok &= gate(what, &summary, matches, &format!("reports/{name}-baseline.txt"));
+            ok &= crate::gate::gate(what, &summary, matches, &format!("reports/{name}-baseline.txt"));
         }
         ok
-    }
-}
-
-fn gate(what: &str, summary: &str, matches: usize, baseline: &str) -> bool {
-    println!("{summary}");
-    match std::fs::read_to_string(baseline)
-        .ok()
-        .and_then(|t| report::baseline(&t))
-    {
-        Some(minimum) if matches < minimum => {
-            eprintln!("differential: {matches} {what} matches, below the baseline of {minimum} ({baseline})");
-            false
-        }
-        Some(_) => true,
-        None => {
-            eprintln!("differential: no `min_matches N` in {baseline}");
-            false
-        }
     }
 }

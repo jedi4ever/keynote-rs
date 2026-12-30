@@ -5,7 +5,8 @@
 
 use std::collections::HashMap;
 
-use crate::apxl_styles::{alignment, char_style, Styles};
+use crate::apxl_style_props::{alignment, char_style};
+use crate::apxl_styles::Styles;
 use crate::xml_tree::{Element, Node};
 use crate::{CharStyle, Paragraph};
 
@@ -14,6 +15,8 @@ struct Walker<'s, 'a> {
     paragraph_chain: Vec<&'a Element>,
     sheet: Option<&'a Element>,
     current: Paragraph,
+    /// Paragraph-level properties for paragraphs split off this `sf:p`.
+    template: Paragraph,
     out: Vec<Paragraph>,
     cache: HashMap<Option<&'a str>, CharStyle>,
     link: Option<&'a str>,
@@ -62,14 +65,7 @@ impl<'a> Walker<'_, 'a> {
     }
 
     fn finish(&mut self) {
-        let alignment = self.current.alignment;
-        let done = std::mem::replace(
-            &mut self.current,
-            Paragraph {
-                runs: Vec::new(),
-                alignment,
-            },
-        );
+        let done = std::mem::replace(&mut self.current, self.template.clone());
         self.out.push(done);
     }
 }
@@ -88,15 +84,20 @@ pub(crate) fn styled_paragraphs<'a>(owner: &'a Element, styles: Option<&Styles<'
         let paragraph_chain = styles
             .map(|s| s.chain(p.attribute("style"), sheet))
             .unwrap_or_default();
-        let alignment = alignment(&paragraph_chain);
+        let mut template = Paragraph {
+            alignment: alignment(&paragraph_chain),
+            level: list_level(p),
+            ..Paragraph::default()
+        };
+        if let Some(styles) = styles {
+            crate::apxl_list::apply(styles, &paragraph_chain, &mut template);
+        }
         let mut walker = Walker {
             styles,
             paragraph_chain,
             sheet,
-            current: Paragraph {
-                runs: Vec::new(),
-                alignment,
-            },
+            current: template.clone(),
+            template,
             out: Vec::new(),
             cache: HashMap::new(),
             link: None,
@@ -106,4 +107,11 @@ pub(crate) fn styled_paragraphs<'a>(owner: &'a Element, styles: Option<&Styles<'
         out.extend(walker.out);
     }
     out
+}
+
+/// `sf:list-level` (from 1) as a level from 0.
+fn list_level(p: &Element) -> u32 {
+    p.attribute("list-level")
+        .and_then(|l| l.parse::<u32>().ok())
+        .map_or(0, |l| l.saturating_sub(1))
 }

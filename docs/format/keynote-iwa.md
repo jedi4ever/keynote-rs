@@ -104,3 +104,13 @@ Type identifiers are `MessageInfo.type`; fields are protobuf field numbers. Refe
 | Slide node (4) field 4 = 1: the slide is skipped ("Skip Slide"); always written, 0 otherwise | private set census, counts only (6,528 of 15,406 nodes); not in the public corpus |
 | Slide node field 16 -> data reference: the slide's thumbnail (`Data/st-*.jpg`) | private set probe, counts only (374 references in 5 decks) |
 | Slide node field 8 = 1 on slides with speaker notes | corpus: dir 7-9 `notes2.key` (the 4 slides with notes) |
+
+## Lists and paragraph spacing
+
+| Fact | Source |
+| --- | --- |
+| Text storage (2001): field 5 paragraph styles, 6 paragraph levels `{1: index, 2: level from 0}`, 7 list styles `{1: index, 2: ref}`, 8 character styles, 11 links; indices in UTF-16 code units | corpus: dir 9 `list.key` (levels 0-4 on `1`, `1.1`, ... `after`) |
+| List style (2023), one entry per level: 11 label kind (0 none, 1 picture, 2 bullet, 3 number), 12 text indent, 13 label indent, 14 `{1: scale}`, 15 number format, 16 bullet text, 17 picture `{3: data ref}`, 25 tiered numbering; parent in field 1 -> 3 | corpus: dir 9 `list.key` vs libetonyek (`bullet-relative-size: 161%` = 14.1 = 1.61); keynote-parser-lib (`table_list_style`) |
+| Number format = style x 3 + punctuation: style 0 1-2-3, 1 I-II, 2 i-ii, 3 A-B, 4 a-b; punctuation 0 `1.`, 1 `(1)`, 2 `1)` (7 = `(i)`, 10 = `(A)`) | corpus: dir 9 `list.key` vs libetonyek; libetonyek's list-style reading |
+| Paragraph properties (paragraph style field 12): 1 alignment, 13 line spacing `{1: mode (0 relative), 2: amount}`, 20 space before, 21 space after (points) | corpus: dir 9 `list.key` (48 pt = libetonyek's 0.6667 in), dir 9 `notes1.key` (1.25 = `line-height: 125%`) |
+| Slide node field 4 = skipped confirmed by keynote-parser-lib (`isSkipped`) | keynote-parser-lib `parsers/ordering.py` |
