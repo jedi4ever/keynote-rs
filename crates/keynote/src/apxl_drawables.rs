@@ -3,6 +3,7 @@
 use iwork_core::Limits;
 
 use crate::apxl_geometry::{own_frame, style_frame, Ids};
+use crate::apxl_styles::Styles;
 use crate::apxl_text::{storage_block, NOT_SLIDE_TEXT};
 use crate::xml_tree::Element;
 use crate::{apxl_tables, Frame, KeynoteError, Table, TextBlock};
@@ -12,6 +13,7 @@ pub(crate) struct Context<'a, 'i> {
     pub slide: &'a Element,
     pub master: Option<&'a Element>,
     pub ids: &'i Ids<'a>,
+    pub styles: &'i Styles<'a>,
     pub limits: &'i Limits,
 }
 
@@ -51,11 +53,11 @@ impl Context<'_, '_> {
             };
             let frame = self.placeholder_frame(kind);
             let mut blocks = Vec::new();
-            framed_storages(placeholder, self.ids, frame, &mut blocks);
+            framed_storages(placeholder, self, frame, &mut blocks);
             return blocks;
         }
         let mut blocks = Vec::new();
-        framed_storages(drawable, self.ids, own_frame(drawable, self.ids), &mut blocks);
+        framed_storages(drawable, self, own_frame(drawable, self.ids), &mut blocks);
         blocks
     }
 
@@ -81,12 +83,17 @@ impl Context<'_, '_> {
 
 /// One block per `text-storage` below `element`, each framed by its nearest enclosing
 /// element with a geometry (a shape inside a group gets the shape's frame).
-fn framed_storages(element: &Element, ids: &Ids<'_>, frame: Option<Frame>, out: &mut Vec<TextBlock>) {
+fn framed_storages<'a>(
+    element: &'a Element,
+    context: &Context<'a, '_>,
+    frame: Option<Frame>,
+    out: &mut Vec<TextBlock>,
+) {
     for child in element.elements() {
         if child.name == "text-storage" {
-            out.push(storage_block(child).at(frame));
+            out.push(storage_block(child, Some(context.styles)).at(frame));
         } else if !NOT_SLIDE_TEXT.contains(&child.name.as_str()) {
-            framed_storages(child, ids, own_frame(child, ids).or(frame), out);
+            framed_storages(child, context, own_frame(child, context.ids).or(frame), out);
         }
     }
 }

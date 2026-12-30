@@ -18,11 +18,14 @@ pub(crate) fn bullet_blocks(context: &Context<'_, '_>, bullets: &Element) -> [Te
                 bullet.attribute("level"),
                 bullet.child("content").map(content_block),
             ),
-            "headline" => (bullet.attribute("depth"), Some(merge(storage_blocks(bullet)))),
+            "headline" => (
+                bullet.attribute("depth"),
+                Some(merge(storage_blocks(bullet, Some(context.styles)))),
+            ),
             _ => continue,
         };
         let target = if depth == Some("0") { &mut title } else { &mut body };
-        target.extend(paragraphs.into_iter().flat_map(|b| b.paragraphs));
+        target.extend(paragraphs.into_iter().flat_map(|b| b.styled));
     }
     let keynote_1 = bullets.elements().any(|b| b.name == "bullet");
     let frame = |kind_1: &str, kind_2: &str| {
@@ -33,13 +36,13 @@ pub(crate) fn bullet_blocks(context: &Context<'_, '_>, bullets: &Element) -> [Te
         }
     };
     [
-        TextBlock::from_paragraphs(title).at(frame("title", "title-placeholder")),
-        TextBlock::from_paragraphs(body).at(frame("body", "body-placeholder")),
+        TextBlock::from_styled(title).at(frame("title", "title-placeholder")),
+        TextBlock::from_styled(body).at(frame("body", "body-placeholder")),
     ]
 }
 
 fn merge(blocks: Vec<TextBlock>) -> TextBlock {
-    TextBlock::from_paragraphs(blocks.into_iter().flat_map(|b| b.paragraphs))
+    TextBlock::from_styled(blocks.into_iter().flat_map(|b| b.styled).collect())
 }
 
 /// Keynote 1: the slide's `drawables/title` (or `body`) frame, else the master's.

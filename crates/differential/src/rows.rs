@@ -15,6 +15,7 @@ pub(crate) struct Rows {
     comments: Vec<comment_compare::CommentRow>,
     masters: Vec<(String, PathBuf, bool, Option<String>)>,
     geometry: Vec<(String, PathBuf, geometry_compare::Verdict, Option<String>)>,
+    styles: Vec<(String, PathBuf, bool, Option<String>)>,
 }
 
 impl Rows {
@@ -74,6 +75,10 @@ impl Rows {
                 });
             }
         }
+        if let Some(theirs) = crate::oracle_styles::oracle_styles(path) {
+            let (same, example) = crate::style_compare::compare_deck(deck.slides(), &theirs);
+            self.styles.push((folder.clone(), file.clone(), same, example));
+        }
         if let Some(theirs) = oracle_geometry::oracle_geometry(path) {
             let (verdict, example) = geometry_compare::compare_deck(deck, &theirs);
             self.geometry.push((folder, file, verdict, example));
@@ -123,6 +128,12 @@ impl Rows {
                 report::write_geometry(Path::new("reports/geometry.md"), &self.geometry),
                 same_geometry,
                 "geometry",
+            ),
+            (
+                "style",
+                report::write_styles(Path::new("reports/styles.md"), &self.styles),
+                self.styles.iter().filter(|r| r.2).count(),
+                "styles",
             ),
         ];
         let mut ok = true;

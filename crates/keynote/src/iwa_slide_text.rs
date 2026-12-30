@@ -41,7 +41,10 @@ fn payload(store: &ObjectStore, id: u64, type_id: u32) -> Option<Message<'_>> {
 
 fn storage_text(store: &ObjectStore, id: u64) -> Option<TextBlock> {
     let storage = payload(store, id, STORAGE_TYPE)?;
-    Some(TextBlock::from_stored_text(storage.string(STORAGE_TEXT_FIELD)?))
+    let text = storage.string(STORAGE_TEXT_FIELD)?;
+    Some(TextBlock::from_styled(crate::iwa_text_style::styled_paragraphs(
+        store, &storage, text,
+    )))
 }
 
 /// What a slide holds: text blocks, note paragraphs and tables.

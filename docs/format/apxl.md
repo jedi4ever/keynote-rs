@@ -40,3 +40,15 @@
 | Keynote 2-5 objects: `sf:geometry` with `sf:size sfa:w sfa:h` and `sf:position sfa:x sfa:y`, or `sf:geometry-ref` to one elsewhere | corpus: dir 4 `shape-text.key`, dir 2 `table-format.key` |
 | Placeholders: the frame is in the placeholder style (`sf:style/sf:placeholder-style-ref` -> style -> property map: a `geometry` property wrapping a `geometry`; parents via `parent-ref`), slide before master; only then own geometry. Keynote 2-4 slides carry a dummy 100 x 100 geometry at the origin on placeholders | corpus: dir 2-5 `bullets.key`, `styles.key` (libetonyek frames = master style geometry) |
 | Reading frames this way matches libetonyek's text-object and table frames for 160/162 XML decks | `reports/geometry.md` |
+
+## Text styles
+
+| Fact | Source |
+| --- | --- |
+| `sf:p sf:style` names a paragraph style, `sf:span sf:style` a character style; `sf:link href` wraps link text | corpus: dir 4 `text-format2.key`, `text-long.key` |
+| A style's parent is `sf:parent-ident`, looked up in the style's stylesheet and then the stylesheet's parents (`sf:parent-ref`); masters and slides each have a stylesheet | corpus: dir 3 `text-box.key` (slide sheet 15 -> master sheet 10 -> theme sheet 0) |
+| A style may name a parent with its own ident: it refines the same-named style of the *parent* stylesheet | corpus: dir 3 `text-box.key` `SFWPParagraphStyle-58` |
+| Styles outside any stylesheet (inline in a text storage) resolve parents in the storage's `sf:stylesheet-ref` | corpus: dir 3 `text-box.key` `SFWPParagraphStyle-294` |
+| Properties live in `sf:property-map/NAME/value`: `fontName` (`sf:string`), `fontSize`, `bold`, `italic`, `alignment` (0 left, 1 right, 2 centre, 3 justified, 4 natural) (`sf:number`), `fontColor` (`sf:color` r g b a, or w a) | corpus: dir 2-5 `text-format.key` |
+| An empty property element (`<sf:bold/>`, `<sf:fontColor/>`) stops inheritance: the value is unset, not the parent's | corpus: dir 4 `text-format2.key` slide 3, dir 4 `styles.key` (libetonyek prints no bold / no colour) |
+| Reading styles this way matches libetonyek's spans and alignment for 160 of 162 Keynote 2-5 decks; Keynote 1 (`text-attributes`, master bullet styles) is not read yet | `reports/styles.md` |

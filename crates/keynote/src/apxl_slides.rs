@@ -6,6 +6,7 @@ use crate::apxl_bullets::bullet_blocks;
 use crate::apxl_drawables::Context;
 use crate::apxl_geometry::{attribute_frame, Ids};
 use crate::apxl_masters::Masters;
+use crate::apxl_styles::Styles;
 use crate::apxl_text::{content_block, notes_paragraphs, storage_blocks_all, NOT_SLIDE_TEXT};
 use crate::deck_parts::DeckParts;
 use crate::xml_tree::{self, Element};
@@ -16,6 +17,7 @@ use crate::{Comment, KeynoteError, Size, Slide, SlideRef};
 pub(crate) fn slides(xml: &[u8], limits: &Limits) -> Result<DeckParts, KeynoteError> {
     let root = xml_tree::parse(xml)?;
     let ids = Ids::build(&root);
+    let styles = Styles::build(&root);
     let masters = Masters::read(&root);
     let size = |s: &Element| Size::checked(s.attribute("w")?.parse().ok()?, s.attribute("h")?.parse().ok()?);
     let slide_size = root.child("size").and_then(size).or_else(|| {
@@ -30,6 +32,7 @@ pub(crate) fn slides(xml: &[u8], limits: &Limits) -> Result<DeckParts, KeynoteEr
                 slide,
                 master: master.and_then(|m| masters.element(m)),
                 ids: &ids,
+                styles: &styles,
                 limits,
             };
             slides.push(read_slide(index, &context, master)?);

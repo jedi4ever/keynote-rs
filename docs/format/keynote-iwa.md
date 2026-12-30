@@ -63,3 +63,13 @@ Type identifiers are `MessageInfo.type`; fields are protobuf field numbers. Refe
 | Table (6000) and group (3008): field 1 is the drawable, its field 1 the geometry | corpus: dir 8 `group_complex.key` |
 | Group children are positioned relative to the group | corpus: dir 8 `group_complex.key` (offset 40.2, 32.6 matches libetonyek) |
 | Text boxes that grow with their text store a zero size; libetonyek estimates the size from the text and centres it on the stored point | corpus: dir 7 `macwrite.key`, dir 8 `test_alignement.key` |
+
+## Text styles
+
+| Fact | Source |
+| --- | --- |
+| Storage (2001) attribute tables `{1: {1: UTF-16 index, 2: object ref}}*`: field 5 paragraph styles, 8 character styles, 11 hyperlinks; an entry without a ref ends the previous one | corpus: dir 7 `macwrite.key` #85462 |
+| Paragraph style 2022, character style 2021: field 1 -> field 3 parent ref; field 11 character properties {1 bold, 2 italic, 3 size float, 5 font name, 7 colour}; field 12 paragraph properties {1 alignment, 0 left 1 right 2 centre 3 justified 4 natural} | corpus: dir 9 `text-format.key`; cupertino-files sections 7-8 |
+| Colour: {1: model, 3 r, 4 g, 5 b, 6 a floats} | corpus: dir 9 `text-format.key` (0.5124, 0.0651, 0 = libetonyek #821000) |
+| Hyperlink 2032: field 2 URL | corpus: dir 7 `macwrite.key` #91224 |
+| Character properties: character style chain first, then the paragraph style chain | libetonyek output: 123/123 IWA decks match |

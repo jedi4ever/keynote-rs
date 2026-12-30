@@ -47,8 +47,11 @@ pub struct Comment {
 /// paragraph is U+2028; object anchors (U+FFFC) are removed and empty paragraphs dropped.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct TextBlock {
-    /// Paragraphs in order.
+    /// Paragraphs in order, as plain text.
     pub paragraphs: Vec<String>,
+    /// The same paragraphs with runs and styles (Keynote 6+ so far; one unstyled run per
+    /// paragraph elsewhere).
+    pub styled: Vec<crate::Paragraph>,
     /// Where the object sits on the slide, when known.
     pub frame: Option<crate::Frame>,
 }
@@ -61,13 +64,31 @@ impl TextBlock {
 
     /// Cleans paragraphs: drops U+FFFC and paragraphs that are empty or only whitespace.
     pub(crate) fn from_paragraphs(paragraphs: impl IntoIterator<Item = String>) -> Self {
-        let paragraphs = paragraphs
-            .into_iter()
-            .map(|p| p.replace('\u{fffc}', ""))
-            .filter(|p| !p.trim().is_empty())
-            .collect();
+        let unstyled = |text: String| crate::Paragraph {
+            runs: vec![crate::Run {
+                text,
+                style: crate::CharStyle::default(),
+                link: None,
+            }],
+            alignment: None,
+        };
+        Self::from_styled(paragraphs.into_iter().map(unstyled).collect())
+    }
+
+    /// From styled paragraphs: object anchors and empty paragraphs are dropped.
+    pub(crate) fn from_styled(styled: Vec<crate::Paragraph>) -> Self {
+        let mut styled = styled;
+        for paragraph in &mut styled {
+            for run in &mut paragraph.runs {
+                run.text.retain(|c| c != '\u{fffc}');
+            }
+            paragraph.runs.retain(|r| !r.text.is_empty());
+        }
+        styled.retain(|p| !p.text().trim().is_empty());
+        let paragraphs = styled.iter().map(crate::Paragraph::text).collect();
         Self {
             paragraphs,
+            styled,
             frame: None,
         }
     }

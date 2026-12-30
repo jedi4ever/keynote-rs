@@ -3,6 +3,7 @@
 mod dump;
 mod help;
 mod info;
+mod styles;
 mod table;
 mod text;
 

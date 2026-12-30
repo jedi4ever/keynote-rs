@@ -5,17 +5,20 @@ use crate::Failure;
 
 /// Prints every slide as `--- slide N ---`, its text blocks (one paragraph per line, a blank
 /// line between blocks), with `--notes` its speaker notes after `notes:`, and with
-/// `--comments` each comment after `comment:` or `comment (AUTHOR):`.
+/// `--comments` each comment after `comment:` or `comment (AUTHOR):`. `--frames` prints
+/// each block's frame, `--styles` each paragraph's runs with their styles.
 pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
     let mut notes = false;
     let mut comments = false;
     let mut frames = false;
+    let mut styles = false;
     let mut path = None;
     for arg in args {
         match arg.as_str() {
             "--notes" => notes = true,
             "--comments" => comments = true,
             "--frames" => frames = true,
+            "--styles" => styles = true,
             flag if flag.starts_with('-') => return Err(Failure::Usage(format!("unknown option `{flag}`"))),
             file if path.is_none() => path = Some(Path::new(file)),
             _ => return Err(Failure::Usage("`kn text` takes one FILE".into())),
@@ -39,8 +42,14 @@ pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
             if let (true, Some(f)) = (frames, block.frame) {
                 writeln!(out, "[frame {} {} {} {}]", f.x, f.y, f.width, f.height)?;
             }
-            for paragraph in &block.paragraphs {
-                writeln!(out, "{}", paragraph.replace('\u{2028}', "\n"))?;
+            if styles {
+                for paragraph in &block.styled {
+                    writeln!(out, "{}", crate::styles::describe(paragraph))?;
+                }
+            } else {
+                for paragraph in &block.paragraphs {
+                    writeln!(out, "{}", paragraph.replace('\u{2028}', "\n"))?;
+                }
             }
         }
         if notes && !slide.notes.is_empty() {

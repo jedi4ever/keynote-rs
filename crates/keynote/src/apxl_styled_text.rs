@@ -1,0 +1,109 @@
+//! Styled paragraphs of a Keynote 2-5 text body: `sf:p sf:style` (paragraph style) holding
+//! character data and `sf:span sf:style` (character style); `sf:tab`, `sf:lnbr`/`sf:crbr`
+//! (line break, U+2028) and `sf:br` (paragraph break). Character data is kept as is,
+//! including indentation whitespace between elements.
+
+use std::collections::HashMap;
+
+use crate::apxl_styles::{alignment, char_style, Styles};
+use crate::xml_tree::{Element, Node};
+use crate::{CharStyle, Paragraph};
+
+struct Walker<'s, 'a> {
+    styles: Option<&'s Styles<'a>>,
+    paragraph_chain: Vec<&'a Element>,
+    sheet: Option<&'a Element>,
+    current: Paragraph,
+    out: Vec<Paragraph>,
+    cache: HashMap<Option<&'a str>, CharStyle>,
+    link: Option<&'a str>,
+}
+
+impl<'a> Walker<'_, 'a> {
+    fn style(&mut self, span: Option<&'a str>) -> CharStyle {
+        let Some(styles) = self.styles else {
+            return CharStyle::default();
+        };
+        let chain = &self.paragraph_chain;
+        let sheet = self.sheet;
+        self.cache
+            .entry(span)
+            .or_insert_with(|| {
+                let mut full = styles.chain(span, sheet);
+                full.extend(chain.iter().copied());
+                char_style(&full)
+            })
+            .clone()
+    }
+
+    fn push(&mut self, text: &str, span: Option<&'a str>) {
+        let style = self.style(span);
+        self.current.push(text, style, self.link);
+    }
+
+    fn walk(&mut self, element: &'a Element, span: Option<&'a str>) {
+        for node in &element.children {
+            match node {
+                Node::Text(text) => self.push(text, span),
+                Node::Element(child) => match child.name.as_str() {
+                    "tab" => self.push("\t", span),
+                    "lnbr" | "crbr" => self.push("\u{2028}", span),
+                    "br" => self.finish(),
+                    "span" => self.walk(child, child.attribute("style").or(span)),
+                    "link" => {
+                        let outer = self.link.replace(child.attribute("href").unwrap_or(""));
+                        self.walk(child, span);
+                        self.link = outer;
+                    }
+                    _ => self.walk(child, span),
+                },
+            }
+        }
+    }
+
+    fn finish(&mut self) {
+        let alignment = self.current.alignment;
+        let done = std::mem::replace(
+            &mut self.current,
+            Paragraph {
+                runs: Vec::new(),
+                alignment,
+            },
+        );
+        self.out.push(done);
+    }
+}
+
+/// The paragraphs of the `text-body` child of `owner`; unstyled without `styles`.
+pub(crate) fn styled_paragraphs<'a>(owner: &'a Element, styles: Option<&Styles<'a>>) -> Vec<Paragraph> {
+    let mut elements = Vec::new();
+    if let Some(body) = owner.child("text-body") {
+        body.find_all("p", &mut elements);
+    }
+    let sheet = owner
+        .child("stylesheet-ref")
+        .and_then(|r| styles?.sheet(r.attribute("IDREF")?));
+    let mut out = Vec::new();
+    for p in elements {
+        let paragraph_chain = styles
+            .map(|s| s.chain(p.attribute("style"), sheet))
+            .unwrap_or_default();
+        let alignment = alignment(&paragraph_chain);
+        let mut walker = Walker {
+            styles,
+            paragraph_chain,
+            sheet,
+            current: Paragraph {
+                runs: Vec::new(),
+                alignment,
+            },
+            out: Vec::new(),
+            cache: HashMap::new(),
+            link: None,
+        };
+        walker.walk(p, None);
+        walker.finish();
+        out.extend(walker.out);
+    }
+    out
+}

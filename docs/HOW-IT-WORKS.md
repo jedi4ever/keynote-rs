@@ -22,7 +22,8 @@
 8. Comments: sticky notes (XML) and type-2014 drawables with authors (IWA).
 9. Masters: named master slides and each slide's master, for all generations.
 10. Geometry: slide size and object frames in points (ADR 0011).
-11. `make differential` compares slide count, slide text, tables, comments, masters and
-    geometry with libetonyek's `.raw` traces.
+11. Text styles: paragraphs of runs with resolved character styles (ADR 0012).
+12. `make differential` compares slide count, slide text, tables, comments, masters,
+    geometry and styles with libetonyek's `.raw` traces.
 
 Limits: every size read from a file is checked against `Limits` before allocating.

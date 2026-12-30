@@ -28,6 +28,7 @@ make differential      # compare with libetonyek's output
 cargo build --release
 target/release/kn info talk.key
 target/release/kn text --notes --comments --frames talk.key
+target/release/kn text --styles talk.key
 target/release/kn table talk.key
 target/release/kn dump --fields talk.key
 ```
@@ -55,6 +56,8 @@ target/release/kn dump --fields talk.key
     4 are Keynote 3 comments and an old trace, which libetonyek does not print;
   - each slide's master equal for **284/286** files ([report](reports/masters.md)); the other 2
     are an old trace and a libetonyek slide-order bug on nested Keynote 6 slides;
+  - text styles (font, size, bold, italic, colour, alignment) of every run equal for
+    **284/286** files ([report](reports/styles.md)); Keynote 1 styles are not read yet;
   - slide size and the frames of text objects and tables equal for **283/286** files
     ([report](reports/geometry.md)): 1 libetonyek integer-size quirk, 2 auto-sizing text boxes
     whose size libetonyek estimates from the text.

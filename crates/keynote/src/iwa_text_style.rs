@@ -1,0 +1,142 @@
+//! Styled paragraphs of a Keynote 6+ text storage (cupertino sections 7-8; facts in
+//! `docs/format/keynote-iwa.md`, "Text styles").
+
+use iwork_core::protobuf::Message;
+use iwork_core::ObjectStore;
+
+use crate::{Alignment, CharStyle, Color, Paragraph};
+
+const PARAGRAPH_STYLE_TYPE: u32 = 2022;
+const CHARACTER_STYLE_TYPE: u32 = 2021;
+const HYPERLINK_TYPE: u32 = 2032;
+const MAX_PARENTS: usize = 32;
+
+/// `ObjectAttributeTable` entries `(UTF-16 index, object)`, in order.
+fn table(storage: &Message<'_>, field: u32) -> Vec<(usize, Option<u64>)> {
+    let Some(table) = storage.message(field) else {
+        return Vec::new();
+    };
+    let entries = table.repeated_messages(1).filter_map(|e| {
+        let index = usize::try_from(e.varint(1)?).ok()?;
+        Some((index, e.message(2).and_then(|r| r.varint(1))))
+    });
+    entries.collect()
+}
+
+/// A style and its parents (style field 1 `super`, its field 3 `parent`).
+fn chain(store: &ObjectStore, id: Option<u64>, type_id: u32) -> Vec<Message<'_>> {
+    let mut out = Vec::new();
+    let mut next = id;
+    while let Some(id) = next.filter(|_| out.len() < MAX_PARENTS) {
+        let Some(style) = store
+            .get(id)
+            .filter(|o| o.type_id() == Some(type_id))
+            .and_then(|o| o.message(0))
+        else {
+            break;
+        };
+        next = style
+            .message(1)
+            .and_then(|s| s.message(3))
+            .and_then(|r| r.varint(1));
+        out.push(style);
+    }
+    out
+}
+
+fn color(message: &Message<'_>) -> Option<Color> {
+    let channel = |field: u32| message.float(field).map(f64::from);
+    Some(Color {
+        red: channel(3)?,
+        green: channel(4)?,
+        blue: channel(5)?,
+        alpha: channel(6).unwrap_or(1.0),
+    })
+}
+
+/// Fills unset properties of `style` from character properties (style field 11).
+fn fill(style: &mut CharStyle, styles: &[Message<'_>]) {
+    for props in styles.iter().filter_map(|s| s.message(11)) {
+        style.bold = style.bold.or_else(|| props.varint(1).map(|v| v != 0));
+        style.italic = style.italic.or_else(|| props.varint(2).map(|v| v != 0));
+        style.size = style.size.or_else(|| props.float(3).map(f64::from));
+        style.font = style.font.take().or_else(|| props.string(5).map(str::to_owned));
+        style.color = style.color.or_else(|| props.message(7).as_ref().and_then(color));
+    }
+}
+
+fn alignment(styles: &[Message<'_>]) -> Option<Alignment> {
+    let value = styles.iter().find_map(|s| s.message(12)?.varint(1))?;
+    Some(match value {
+        0 => Alignment::Left,
+        1 => Alignment::Right,
+        2 => Alignment::Center,
+        3 => Alignment::Justified,
+        _ => Alignment::Natural,
+    })
+}
+
+/// The entry in effect at `index`: the last one at or before it (carry-forward for
+/// paragraph tables skips entries without an object).
+fn at(entries: &[(usize, Option<u64>)], index: usize, carry: bool) -> Option<u64> {
+    let before = entries.iter().take_while(|(i, _)| *i <= index);
+    if carry {
+        before.filter_map(|(_, o)| *o).last()
+    } else {
+        before.last().and_then(|(_, o)| *o)
+    }
+}
+
+/// Paragraphs (split at `\n` and U+2029) with runs split at character-style boundaries.
+/// Object anchors (U+FFFC) are dropped.
+pub(crate) fn styled_paragraphs(store: &ObjectStore, storage: &Message<'_>, text: &str) -> Vec<Paragraph> {
+    let paragraph_styles = table(storage, 5);
+    let char_styles = table(storage, 8);
+    let links = table(storage, 11);
+    let url = |id: Option<u64>| {
+        let link = store
+            .get(id?)
+            .filter(|o| o.type_id() == Some(HYPERLINK_TYPE))?
+            .message(0)?;
+        link.string(2).map(str::to_owned)
+    };
+    let mut paragraphs = Vec::new();
+    let mut current: Option<(Paragraph, Vec<Message<'_>>)> = None;
+    let mut index = 0usize; // UTF-16 code units, like the tables
+    let mut buffer = [0u16; 2];
+    let mut cached: Option<(Option<u64>, CharStyle)> = None;
+    for c in text.chars() {
+        let (paragraph, para_chain) = current.get_or_insert_with(|| {
+            let chain = chain(store, at(&paragraph_styles, index, true), PARAGRAPH_STYLE_TYPE);
+            (
+                Paragraph {
+                    runs: Vec::new(),
+                    alignment: alignment(&chain),
+                },
+                chain,
+            )
+        });
+        if c == '\n' || c == '\u{2029}' {
+            paragraphs.push(std::mem::take(paragraph));
+            current = None;
+            cached = None; // the paragraph style (part of every run's style) may change
+        } else if c != '\u{fffc}' {
+            let char_style = at(&char_styles, index, false);
+            let style = match &cached {
+                Some((id, style)) if *id == char_style => style.clone(),
+                _ => {
+                    let mut style = CharStyle::default();
+                    fill(&mut style, &chain(store, char_style, CHARACTER_STYLE_TYPE));
+                    fill(&mut style, para_chain);
+                    cached = Some((char_style, style.clone()));
+                    style
+                }
+            };
+            let link = url(at(&links, index, false));
+            paragraph.push(c.encode_utf8(&mut [0; 4]), style, link.as_deref());
+        }
+        index += c.encode_utf16(&mut buffer).len();
+    }
+    paragraphs.extend(current.map(|(p, _)| p));
+    paragraphs
+}
