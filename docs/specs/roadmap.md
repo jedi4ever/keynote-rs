@@ -39,3 +39,11 @@ Spikes, riskiest first; each gets a README with a verdict before anything is bui
   and export at all? Curiosity only, not a gate (translated graphics).
 - [ ] S6 Keynote 1-3 on Mac OS X 10.4 under `qemu-system-ppc`, Keynote '09 on 10.6 under KVM:
   scripted export of the corpus decks of their own generation.
+
+## Viewer and output todo
+
+- [ ] Marp view: the deck as Marp Markdown (`---` per slide, front matter with size and
+  theme, background pictures as `![bg]`, notes as `<!-- -->` comments), with preview/source
+  like the Markdown view and a download link; `kn md --marp` for the same text.
+- [ ] Shapes: fills, borders, shadows, opacity (the coloured boxes behind labels).
+- [ ] Text box layout for Keynote 2-5 (vertical alignment, shrink to fit, insets).
