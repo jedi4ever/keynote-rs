@@ -151,6 +151,18 @@
       if (video.dataset.loop) { video.currentTime = start; video.play().catch(() => {}); }
     });
   }
+  /* A movie may hang over the slide's edge: put its play button in the middle of the part
+     that shows (layout units, so the slide's scaling does not matter). */
+  function centreOnVisible(button, box, slide) {
+    if (!slide || box.offsetParent !== slide) return;
+    const middle = (start, size, limit) => {
+      const from = Math.max(0, start), to = Math.min(limit, start + size);
+      return to > from ? (from + to) / 2 - start : size / 2;
+    };
+    button.style.left = middle(box.offsetLeft, box.offsetWidth, slide.offsetWidth) + 'px';
+    button.style.top = middle(box.offsetTop, box.offsetHeight, slide.offsetHeight) + 'px';
+  }
+
   /* Slide view: a Keynote-style play button over each movie's poster instead of the
      browser's controls; the controls come back once it plays. */
   for (const video of document.querySelectorAll('.slide video')) {
@@ -160,6 +172,7 @@
     button.type = 'button';
     button.setAttribute('aria-label', 'Play movie');
     video.parentElement.appendChild(button);
+    centreOnVisible(button, video.parentElement, video.closest('.slide'));
     const start = (event) => {
       event.stopPropagation();
       video.controls = true;
