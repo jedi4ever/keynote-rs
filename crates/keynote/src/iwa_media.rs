@@ -41,6 +41,10 @@ impl DataMap {
         Self(map)
     }
 
+    pub(crate) fn by_id(&self, id: u64) -> Option<String> {
+        self.0.get(&id).cloned()
+    }
+
     pub(crate) fn entry(&self, message: &Message<'_>, field: u32) -> Option<String> {
         self.0.get(&message.message(field)?.varint(1)?).cloned()
     }

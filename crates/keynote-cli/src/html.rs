@@ -29,12 +29,7 @@ pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
     let mut deck = crate::open(path)?;
     let media_dir = dir.join("media");
     std::fs::create_dir_all(&media_dir)?;
-    let entries: Vec<String> = deck
-        .slides()
-        .iter()
-        .flat_map(|s| s.media.iter())
-        .flat_map(|m| m.entry.iter().chain(m.poster.iter()).cloned())
-        .collect();
+    let entries = keynote_render::used_entries(&deck);
     let mut written = 0;
     for entry in &entries {
         let target = media_dir.join(safe_name(entry));

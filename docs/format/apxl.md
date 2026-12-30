@@ -63,3 +63,9 @@
 | Movies: `sf:movie-media/sf:self-contained-movie/sf:main-movie sf:path`, still in `sf:poster-image`; attributes `sf:looping`, `sf:start-time`, `sf:end-time`, `sf:volume` | corpus: dir 4 `media.key` |
 | Data is referenced by `*-ref sfa:IDREF` anywhere (`sf:data-ref`, `sf:unfiltered-ref`) | corpus: dir 2 `media.key`, dir 4 `images.key` |
 | Group children: Keynote 2 (`key:version` 2004102100) stores slide coordinates, Keynote 3 on (2005112100 and later) coordinates relative to the group | corpus: dir 2 vs dir 3 `media.key` slide 2 |
+
+## Thumbnails
+
+| Fact | Source |
+| --- | --- |
+| Keynote 2-5: `key:slide/key:thumbnails/key:binary/sf:data sf:path` (`thumbs/stN.jpg`, about 60 x 45) | corpus: dir 5 `images.key` |

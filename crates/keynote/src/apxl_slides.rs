@@ -93,6 +93,10 @@ fn read_slide(index: usize, context: &Context<'_, '_>, master: Option<usize>) ->
         comments: comments(slide),
         master,
         skipped: false,
+        // `key:thumbnails/key:binary/sf:data sf:path` (Keynote 2-5).
+        thumbnail: slide
+            .child("thumbnails")
+            .and_then(|t| crate::apxl_media::data_path(t, context.ids)),
     })
 }
 

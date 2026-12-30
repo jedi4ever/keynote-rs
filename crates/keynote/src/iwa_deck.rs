@@ -30,7 +30,7 @@ pub(crate) fn slides(
         });
     }
     let mut slides = Vec::new();
-    let skipped = iwa_slide_tree::skipped_slides(store);
+    let (skipped, thumbnails) = iwa_slide_tree::slide_flags(store);
     for reference in iwa_slide_tree::slide_order(store) {
         let Some(id) = object_id(reference) else {
             continue;
@@ -54,6 +54,7 @@ pub(crate) fn slides(
             comments: content.comments,
             master,
             skipped: skipped.contains(&id),
+            thumbnail: thumbnails.get(&id).and_then(|d| data.by_id(*d)),
         });
     }
     let slide_size = iwa_slide_tree::slide_size(store);

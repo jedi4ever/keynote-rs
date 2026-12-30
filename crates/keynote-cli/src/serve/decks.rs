@@ -1,11 +1,11 @@
 //! The decks under the served folder, addressed by their path relative to it, and a small
 //! cache of opened decks (opening reads every object, so pages and media reuse them).
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use keynote::{Fill, Presentation};
+use keynote::Presentation;
 
 const CACHE: usize = 6;
 const MAX_DEPTH: usize = 16;
@@ -63,29 +63,6 @@ impl Decks {
         cache.insert(relative.to_owned(), Arc::clone(&deck));
         Some(deck)
     }
-}
-
-/// Package entries the rendered page may load: slide and master pictures, movies and
-/// posters, and background pictures.
-pub(crate) fn served_entries(deck: &Presentation) -> HashSet<String> {
-    let mut entries = HashSet::new();
-    let media = deck
-        .slides()
-        .iter()
-        .flat_map(|s| s.media.iter())
-        .chain(deck.masters().iter().flat_map(|m| m.media.iter()));
-    for item in media {
-        entries.extend(item.entry.iter().chain(item.poster.iter()).cloned());
-    }
-    for slide in deck.slides() {
-        if let Some(Fill::Image {
-            entry: Some(entry), ..
-        }) = &slide.background
-        {
-            entries.insert(entry.clone());
-        }
-    }
-    entries
 }
 
 fn find(dir: &Path, out: &mut Vec<PathBuf>, depth: usize) {

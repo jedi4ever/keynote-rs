@@ -42,7 +42,7 @@ pub(crate) fn read_request(stream: &TcpStream) -> Option<Request> {
 
 /// Security headers on every response: no scripts, nothing from elsewhere but links.
 const HEADERS: &str = "Content-Security-Policy: default-src 'none'; script-src 'self'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'\r\n\
-X-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n";
+X-Content-Type-Options: nosniff\r\nCache-Control: no-cache\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n";
 
 pub(crate) fn respond(
     stream: &mut TcpStream,

@@ -86,7 +86,14 @@ fn iwa_images_resolve_data_through_metadata_and_keep_their_mask() {
         2,
         ProtoWriter::new().message(3, ProtoWriter::new().message(2, &reference(3))),
     );
-    add(3, 4, ProtoWriter::new().message(2, &reference(10)));
+    // The slide node's field 16 is the slide's thumbnail (data id 132).
+    add(
+        3,
+        4,
+        ProtoWriter::new()
+            .message(2, &reference(10))
+            .message(16, &reference(132)),
+    );
     add(
         10,
         5,
@@ -122,6 +129,7 @@ fn iwa_images_resolve_data_through_metadata_and_keep_their_mask() {
         (129, "pic.jpg", "pic-129.jpg"),
         (130, "poster.png", "poster-130.png"),
         (131, "clip.mov", "clip-131.mov"),
+        (132, "st-a.jpg", "st-a-132.jpg"),
     ] {
         let mut entry = ProtoWriter::new();
         entry.varint(1, id).string(3, name).string(4, stored);
@@ -134,6 +142,7 @@ fn iwa_images_resolve_data_through_metadata_and_keep_their_mask() {
             ("Data/pic-129.jpg", b"jpg"),
             ("Data/poster-130.png", b"png"),
             ("Data/clip-131.mov", b"mov"),
+            ("Data/st-a-132.jpg", b"thumb"),
         ],
         false,
     );
@@ -146,4 +155,5 @@ fn iwa_images_resolve_data_through_metadata_and_keep_their_mask() {
         (MediaKind::Movie, Some("Data/poster-130.png"))
     );
     assert_eq!(media[1].entry.as_deref(), Some("Data/clip-131.mov"));
+    assert_eq!(deck.slides()[0].thumbnail.as_deref(), Some("Data/st-a-132.jpg"));
 }

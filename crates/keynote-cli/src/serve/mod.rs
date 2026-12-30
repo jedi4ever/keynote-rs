@@ -17,8 +17,9 @@ use std::sync::Arc;
 use keynote::mime_type;
 
 use crate::Failure;
-use decks::{served_entries, Decks};
+use decks::Decks;
 use http::{decode, read_request, respond, respond_ranged};
+use keynote_render::used_entries;
 
 const MAX_CONNECTIONS: usize = 16;
 const HTML: &str = "text/html; charset=utf-8";
@@ -100,7 +101,7 @@ fn handle(mut stream: TcpStream, decks: &Decks) -> std::io::Result<()> {
         let bytes = entry.as_deref().and_then(|entry| {
             let deck = decks.open(&relative)?;
             let mut deck = deck.lock().ok()?;
-            if !served_entries(&deck).contains(entry) {
+            if !used_entries(&deck).contains(entry) {
                 return None;
             }
             deck.read_entry(entry).ok()

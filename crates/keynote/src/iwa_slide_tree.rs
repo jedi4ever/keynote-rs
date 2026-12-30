@@ -1,6 +1,6 @@
 //! Slide order of Keynote 6+ files (facts: `docs/format/keynote-iwa.md`).
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use iwork_core::protobuf::Message;
 use iwork_core::ObjectStore;
@@ -22,6 +22,7 @@ const TREE_NODE_LIST_FIELD: u32 = 2;
 const NODE_CHILD_FIELD: u32 = 1;
 const NODE_SLIDE_FIELD: u32 = 2;
 const NODE_SKIPPED_FIELD: u32 = 4;
+const NODE_THUMBNAIL_FIELD: u32 = 16;
 const MAX_TREE_DEPTH: usize = 64;
 
 /// The slides in presentation order: document -> show -> slide tree. Newer files list the
@@ -31,9 +32,11 @@ pub(crate) fn slide_order(store: &ObjectStore) -> Vec<SlideRef> {
     walk_slides(store).slides
 }
 
-/// The slides marked skipped (hidden) in the show: slide node field 4 is 1.
-pub(crate) fn skipped_slides(store: &ObjectStore) -> HashSet<u64> {
-    walk_slides(store).skipped
+/// Per slide: whether it is skipped (slide node field 4 is 1) and the data id of its
+/// thumbnail (slide node field 16 -> data reference).
+pub(crate) fn slide_flags(store: &ObjectStore) -> (HashSet<u64>, HashMap<u64, u64>) {
+    let walk = walk_slides(store);
+    (walk.skipped, walk.thumbnails)
 }
 
 fn walk_slides(store: &ObjectStore) -> Walk<'_> {
@@ -43,6 +46,7 @@ fn walk_slides(store: &ObjectStore) -> Walk<'_> {
             seen: HashSet::new(),
             slides: Vec::new(),
             skipped: HashSet::new(),
+            thumbnails: HashMap::new(),
         };
     };
     let mut walk = Walk {
@@ -50,6 +54,7 @@ fn walk_slides(store: &ObjectStore) -> Walk<'_> {
         seen: HashSet::new(),
         slides: Vec::new(),
         skipped: HashSet::new(),
+        thumbnails: HashMap::new(),
     };
     let flat = tree
         .repeated_messages(TREE_NODE_LIST_FIELD)
@@ -87,6 +92,7 @@ pub(crate) fn master_order(store: &ObjectStore) -> Vec<SlideRef> {
         seen: HashSet::new(),
         slides: Vec::new(),
         skipped: HashSet::new(),
+        thumbnails: HashMap::new(),
     };
     let nodes: Vec<u64> = theme
         .repeated_messages(THEME_MASTER_NODES_FIELD)
@@ -125,6 +131,7 @@ struct Walk<'s> {
     seen: HashSet<u64>,
     slides: Vec<SlideRef>,
     skipped: HashSet<u64>,
+    thumbnails: HashMap<u64, u64>,
 }
 
 impl Walk<'_> {
@@ -151,6 +158,9 @@ impl Walk<'_> {
                 self.slides.push(SlideRef::Object(slide));
                 if node.varint(NODE_SKIPPED_FIELD) == Some(1) {
                     self.skipped.insert(slide);
+                }
+                if let Some(data) = node.message(NODE_THUMBNAIL_FIELD).and_then(|r| r.varint(1)) {
+                    self.thumbnails.insert(slide, data);
                 }
             }
         }

@@ -4,6 +4,7 @@
 //! per point), its objects absolutely positioned at their frames. The browser wraps text,
 //! so line breaks match Keynote's only where the fonts and widths agree.
 
+mod entries;
 mod escape;
 mod fonts;
 mod html;
@@ -12,6 +13,7 @@ mod html_media;
 mod html_meta;
 mod html_table;
 
+pub use entries::used_entries;
 pub use html::{deck_html, slide_html, slides_html, STYLE};
 
 /// The viewer script: keyboard navigation, present mode, panes, playback. Serve it as

@@ -19,7 +19,7 @@ pub const STYLE: &str = "body{margin:0;background:#333;font-family:sans-serif}\
 .deck{container-type:size;height:100vh;overflow:auto;box-sizing:border-box;padding:16px 0}\
 .frame{container-type:inline-size;position:relative;margin:0 auto 24px;box-shadow:0 2px 12px #000a;overflow:hidden;\
 width:min(calc(100cqw - 32px),calc((100cqh - 32px) * var(--r)))}\
-.slide-notes,.slide-meta{display:none}\
+.slide-notes,.slide-meta,.thumb-overlay{display:none}\
 .slide{position:absolute;left:0;top:0;overflow:hidden;background:#fff;transform-origin:0 0}\
 .box{position:absolute;box-sizing:border-box;margin:0;white-space:pre-wrap;overflow-wrap:break-word}\
 .box p{margin:0}.auto{width:max-content}\
@@ -87,6 +87,13 @@ pub fn slide_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) -> Strin
     }
     slide_content(slide, url, &mut out);
     out.push_str("</section>");
+    if let Some(entry) = &slide.thumbnail {
+        let _ = write!(
+            out,
+            "<img class=\"thumb-overlay\" alt=\"\" loading=\"lazy\" src=\"{}\">",
+            escape(&url(entry))
+        );
+    }
     crate::html_meta::notes_html(slide, &mut out);
     crate::html_meta::meta_html(deck, index, url, &mut out);
     out.push_str("</div>");

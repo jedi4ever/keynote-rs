@@ -82,7 +82,7 @@ fn read<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Media> {
 
 /// The `path` of the first `data` below `element`, following `*-ref`s (`data-ref`,
 /// `unfiltered-ref`, ...).
-fn data_path<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<String> {
+pub(crate) fn data_path<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<String> {
     let mut stack = vec![element];
     let mut steps = 0;
     while let Some(e) = stack.pop() {

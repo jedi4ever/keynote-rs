@@ -29,6 +29,8 @@ pub struct Slide {
     pub master: Option<usize>,
     /// Skipped in the show (Keynote's "Skip Slide"); still in the file. Keynote 6+ so far.
     pub skipped: bool,
+    /// Keynote's own small picture of the slide (a package entry), when stored.
+    pub thumbnail: Option<String>,
 }
 
 /// A master slide (a layout slides are based on).

@@ -18,6 +18,8 @@
   for (const pane of panes) body.classList.toggle('no-' + pane, !remember.get(pane, pane !== 'notes' && pane !== 'skipped'));
   let recentre = () => {};
   /* Toggling a pane resizes the slides: keep the current one in view. */
+  body.classList.toggle('grid', remember.get('grid', false));
+  body.classList.toggle('thumbs', remember.get('thumbs', false));
   const toggle = (pane) => {
     remember.set(pane, !body.classList.toggle('no-' + pane));
     requestAnimationFrame(() => recentre());
@@ -109,6 +111,10 @@
   };
 
   recentre = () => go(current);
+  const grid = (on) => {
+    remember.set('grid', body.classList.toggle('grid', on));
+    requestAnimationFrame(() => go(current));
+  };
 
   const present = (on) => {
     body.classList.toggle('present', on);
@@ -152,7 +158,7 @@
   lightbox.addEventListener('click', closeLightbox);
   document.addEventListener('click', (event) => {
     const picture = event.target.closest('.media img');
-    if (picture && !presenting()) {
+    if (picture && !presenting() && !body.classList.contains('grid')) {
       const big = document.createElement('img');
       big.src = picture.src;
       big.alt = '';
@@ -160,6 +166,8 @@
       lightbox.hidden = false;
       return;
     }
+    const tile = body.classList.contains('grid') && !presenting() && event.target.closest('.frame');
+    if (tile) { current = frames.indexOf(tile); grid(false); return; }
     if (presenting() && !event.target.closest('video, a, button')) go(current + 1);
   });
 
@@ -167,7 +175,7 @@
   for (const button of document.querySelectorAll('[data-toggle]')) {
     button.addEventListener('click', () => toggle(button.dataset.toggle));
   }
-  const actions = { next: () => go(current + 1), prev: () => go(current - 1), present: () => present(!presenting()) };
+  const actions = { next: () => go(current + 1), prev: () => go(current - 1), present: () => present(!presenting()), grid: () => grid(!body.classList.contains('grid')), thumbs: () => remember.set('thumbs', body.classList.toggle('thumbs')) };
   for (const button of document.querySelectorAll('[data-action]')) {
     button.addEventListener('click', () => actions[button.dataset.action]?.());
   }
@@ -182,6 +190,8 @@
       ' ': () => (onVideo ? null : go(current + 1)), ArrowLeft: () => go(current - 1), ArrowUp: () => go(current - 1),
       PageUp: () => go(current - 1), Home: () => go(0, 1), End: () => go(frames.length - 1, -1),
       h: () => toggle('skipped'),
+      g: () => grid(!body.classList.contains('grid')),
+      t: () => remember.set('thumbs', body.classList.toggle('thumbs')),
       p: () => present(!presenting()), Escape: () => presenting() && present(false),
       b: () => toggle('files'), i: () => toggle('info'), n: () => toggle('notes'),
     };

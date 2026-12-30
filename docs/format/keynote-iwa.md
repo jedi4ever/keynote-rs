@@ -100,4 +100,5 @@ Type identifiers are `MessageInfo.type`; fields are protobuf field numbers. Refe
 | Fact | Source |
 | --- | --- |
 | Slide node (4) field 4 = 1: the slide is skipped ("Skip Slide"); always written, 0 otherwise | private set census, counts only (6,528 of 15,406 nodes); not in the public corpus |
+| Slide node field 16 -> data reference: the slide's thumbnail (`Data/st-*.jpg`) | private set probe, counts only (374 references in 5 decks) |
 | Slide node field 8 = 1 on slides with speaker notes | corpus: dir 7-9 `notes2.key` (the 4 slides with notes) |
