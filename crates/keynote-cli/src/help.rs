@@ -80,6 +80,8 @@ breaks can differ from Keynote's.
 Options:
   -o, --output DIR   Where to write (default: FILE with the extension .html)
   --slides LIST      Only these slides, e.g. 1-3,7 (default: all)
+  --print            Also write DIR/print.html: one slide per page, for printing to PDF
+  --thumbnails       Also write Keynote's own thumbnail of each slide as DIR/thumbnails/N.jpg
 
 Example:
   kn html talk.key -o talk-html

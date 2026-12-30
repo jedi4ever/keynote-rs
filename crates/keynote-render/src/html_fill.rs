@@ -34,21 +34,21 @@ pub(crate) fn fill_css(fill: &Fill, url: &dyn Fn(&str) -> String) -> String {
                 GradientKind::Radial => format!("background:radial-gradient(circle{list});"),
             }
         }
+        // Keynote shows tiles at the picture's own pixel size over black (the stored tile
+        // size is half that in the one sample, dir 9 `slide-bg.key`), and a picture whose
+        // data is not in the file (a theme asset) as libetonyek's grey.
         Fill::Image {
             entry: Some(entry),
             tile,
-            size,
+            ..
         } => {
             let src = escape(&url(entry));
-            match (tile, size) {
-                (true, Some(s)) => format!(
-                    "background:url('{src}') repeat;background-size:{}px {}px;",
-                    s.width, s.height
-                ),
-                (true, None) => format!("background:url('{src}') repeat;"),
-                _ => format!("background:url('{src}') center/cover no-repeat;"),
+            if *tile {
+                format!("background:#000 url('{src}') repeat;")
+            } else {
+                format!("background:#000 url('{src}') center/cover no-repeat;")
             }
         }
-        Fill::Image { entry: None, .. } => String::new(),
+        Fill::Image { entry: None, .. } => "background:#a8a8a8;".to_owned(),
     }
 }

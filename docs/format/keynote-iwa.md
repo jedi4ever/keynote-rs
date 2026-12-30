@@ -91,6 +91,8 @@ Type identifiers are `MessageInfo.type`; fields are protobuf field numbers. Refe
 | Slide (5) field 1 -> slide style (9); style field 11 = properties, whose field 1 is the background fill; parent style in style field 1 -> field 3 | corpus: dir 6 `black.key`, dir 9 `slide-bg.key` |
 | Fill: field 1 colour, field 2 gradient {1 kind (0 linear, 1 radial), 2 stops {1 colour, 2 position, 3 inflection}, 3 opacity, 5 {2 angle in radians}}, field 3 image {2 technique (2 = tile), 4 tile size, 6 data id} | corpus: dir 9 `slide-bg.key` (libetonyek: linear / radial / bitmap) |
 | A slide without its own fill shows its master's (slide field 17 -> master's style) | corpus: 118/122 Keynote 6+ decks match libetonyek's `startSlide` fill |
+| Keynote draws a tiled picture fill at the picture's own pixel size over black; the stored tile size (fill 3 field 4) is half of it in the one sample | thumbnail of dir 9 `slide-bg.key` slide 6 |
+| A picture fill can name a theme asset (data entry field 5) that is not in the file; the thumbnail shows the texture, libetonyek and we show grey | dir 9 `slide-bg.key` slide 5 |
 | libetonyek prints radial gradients with start and end colours swapped; an image fill whose data is not in the file becomes grey `#a8a8a8` | corpus: dir 6-9 `slide-bg.key` |
 | Masters live in `Index/TemplateSlide-*.iwa` and carry drawables (slide field 7) like slides; their placeholders are prompts | private set census (counts only) |
 | Shapes (2011) field 1 = shape {1 drawable, 2 style ref, 3 path source {1 h-flip, 2 v-flip, 5 bezier source {2 natural size, 3 path {1: elements {1 kind (1 move, 4 curve, 5 close...), 2 points}}}}}: not read yet | corpus: dir 9 `editable-shapes.key` |

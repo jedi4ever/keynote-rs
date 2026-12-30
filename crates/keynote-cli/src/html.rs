@@ -11,6 +11,7 @@ pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
     let mut path = None;
     let mut dir = None;
     let mut slides = String::from("all");
+    let (mut print, mut thumbnails) = (false, false);
     let mut rest = args.iter();
     while let Some(arg) = rest.next() {
         match arg.as_str() {
@@ -25,6 +26,8 @@ pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
                     .ok_or_else(|| Failure::Usage("`--slides` needs a list like 1-3,7".into()))?
                     .clone_into(&mut slides);
             }
+            "--print" => print = true,
+            "--thumbnails" => thumbnails = true,
             flag if flag.starts_with('-') => return Err(Failure::Usage(format!("unknown option `{flag}`"))),
             file if path.is_none() => path = Some(Path::new(file)),
             _ => return Err(Failure::Usage("`kn html` takes one FILE".into())),
@@ -57,11 +60,40 @@ pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
     });
     std::fs::write(dir.join("index.html"), html)?;
     std::fs::write(dir.join("viewer.js"), keynote_render::VIEWER_JS)?;
+    if print {
+        let page = keynote_render::print_html(
+            &deck,
+            &title,
+            &indices,
+            &|entry| format!("media/{}", safe_name(entry)),
+            None,
+        );
+        std::fs::write(dir.join("print.html"), page)?;
+    }
+    if thumbnails {
+        write_thumbnails(&mut deck, &indices, &dir.join("thumbnails"))?;
+    }
     writeln!(
         out,
         "{}: {} slides, {written} media files",
         dir.join("index.html").display(),
         indices.len()
     )?;
+    Ok(())
+}
+
+/// Keynote's thumbnail of each chosen slide as `DIR/N.EXT` (N counts from 1).
+fn write_thumbnails(deck: &mut keynote::Presentation, indices: &[usize], dir: &Path) -> Result<(), Failure> {
+    std::fs::create_dir_all(dir)?;
+    let thumbnails: Vec<(usize, String)> = indices
+        .iter()
+        .filter_map(|&i| Some((i, deck.slides().get(i)?.thumbnail.clone()?)))
+        .collect();
+    for (index, entry) in thumbnails {
+        let extension = entry.rsplit('.').next().unwrap_or("jpg").to_ascii_lowercase();
+        if let Ok(bytes) = deck.read_entry(&entry) {
+            std::fs::write(dir.join(format!("{}.{extension}", index + 1)), bytes)?;
+        }
+    }
     Ok(())
 }
