@@ -57,6 +57,8 @@ target/release/kn dump --fields talk.key
     4 are Keynote 3 comments and an old trace, which libetonyek does not print;
   - each slide's master equal for **284/286** files ([report](reports/masters.md)); the other 2
     are an old trace and a libetonyek slide-order bug on nested Keynote 6 slides;
+  - rendered slides close to Keynote's own thumbnails for **601/689** slides
+    ([report](reports/thumbnails.md));
   - slide backgrounds (colour, gradient, picture) equal for **118/122** Keynote 6+ files
     ([report](reports/backgrounds.md));
   - pictures and movies (type, visible frame, exact data) equal for **24/29** files with

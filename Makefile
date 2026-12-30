@@ -49,3 +49,9 @@ corpus:
 # fails below reports/*-baseline.txt.
 differential:
 	cargo run -q -p differential
+
+# Rendered slides vs Keynote's thumbnails (headless Chrome; about 15 minutes).
+thumbs:
+	cargo build --release -p keynote-cli
+	cd corpus/libetonyek-test/testset/Keynote && ls -d */*.key | awk '{print $$0"\t"$$0}' | \
+	  python3 $(CURDIR)/tools/thumbs/compare.py --kn $(CURDIR)/target/release/kn --markdown $(CURDIR)/reports/thumbnails.md -
