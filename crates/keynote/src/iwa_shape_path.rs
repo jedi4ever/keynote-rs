@@ -43,6 +43,18 @@ pub(crate) fn natural_path(source: &Message<'_>) -> Option<(Vec<PathOp>, (f64, f
             _ => None,
         };
     }
+    if let Some(callout) = source.message(6) {
+        // `{1: size, 2: tail tip, 3: tail size, 4: corner radius, 5: tail at centre}`.
+        let size = callout.message(1).and_then(|s| point(&s))?;
+        let shape = crate::iwa_shape_callout::Callout {
+            size,
+            tip: callout.message(2).and_then(|p| point(&p))?,
+            tail: callout.float(3).map_or(0.0, f64::from),
+            radius: callout.float(4).map_or(0.0, f64::from),
+            at_centre: callout.varint(5) == Some(1),
+        };
+        return Some((crate::iwa_shape_callout::callout(&shape), size, "callout"));
+    }
     if let Some(editable) = source.message(8) {
         return fitted(editable_path(&editable), "editable");
     }
@@ -70,7 +82,7 @@ pub(crate) fn fitted(
     Some((moved, (w, h), kind))
 }
 
-fn elements(path: &Message<'_>) -> Vec<PathOp> {
+pub(crate) fn elements(path: &Message<'_>) -> Vec<PathOp> {
     let mut out = Vec::new();
     for element in path.repeated_messages(1) {
         let points: Vec<(f64, f64)> = element.repeated_messages(2).filter_map(|p| point(&p)).collect();

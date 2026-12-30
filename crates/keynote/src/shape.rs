@@ -26,6 +26,24 @@ pub struct Stroke {
     pub dashes: Vec<f64>,
     /// Round line ends (and dots for dashes of length 0).
     pub round: bool,
+    /// The mark (arrow head, dot, ...) at the start of an open path, when set.
+    pub start: Option<LineEnd>,
+    /// The mark at the end of an open path, when set.
+    pub end: Option<LineEnd>,
+}
+
+/// A line end mark as stored: an outline in its own units, pointing down (+y) away from the
+/// line, drawn at [`LineEnd::SCALE`] x the line width (see [`LineEnd::placed`]).
+#[derive(Debug, Clone, PartialEq)]
+pub struct LineEnd {
+    /// The mark's outline in its own units.
+    pub path: Vec<PathOp>,
+    /// Where the line meets the mark, in the mark's units.
+    pub end_point: (f64, f64),
+    /// Filled with the line colour (else only outlined).
+    pub filled: bool,
+    /// Keynote's name for the mark (e.g. `filled arrow`), when stored.
+    pub name: Option<String>,
 }
 
 /// A drawn shape (rectangle, line, arrow, free-form, ...). Its text, if any, is a separate

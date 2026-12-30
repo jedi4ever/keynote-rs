@@ -109,6 +109,8 @@ fn stroke(value: &Element) -> Option<Stroke> {
         width,
         dashes: Vec::new(),
         round: value.attribute("cap") == Some("round"),
+        start: None,
+        end: None,
     })
 }
 
@@ -129,7 +131,18 @@ pub(crate) fn paint(context: &Context<'_, '_>, drawable: &Element) -> Paint {
     let chain = if chain.is_empty() { vec![style] } else { chain };
     Paint {
         fill: lookup(&chain, "fill", |v| Some(fill(context, v))).flatten(),
-        stroke: lookup(&chain, "stroke", |v| Some(stroke(context.styles.resolve(v)))).flatten(),
+        stroke: lookup(&chain, "stroke", |v| Some(stroke(context.styles.resolve(v))))
+            .flatten()
+            .map(|mut line| {
+                let mark = |name| {
+                    lookup(&chain, name, |v| {
+                        Some(crate::iwa_line_end::apxl_line_end(context.styles.resolve(v)))
+                    })
+                    .flatten()
+                };
+                (line.end, line.start) = (mark("headLineEnd"), mark("tailLineEnd"));
+                line
+            }),
         shadow: lookup(&chain, "shadow", |v| Some(shadow(context.styles.resolve(v)))).flatten(),
     }
 }

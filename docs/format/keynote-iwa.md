@@ -144,7 +144,24 @@ Type identifiers are `MessageInfo.type`; fields are protobuf field numbers. Refe
 | A group (3008) geometry's flip and angle apply to its children about the group's centre | corpus: dir 9 `shape-transformations.key` (flip + 180 deg = children flipped vertically) |
 | Picture fill (fill field 3): 2 scaling (0 original size, 1 stretch, 2 tile, 3 scale to fill, 4 scale to fit), 3 colour shown when the picture is not in the file, 4 picture size, 6 data | corpus: dir 9 `shape-style.key` slide 5 (five shapes vs Keynote's thumbnail and libetonyek's `style:repeat`), dir 9 `shapes-move.key` (colour #009bfd) |
 | Drawing order: slide field 7 (and group children) back to front | renderer: thumbnails of dir 9 decks |
-| Open: callouts (path source 6), connection lines | |
+| Shape (2011) field 6 = 1: a text box (Keynote's Text object); without fill and stroke it draws nothing and libetonyek draws no path for it | corpus: dir 8 `group_complex.key` ("Un petit texte ici", 248 x 127), dir 7 `macwrite.key`, dir 8 `test_alignement.key` (all 0 x 0 boxes have 6 = 1) |
+| Open: connection lines (drawable type 3009): none in the public corpus, so not read | private census (15 in 7 decks, type only) |
+
+## Callouts
+
+| Fact | Source |
+| --- | --- |
+| Path source field 6 = callout `{1: size, 2: tail tip (natural units, outside the box), 3: tail size (sign ignored), 4: corner radius, 5: 1 = tail aims at the centre}`; Keynote 5 writes the same as `sf:callout2-path` (`sf:tailPositionX/Y`, `sf:tailSize`, `sf:cornerRadius`, `sf:tailAtCenter`, `sf:size`) | corpus: dir 5-9 `callout-shapes.key` (5 callouts), `shapes.key` shapes 12-13; dir 4 stores the same callouts as bezier paths |
+| Outline: the rounded box (corners as arcs, drawn as quadratic curves with the control where the end tangents meet), from (w - r, h) counter-clockwise on screen; the tail leaves the box where the line from the tip to the centre crosses the square box, its base the tail size each way along the square box, base points in a corner zone moved onto the arc from the corner's centre | libetonyek's paths: the four callouts aimed at the centre within 0.05 pt (test `callout_test.rs`), 6 of the 7 public callouts within 1.5 pt (`reports/shapes.md`; the seventh is the draft upstream issue) |
+| Tail not at the centre (5 = 0): aims at the nearest point of the box shrunk by the radius (perpendicular to the side) | dir 4 `callout-shapes.key` slide 4 bezier (base 49.84 ± 27.9 on the left side = tip height ± tail size) |
+| A tip in the top half is traced mirrored (from the top right, clockwise): libetonyek's order, same outline | dir 5-9 `callout-shapes.key` slide 4 |
+
+## Line ends
+
+| Fact | Source |
+| --- | --- |
+| Shape style properties (1 -> 11) field 6 = end mark, 7 = start mark: `{1: path {1: elements}, 3: end point, 4: 1 when filled, 5: name ("filled arrow", "simple arrow", "none")}`; an empty message or path is none; nearest set value up the parents wins | corpus: dir 9 `shapes.key` (style with only 7 = libetonyek's `marker-start`), dir 8 `group_complex.key` (6 = `marker-end`) |
+| The mark is stored pointing down (+y), the end point where the line meets it (arrow `M 0 0 L 3 6 L 6 0 Z`, end point (3, 0)); Keynote draws its tip on the line's end, along the line, at 0.75 x the line width per unit | dir 8 `group_complex.key` preview (1024 x 768): a 2 pt line's arrow tip at the path end (558.5, 304.5), base 8.8 px wide = 6 units x 1.5 |
 
 ## List label width, stroke patterns, text box rotation
 

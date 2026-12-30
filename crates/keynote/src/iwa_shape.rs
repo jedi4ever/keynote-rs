@@ -70,12 +70,14 @@ fn stroke(message: &Message<'_>) -> Option<Stroke> {
         width,
         dashes,
         round,
+        start: None,
+        end: None,
     })
 }
 
 /// The shape drawn by shape message `message` (field 1: drawable 1 geometry, 2 style,
-/// 3 path source), placed with `frame`. A shape without fill and stroke draws nothing but
-/// is kept (text boxes).
+/// 3 path source; field 6 = 1 for a text box), placed with `frame`. A shape without fill and
+/// stroke draws nothing but is kept, unless it is a text box.
 pub(crate) fn read(
     store: &ObjectStore,
     message: &Message<'_>,
@@ -89,7 +91,21 @@ pub(crate) fn read(
         .iter()
         .find_map(|p| p.message(1))
         .and_then(|f| crate::iwa_fill::fill(&f, data));
-    let stroke = props.iter().find_map(|p| p.message(2)).and_then(|s| stroke(&s));
+    let mut stroke = props.iter().find_map(|p| p.message(2)).and_then(|s| stroke(&s));
+    if let Some(line) = stroke.as_mut() {
+        // Line ends: 6 end, 7 start (the first properties message with the field decides).
+        let mark = |field| {
+            props
+                .iter()
+                .find_map(|p| p.message(field))
+                .and_then(|m| crate::iwa_line_end::iwa_line_end(&m))
+        };
+        (line.end, line.start) = (mark(6), mark(7));
+    }
+    // Shape field 6 = 1: a text box; unpainted, it is only its text.
+    if message.varint(6) == Some(1) && fill.is_none() && stroke.is_none() {
+        return None;
+    }
     let opacity = props
         .iter()
         .find_map(|p| p.float(3))

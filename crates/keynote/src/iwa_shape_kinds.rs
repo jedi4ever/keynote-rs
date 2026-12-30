@@ -11,7 +11,7 @@ use std::f64::consts::PI;
 use crate::PathOp;
 
 /// A quadratic curve from `from` via `control` to `to`, as a cubic.
-fn quad(from: (f64, f64), control: (f64, f64), to: (f64, f64)) -> PathOp {
+pub(crate) fn quad(from: (f64, f64), control: (f64, f64), to: (f64, f64)) -> PathOp {
     let c1 = (
         from.0 + 2.0 / 3.0 * (control.0 - from.0),
         from.1 + 2.0 / 3.0 * (control.1 - from.1),
