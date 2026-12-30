@@ -18,3 +18,4 @@
 | 0014 | [Licence: MIT](0014-license-mit.md) | accepted |
 | 0015 | [Install with curl, update through the same script](0015-install-and-update.md) | accepted |
 | 0016 | [Library API in two layers](0016-library-api-layers.md) | accepted |
+| 0017 | [Static web player and embedding](0017-static-web-player.md) | accepted |

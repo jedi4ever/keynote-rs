@@ -163,6 +163,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "keynote-wasm"
+version = "0.1.0"
+dependencies = [
+ "iwork-testkit",
+ "keynote",
+ "keynote-render",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "libc"
 version = "0.2.192"
 source = "registry+https://github.com/rust-lang/crates.io-index"

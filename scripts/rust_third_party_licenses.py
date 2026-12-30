@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Writes the licence texts of every crate compiled into the shipped binaries.
 
-Usage: rust_third_party_licenses.py OUT.md   (run in the workspace root)
-Edit ROOTS to the workspace crates that are shipped (CLI, wasm module).
+Usage: rust_third_party_licenses.py OUT.md [CRATE...]   (run in the workspace root)
+CRATE: the workspace crates whose dependencies to list, default ROOTS (the CLI); the web
+player passes keynote-wasm.
 Only normal dependency edges count: dev- and build-only crates are not in the binary.
 Texts come from each crate's source in the cargo registry; identical texts print once.
 """
@@ -19,10 +20,10 @@ ROOTS = {"keynote-cli"}
 FILE = re.compile(r"^(licen[cs]e|copying|notice|copyright|unlicense)", re.IGNORECASE)
 
 
-def shipped_packages(meta: dict) -> list[dict]:
+def shipped_packages(meta: dict, roots: set[str]) -> list[dict]:
     by_id = {p["id"]: p for p in meta["packages"]}
     nodes = {n["id"]: n for n in meta["resolve"]["nodes"]}
-    todo = [i for i, p in by_id.items() if p["name"] in ROOTS]
+    todo = [i for i, p in by_id.items() if p["name"] in roots]
     seen: set[str] = set()
     while todo:
         node = todo.pop()
@@ -42,7 +43,7 @@ def main() -> None:
             ["cargo", "metadata", "--format-version", "1", "--locked"], capture_output=True, text=True, check=True
         ).stdout
     )
-    packages = shipped_packages(meta)
+    packages = shipped_packages(meta, set(sys.argv[2:]) or ROOTS)
     texts: dict[str, str] = {}
     users: dict[str, list[str]] = defaultdict(list)
     rows, missing = [], []

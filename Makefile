@@ -4,9 +4,9 @@ export CARGO_INCREMENTAL = 0
 export CARGO_PROFILE_DEV_DEBUG = 0
 export CARGO_PROFILE_TEST_DEBUG = 0
 
-.PHONY: check fmt lint lint-md lint-python lint-shell doc test test-python file-size deny corpus differential macos cli-docs
+.PHONY: check fmt lint lint-md lint-python lint-shell doc test test-python file-size deny corpus differential macos cli-docs lint-web test-web web web-smoke
 
-check: fmt lint lint-md lint-python lint-shell file-size doc test test-python
+check: fmt lint lint-md lint-python lint-shell file-size doc test test-python lint-web test-web
 
 fmt:
 	cargo fmt --all -- --check
@@ -21,6 +21,7 @@ lint-python:
 lint-shell:
 	shellcheck .githooks/pre-commit .githooks/pre-push tools/corpus/*.sh
 	shellcheck -s sh install.sh scripts/package.sh scripts/build-macos.sh
+	shellcheck scripts/build-web.sh
 
 lint-md:
 	uvx --quiet --from pymarkdownlnt pymarkdown -d md013,md024,md033 scan README.md AGENTS.md docs
@@ -64,3 +65,18 @@ thumbs:
 # One universal macOS binary (arm64 + x86_64), cross-built with Zig: dist/kn-universal2-apple-darwin.tar.gz
 macos:
 	sh scripts/build-macos.sh
+
+# The static web player (ADR 0017, docs/web-player.md): its scripts parse, its unit tests
+# pass (Node 18+), web/dist builds (wasm-bindgen-cli at the Cargo.lock version; wasm-opt
+# when installed), and headless Chrome shows a public corpus deck's 6 slides.
+lint-web:
+	for f in web/src/*.js web/src/lib/*.js web/test/*.js; do node --check $$f || exit 1; done
+
+test-web:
+	node --test --test-reporter=dot web/test/*.test.js
+
+web:
+	scripts/build-web.sh
+
+web-smoke: web
+	$(PYTHON) scripts/web_smoke.py --expect 6

@@ -6,6 +6,7 @@ members = [
     "crates/keynote",
     "crates/keynote-cli",
     "crates/keynote-render",
+    "crates/keynote-wasm",
     "crates/differential",
 ]
 
@@ -31,3 +32,13 @@ unsafe_code = "forbid"
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
 pedantic = { level = "warn", priority = -1 }
+
+# The web player's wasm module (scripts/build-web.sh, ADR 0017): small rather than fast,
+# whole-program LTO. Symbols stay: wasm-bindgen needs the `target_features` section (it and
+# wasm-opt strip the rest).
+[profile.wasm-web]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = "none"
