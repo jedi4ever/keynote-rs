@@ -3,8 +3,12 @@
 //! its `reports/*-baseline.txt`.
 
 mod corpus;
+mod oracle_tables;
 mod oracle_text;
 mod report;
+mod table_compare;
+mod table_report;
+mod table_values;
 mod text_compare;
 mod text_report;
 
@@ -24,6 +28,7 @@ fn main() -> ExitCode {
     }
     let mut rows = Vec::new();
     let mut text_rows = Vec::new();
+    let mut table_rows = Vec::new();
     for (folder, path) in corpus_files(root) {
         let oracle = oracle_slide_count(&path);
         let opened = keynote::open(&path);
@@ -42,6 +47,19 @@ fn main() -> ExitCode {
                 verdict,
                 example,
             });
+        }
+        if let (Ok(deck), Some(theirs)) = (&opened, oracle_tables::oracle_tables(&path)) {
+            let any =
+                theirs.iter().any(|t| !t.is_empty()) || deck.slides().iter().any(|s| !s.tables.is_empty());
+            if any {
+                let (verdict, example) = table_compare::compare_deck(deck.slides(), &theirs);
+                table_rows.push(table_report::TableRow {
+                    folder: folder.clone(),
+                    path: path.clone(),
+                    verdict,
+                    example,
+                });
+            }
         }
         rows.push(Row {
             folder,
@@ -62,7 +80,13 @@ fn main() -> ExitCode {
         text_report::matches(&text_rows),
         "reports/text-baseline.txt",
     );
-    if slides_ok && text_ok {
+    let tables_ok = gate(
+        "table matches",
+        &table_report::write(Path::new("reports/tables.md"), &table_rows),
+        table_report::matches(&table_rows),
+        "reports/tables-baseline.txt",
+    );
+    if slides_ok && text_ok && tables_ok {
         ExitCode::SUCCESS
     } else {
         ExitCode::FAILURE

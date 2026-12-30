@@ -9,6 +9,7 @@ Usage: kn <command> [options] FILE
 
 Read:
   text     The text of every slide, optionally with speaker notes
+  table    Every table as tab-separated rows
 
 Inspect:
   info     Generation, container and contents of a presentation
@@ -56,6 +57,20 @@ Example:
   kn text --notes talk.key > talk.txt
 ";
 
+const TABLE: &str = "\\
+kn table - every table as tab-separated rows
+
+Usage: kn table FILE
+
+Prints `--- slide N table M (R x C) ---` before each table, then one line per row with
+cells separated by tabs. Covered (merged) cells are empty; dates are UTC ISO 8601,
+durations in seconds, booleans TRUE/FALSE, formulas their stored result; `?` marks a cell
+this reader cannot decode yet.
+
+Example:
+  kn table talk.key > tables.tsv
+";
+
 const DUMP: &str = "\
 kn dump - list the stored objects of a Keynote 6+ presentation
 
@@ -83,6 +98,7 @@ pub(crate) fn command(name: &str, out: &mut dyn Write) -> Result<(), Failure> {
         "info" => INFO,
         "dump" => DUMP,
         "text" => TEXT,
+        "table" => TABLE,
         _ => return Err(Failure::Usage(format!("no help for `{name}`"))),
     };
     Ok(out.write_all(text.as_bytes())?)

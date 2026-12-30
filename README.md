@@ -14,10 +14,10 @@ Keynote) without Keynote, LibreOffice or a Mac, as a Rust library and the `kn` c
 | You have | You get (today) |
 | --- | --- |
 | A Keynote 1 deck (`presentation.apxl`) | slides, slide text and speaker notes as plain text |
-| A Keynote 2-5 / iWork '05-'09 deck (`index.apxl`) | the same |
-| A Keynote 6+ deck (`Index/*.iwa`) | the same, plus every stored object with decoded protobuf fields |
+| A Keynote 2-5 / iWork '05-'09 deck (`index.apxl`) | the same, plus tables (values, merges) |
+| A Keynote 6+ deck (`Index/*.iwa`) | the same (table merges not yet), plus every stored object with decoded protobuf fields |
 
-Not yet: tables, comments, styles, images; then a native renderer (PDF, SVG, HTML,
+Not yet: comments, styles, images, Keynote 1 tables; then a native renderer (PDF, SVG, HTML,
 Markdown). See the [roadmap](docs/specs/roadmap.md). Pages and Numbers can reuse the `iwork-core` layer later.
 
 ## Quick start
@@ -28,6 +28,7 @@ make differential      # compare with libetonyek's output
 cargo build --release
 target/release/kn info talk.key
 target/release/kn text --notes talk.key
+target/release/kn table talk.key
 target/release/kn dump --fields talk.key
 ```
 
@@ -35,7 +36,7 @@ target/release/kn dump --fields talk.key
 
 | Interface | Entry point |
 | --- | --- |
-| CLI | `kn text`, `kn info`, `kn dump` (`kn --help`) |
+| CLI | `kn text`, `kn table`, `kn info`, `kn dump` (`kn --help`) |
 | Rust | `keynote::open`, `keynote::open_with` (limits for untrusted input) |
 
 ## How we know it works
@@ -47,7 +48,9 @@ target/release/kn dump --fields talk.key
 - `make differential` against libetonyek's output, gated by `reports/*-baseline.txt`:
   - slide count equal for **286/286** files ([report](reports/slides.md));
   - slide text and notes equal for **282/286** files ([report](reports/text.md)); the other 4
-    are hand-indented test files where libetonyek drops whitespace (a reference quirk).
+    are hand-indented test files where libetonyek drops whitespace (a reference quirk);
+  - tables equal (size, covered cells, spans, values) for **34/34** files with tables
+    ([report](reports/tables.md)).
 
 ## Internals
 

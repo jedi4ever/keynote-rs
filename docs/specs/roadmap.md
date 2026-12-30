@@ -5,7 +5,9 @@
 | Container, IWA objects, generation detection (`kn info`, `kn dump`) | done |
 | Slide list for all generations, slide-count differential (286/286) | done |
 | Slide text and notes for all generations, text differential (282/286), `kn text` | done |
-| Tables (IWA tile storage, APXL `sf:table-info`, Keynote 1 plugin tables), comments | next |
+| Tables for Keynote 2-5 and 6+ (values, spans), table differential (34/34), `kn table` | done |
+| Comments, master slides; Keynote 6+ merges, rich-text cells | next |
+| Keynote 1 plug-in tables (no libetonyek oracle) | todo |
 | Master slides, styles, shapes, images and media extraction | todo |
 | Native renderer (PDF, SVG, HTML, Markdown) | todo |
 | Keynote itself as rendering oracle on a Mac (Tart VM + AppleScript export), ADR 0008 | todo (later) |

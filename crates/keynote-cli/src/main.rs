@@ -3,6 +3,7 @@
 mod dump;
 mod help;
 mod info;
+mod table;
 mod text;
 
 use std::io::{self, Write};
@@ -58,6 +59,7 @@ fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
         "info" => info::run(single_path(command, rest)?, out),
         "dump" => dump::run(rest, out),
         "text" => text::run(rest, out),
+        "table" => table::run(rest, out),
         other => Err(Failure::Usage(format!("unknown command `{other}`"))),
     }
 }

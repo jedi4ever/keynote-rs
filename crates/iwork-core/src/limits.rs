@@ -13,6 +13,8 @@ pub struct Limits {
     pub max_component_bytes: u64,
     /// Number of objects in one document.
     pub max_objects: usize,
+    /// Cells (rows x columns) of one table.
+    pub max_table_cells: u64,
 }
 
 impl Default for Limits {
@@ -22,6 +24,7 @@ impl Default for Limits {
             max_entries: 200_000,
             max_component_bytes: 1 << 30,
             max_objects: 10_000_000,
+            max_table_cells: 4_000_000,
         }
     }
 }

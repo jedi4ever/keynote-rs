@@ -7,8 +7,8 @@ pub enum SlideRef {
     XmlElement(usize),
 }
 
-/// One slide: where it is stored, its visible text and its speaker notes.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// One slide: where it is stored, its visible text, its speaker notes and its tables.
+#[derive(Debug, Clone, PartialEq)]
 pub struct Slide {
     /// Where the slide is stored.
     pub reference: SlideRef,
@@ -17,6 +17,8 @@ pub struct Slide {
     pub text: Vec<TextBlock>,
     /// Paragraphs of the speaker notes.
     pub notes: Vec<String>,
+    /// The slide's tables, in stored order.
+    pub tables: Vec<crate::Table>,
 }
 
 /// The paragraphs of one text-bearing object. A tab is `\t`, a line break inside a

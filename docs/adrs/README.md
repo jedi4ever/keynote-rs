@@ -11,3 +11,4 @@
 | 0007 | [Well-known crates for standard codecs](0007-dependencies-for-standard-codecs.md) | accepted |
 | 0008 | [Keynote itself as rendering oracle](0008-keynote-itself-as-rendering-oracle.md) | proposed |
 | 0009 | [Slide text model and its differential](0009-slide-text-model.md) | accepted |
+| 0010 | [One table model for every generation](0010-table-model.md) | accepted |

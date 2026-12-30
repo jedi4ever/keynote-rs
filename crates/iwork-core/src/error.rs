@@ -68,7 +68,11 @@ impl fmt::Display for IworkError {
 impl std::error::Error for IworkError {}
 
 impl IworkError {
-    pub(crate) fn check(what: &'static str, actual: u64, limit: u64) -> Result<(), Self> {
+    /// `Err(LimitExceeded)` when `actual` is above `limit`.
+    ///
+    /// # Errors
+    /// [`IworkError::LimitExceeded`].
+    pub fn check(what: &'static str, actual: u64, limit: u64) -> Result<(), Self> {
         if actual > limit {
             Err(Self::LimitExceeded { what, limit, actual })
         } else {

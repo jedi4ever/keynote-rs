@@ -26,3 +26,16 @@ Type identifiers are `MessageInfo.type`; fields are protobuf field numbers. Refe
 | Storage (2001) field 3 is the plain text; paragraphs end with `\n`; U+FFFC anchors attachments and fields | cupertino §7 |
 | Slide field 27 references the note (type 15); note field 1 references its storage | corpus: dir 9 `notes1.key` |
 | Reading text this way matches libetonyek's slide text and notes | corpus: 124/124 IWA files (`reports/text.md`) |
+
+## Tables
+
+| Fact | Source |
+| --- | --- |
+| A slide's table is a drawable of type 6000 (`TableInfoArchive`); field 2 references the model (6001) | corpus: dir 9 `table-borders-colors.key`, dir 8 `group_complex.key` (inside a group) |
+| Model field 6 = rows, 7 = columns, 8 = name; field 4 = data store | cupertino 14.1; corpus |
+| Data store field 3 = tiles `{1: tile id, 2: Tile (6002)}`; field 4 = string table (6005) | cupertino 14.1; corpus: dir 8 `group_complex.key` |
+| Tile field 5 = row infos `{1: row in tile, 6: records, 7: i16 LE offsets per column (-1 none), 8: wide offsets x4}`; table row = tile id x 256 + row in tile | cupertino 14.1-14.2; corpus |
+| Version-5 record: `[5, type, 0 x4, extras u16, flags u32]`, then the flagged fields in ascending bit order (decimal128 16, double 8, seconds 8, then 4-byte ids) | cupertino 14.2; corpus: `05 03 .. 08 10 02 00` = text, string id, suggest id, format id |
+| Types: 0 empty, 1 covered, 2 number / 10 currency (decimal128), 3 text (string id), 5 date (seconds), 6 bool, 7 duration, 4 formula placeholder, 8 formula error, 9 rich text | cupertino 14.2 |
+| String table entries: `{1: key, 2: refcount, 3: string}` | cupertino 14.3; corpus |
+| Merges are formulas in the model's merge owner (field 47), not the merge region map | cupertino 14.4; not read yet |

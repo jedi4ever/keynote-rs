@@ -1,9 +1,10 @@
 //! Text and notes of a Keynote 6+ slide (facts: `docs/format/keynote-iwa.md`).
 
 use iwork_core::protobuf::Message;
-use iwork_core::ObjectStore;
+use iwork_core::{Limits, ObjectStore};
 
-use crate::TextBlock;
+use crate::iwa_table::{self, TABLE_INFO_TYPE};
+use crate::{KeynoteError, Table, TextBlock};
 
 const PLACEHOLDER_TYPE: u32 = 7;
 const NOTE_TYPE: u32 = 15;
@@ -39,45 +40,80 @@ fn storage_text(store: &ObjectStore, id: u64) -> Option<TextBlock> {
     Some(TextBlock::from_stored_text(storage.string(STORAGE_TEXT_FIELD)?))
 }
 
-/// The slide's text blocks (visible drawables, slide field 7, in order; groups expanded)
-/// and its note paragraphs (slide field 27 -> note -> storage).
-pub(crate) fn slide_content(store: &ObjectStore, slide_id: u64) -> (Vec<TextBlock>, Vec<String>) {
+/// What a slide holds: text blocks, note paragraphs and tables.
+#[derive(Default)]
+pub(crate) struct SlideContent {
+    pub text: Vec<TextBlock>,
+    pub notes: Vec<String>,
+    pub tables: Vec<Table>,
+}
+
+struct Walk<'s> {
+    store: &'s ObjectStore,
+    limits: &'s Limits,
+    content: SlideContent,
+}
+
+/// The slide's text blocks and tables (visible drawables, slide field 7, in order; groups
+/// expanded) and its note paragraphs (slide field 27 -> note -> storage).
+pub(crate) fn slide_content(
+    store: &ObjectStore,
+    slide_id: u64,
+    limits: &Limits,
+) -> Result<SlideContent, KeynoteError> {
     let Some(slide) = store.get(slide_id).and_then(|o| o.message(0)) else {
-        return (Vec::new(), Vec::new());
+        return Ok(SlideContent::default());
     };
-    let mut blocks = Vec::new();
+    let mut walk = Walk {
+        store,
+        limits,
+        content: SlideContent::default(),
+    };
     for drawable in references(&slide, SLIDE_DRAWABLES_FIELD) {
-        drawable_text(store, drawable, 0, &mut blocks);
+        walk.drawable(drawable, 0)?;
     }
-    blocks.retain(|b| !b.is_empty());
+    let mut content = walk.content;
+    content.text.retain(|b| !b.is_empty());
     let notes = reference(&slide, SLIDE_NOTE_FIELD)
         .and_then(|note| payload(store, note, NOTE_TYPE))
         .and_then(|note| reference(&note, NOTE_STORAGE_FIELD))
         .and_then(|storage| storage_text(store, storage))
         .map(|block| block.paragraphs)
         .unwrap_or_default();
-    (blocks, notes)
+    content.notes = notes;
+    Ok(content)
 }
 
-fn drawable_text(store: &ObjectStore, id: u64, depth: usize, out: &mut Vec<TextBlock>) {
-    let Some(object) = store.get(id) else {
-        return;
-    };
-    let Some(message) = object.message(0) else {
-        return;
-    };
-    let storage = match object.type_id() {
-        Some(PLACEHOLDER_TYPE) => message
-            .message(PLACEHOLDER_SHAPE_FIELD)
-            .and_then(|shape| reference(&shape, SHAPE_STORAGE_FIELD)),
-        Some(SHAPE_TYPE) => reference(&message, SHAPE_STORAGE_FIELD),
-        Some(GROUP_TYPE) if depth < MAX_GROUP_DEPTH => {
-            for child in references(&message, GROUP_CHILDREN_FIELD) {
-                drawable_text(store, child, depth + 1, out);
+impl Walk<'_> {
+    fn drawable(&mut self, id: u64, depth: usize) -> Result<(), KeynoteError> {
+        let Some(object) = self.store.get(id) else {
+            return Ok(());
+        };
+        let Some(message) = object.message(0) else {
+            return Ok(());
+        };
+        let storage = match object.type_id() {
+            Some(PLACEHOLDER_TYPE) => message
+                .message(PLACEHOLDER_SHAPE_FIELD)
+                .and_then(|shape| reference(&shape, SHAPE_STORAGE_FIELD)),
+            Some(SHAPE_TYPE) => reference(&message, SHAPE_STORAGE_FIELD),
+            Some(GROUP_TYPE) if depth < MAX_GROUP_DEPTH => {
+                for child in references(&message, GROUP_CHILDREN_FIELD) {
+                    self.drawable(child, depth + 1)?;
+                }
+                None
             }
-            None
-        }
-        _ => None,
-    };
-    out.extend(storage.and_then(|s| storage_text(store, s)));
+            Some(TABLE_INFO_TYPE) => {
+                self.content
+                    .tables
+                    .extend(iwa_table::read_table(self.store, id, self.limits)?);
+                None
+            }
+            _ => None,
+        };
+        self.content
+            .text
+            .extend(storage.and_then(|s| storage_text(self.store, s)));
+        Ok(())
+    }
 }

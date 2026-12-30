@@ -17,6 +17,9 @@
    (Keynote 6+), see `docs/format/keynote-iwa.md` and `apxl.md`.
 6. Slide text: visible drawables per generation into `TextBlock`s, notes separately
    (ADR 0009, `docs/format/*`).
-7. `make differential` compares slide count and slide text with libetonyek's `.raw` traces.
+7. Tables: one model for every generation (ADR 0010, `docs/format/apxl-tables.md`,
+   `keynote-iwa.md`).
+8. `make differential` compares slide count, slide text and tables with libetonyek's
+   `.raw` traces.
 
 Limits: every size read from a file is checked against `Limits` before allocating.

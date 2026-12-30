@@ -60,8 +60,8 @@ impl Presentation {
             Generation::Apxl1 | Generation::Apxl2 => None,
         };
         let slides = match (&apxl, &objects) {
-            (Some(xml), _) => apxl_slides::slides(xml)?,
-            (None, Some(store)) => iwa_slides(store),
+            (Some(xml), _) => apxl_slides::slides(xml, limits)?,
+            (None, Some(store)) => iwa_slides(store, limits)?,
             (None, None) => Vec::new(),
         };
         Ok(Self {
@@ -114,21 +114,21 @@ impl Presentation {
     }
 }
 
-fn iwa_slides(store: &ObjectStore) -> Vec<Slide> {
-    iwa_slide_tree::slide_order(store)
-        .into_iter()
-        .map(|reference| {
-            let (text, notes) = match reference {
-                SlideRef::Object(id) => iwa_slide_text::slide_content(store, id),
-                SlideRef::XmlElement(_) => (Vec::new(), Vec::new()),
-            };
-            Slide {
-                reference,
-                text,
-                notes,
-            }
-        })
-        .collect()
+fn iwa_slides(store: &ObjectStore, limits: &Limits) -> Result<Vec<Slide>, KeynoteError> {
+    let mut slides = Vec::new();
+    for reference in iwa_slide_tree::slide_order(store) {
+        let content = match reference {
+            SlideRef::Object(id) => iwa_slide_text::slide_content(store, id, limits)?,
+            SlideRef::XmlElement(_) => iwa_slide_text::SlideContent::default(),
+        };
+        slides.push(Slide {
+            reference,
+            text: content.text,
+            notes: content.notes,
+            tables: content.tables,
+        });
+    }
+    Ok(slides)
 }
 
 fn read_xml(package: &mut Package, name: &str, limits: &Limits) -> Result<Vec<u8>, KeynoteError> {

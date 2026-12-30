@@ -61,6 +61,22 @@ fn text_prints_slides_and_notes() {
 }
 
 #[test]
+fn table_prints_tab_separated_rows() {
+    let xml =
+        br#"<key:presentation xmlns:key="k" xmlns:sf="s" xmlns:sfa="a"><key:slide-list><key:slide><key:page>
+        <sf:layers><sf:layer><sf:drawables><sf:tabular-info><sf:tabular-model>
+        <sf:grid sf:numrows="1" sf:numcols="2"><sf:datasource><sf:n sf:v="2" sf:ct="0"/>
+        <sf:t><sf:ct sfa:s="x"/></sf:t></sf:datasource></sf:grid></sf:tabular-model></sf:tabular-info>
+        </sf:drawables></sf:layer></sf:layers></key:page></key:slide></key:slide-list></key:presentation>"#;
+    let path = std::env::temp_dir().join(format!("kn-table-{}.key", std::process::id()));
+    std::fs::write(&path, zip_package(&[("index.apxl", xml)], false)).unwrap();
+    let (code, text) = kn(&["table", path.to_str().unwrap()]);
+    assert_eq!(code, 0);
+    assert_eq!(text, "--- slide 1 table 1 (1 x 2) ---\n2\tx\n");
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
 fn info_and_dump_read_an_iwa_deck() {
     let path = deck();
     let file = path.to_str().unwrap();
