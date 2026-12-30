@@ -34,7 +34,7 @@ pub(crate) fn table_html(table: &Table) -> String {
     out
 }
 
-fn value_text(value: &CellValue) -> String {
+pub(crate) fn value_text(value: &CellValue) -> String {
     match value {
         CellValue::Text(text) => text.clone(),
         CellValue::Number(n) | CellValue::Duration(n) => format!("{n}"),

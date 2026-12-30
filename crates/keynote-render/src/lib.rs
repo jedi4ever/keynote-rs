@@ -12,9 +12,13 @@ mod html_fill;
 mod html_media;
 mod html_meta;
 mod html_table;
+mod markdown;
+mod media_page;
 
 pub use entries::used_entries;
 pub use html::{deck_html, slide_html, slides_html, STYLE};
+pub use markdown::deck_markdown;
+pub use media_page::media_page_html;
 
 /// The viewer script: keyboard navigation, present mode, panes, playback. Serve it as
 /// `viewer.js` next to [`deck_html`] pages.

@@ -58,6 +58,31 @@ pub(crate) fn respond(
     stream.write_all(body)
 }
 
+/// A file to save: `Content-Disposition: attachment` with a plain ASCII file name.
+pub(crate) fn respond_download(
+    stream: &mut TcpStream,
+    content_type: &str,
+    name: &str,
+    body: &[u8],
+) -> io::Result<()> {
+    let name: String = name
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || "-_. ".contains(c) {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    write!(
+        stream,
+        "HTTP/1.1 200 OK\r\nContent-Type: {content_type}\r\nContent-Disposition: attachment; filename=\"{name}\"\r\nContent-Length: {}\r\n{HEADERS}\r\n",
+        body.len()
+    )?;
+    stream.write_all(body)
+}
+
 /// A body honouring a `bytes=START-END` range (video seeking needs it).
 pub(crate) fn respond_ranged(
     stream: &mut TcpStream,

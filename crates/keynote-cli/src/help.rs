@@ -96,7 +96,9 @@ slides use, and only its own script. Bind it to a private address.
 
 Keys: arrows, Page Up/Down, Space, Home, End move between slides; P presents (Esc
 leaves); B, I, N toggle the file browser, info and notes panes; H shows or hides
-skipped slides; G switches to a grid; T shows Keynote's thumbnail on each slide. Click a picture to zoom.
+skipped slides; G switches to a grid; T shows Keynote's thumbnail on each slide.
+The Media view lists every picture and movie; the Markdown view shows the deck as
+Markdown (with a download link). Click a picture to zoom.
 
 Options:
   --addr HOST:PORT   Where to listen (default 127.0.0.1:8650)

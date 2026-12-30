@@ -71,7 +71,7 @@ fn handle(mut stream: TcpStream, decks: &Decks) -> std::io::Result<()> {
             &mut stream,
             "200 OK",
             HTML,
-            page::page(&decks.list(), None).as_bytes(),
+            page::page(&decks.list(), None, page::View::Slides).as_bytes(),
         );
     }
     if path == "/assets/viewer.js" {
@@ -89,7 +89,25 @@ fn handle(mut stream: TcpStream, decks: &Decks) -> std::io::Result<()> {
         let Ok(deck) = deck.lock() else {
             return not_found(&mut stream);
         };
-        let html = page::page(&decks.list(), Some((&relative, &deck)));
+        let view = page::View::parse(query_value(request.query.as_deref(), "view").as_deref());
+        if view == page::View::Markdown && query_value(request.query.as_deref(), "download").is_some() {
+            let encoded = http::encode(&relative);
+            let markdown = keynote_render::deck_markdown(&deck, &relative, &|entry| {
+                format!("/media/{encoded}?e={}", http::encode(entry))
+            });
+            let name = relative
+                .rsplit('/')
+                .next()
+                .unwrap_or("deck")
+                .trim_end_matches(".key");
+            return http::respond_download(
+                &mut stream,
+                "text/markdown; charset=utf-8",
+                &format!("{name}.md"),
+                markdown.as_bytes(),
+            );
+        }
+        let html = page::page(&decks.list(), Some((&relative, &deck)), view);
         return respond(&mut stream, "200 OK", HTML, html.as_bytes());
     }
     if let Some(relative) = path.strip_prefix("/media/").and_then(decode) {
@@ -114,4 +132,12 @@ fn handle(mut stream: TcpStream, decks: &Decks) -> std::io::Result<()> {
         };
     }
     not_found(&mut stream)
+}
+
+/// The decoded value of `name` in a query string.
+fn query_value(query: Option<&str>, name: &str) -> Option<String> {
+    query?.split('&').find_map(|pair| {
+        let (key, value) = pair.split_once('=').unwrap_or((pair, ""));
+        (key == name).then(|| decode(value)).flatten()
+    })
 }
