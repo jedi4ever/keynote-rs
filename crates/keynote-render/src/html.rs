@@ -15,7 +15,8 @@ const DEFAULT_SIZE: Size = Size {
 };
 
 pub(crate) const STYLE: &str = "body{margin:0;background:#333;font-family:sans-serif}\
-.slide{position:relative;overflow:hidden;background:#fff;margin:0 auto 24px;box-shadow:0 2px 12px #000a}\
+.frame{container-type:inline-size;position:relative;margin:0 auto 24px;box-shadow:0 2px 12px #000a;overflow:hidden}\
+.slide{position:absolute;left:0;top:0;overflow:hidden;background:#fff;transform-origin:0 0}\
 .box{position:absolute;box-sizing:border-box;margin:0;white-space:pre-wrap;overflow-wrap:break-word}\
 .box p{margin:0}.auto{width:max-content}\
 .media{position:absolute;overflow:hidden}.media img,.media video{position:absolute;object-fit:fill}\
@@ -52,11 +53,14 @@ pub fn slide_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) -> Strin
         .as_ref()
         .map(|f| fill_css(f, url))
         .unwrap_or_default();
+    // The frame fits the window (width and height, minus the page's margins) and keeps the
+    // slide's aspect ratio; the slide scales to it: `tan(atan2(a, b))` is a / b for lengths.
+    let (w, h) = (size.width, size.height);
     let mut out = format!(
-        "<section class=\"slide\" style=\"width:{}px;height:{}px;{}\">",
-        size.width,
-        size.height,
-        escape(&background)
+        "<div class=\"frame\" style=\"width:min(calc(100vw - 32px),calc((100vh - 64px) * {ratio}));aspect-ratio:{w} / {h}\">\
+<section class=\"slide\" style=\"width:{w}px;height:{h}px;transform:scale(tan(atan2(100cqw,{w}px)));{}\">",
+        escape(&background),
+        ratio = w / h.max(1.0),
     );
     // The master's objects lie under the slide's own.
     if let Some(master) = slide.master.and_then(|m| deck.masters().get(m)) {
@@ -68,7 +72,7 @@ pub fn slide_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) -> Strin
         }
     }
     slide_content(slide, url, &mut out);
-    out.push_str("</section>");
+    out.push_str("</section></div>");
     out
 }
 

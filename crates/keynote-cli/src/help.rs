@@ -71,7 +71,7 @@ kn html - every slide as an HTML page
 
 Usage: kn html [-o DIR] FILE
 
-Writes DIR/index.html with every slide at its stored size (one CSS pixel per point):
+Writes DIR/index.html with every slide scaled to fit the browser window:
 text with its fonts, sizes, colours and alignment at its stored position, tables,
 pictures (cropped as in Keynote) and movies (playable, with their poster), and copies
 the pictures and movies used into DIR/media/. The browser wraps the text, so line
