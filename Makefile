@@ -4,7 +4,7 @@ export CARGO_INCREMENTAL = 0
 export CARGO_PROFILE_DEV_DEBUG = 0
 export CARGO_PROFILE_TEST_DEBUG = 0
 
-.PHONY: check fmt lint lint-md lint-python lint-shell doc test test-python file-size deny corpus differential
+.PHONY: check fmt lint lint-md lint-python lint-shell doc test test-python file-size deny corpus differential macos
 
 check: fmt lint lint-md lint-python lint-shell file-size doc test test-python
 
@@ -20,7 +20,7 @@ lint-python:
 
 lint-shell:
 	shellcheck .githooks/pre-commit .githooks/pre-push tools/corpus/*.sh
-	shellcheck -s sh install.sh scripts/package.sh
+	shellcheck -s sh install.sh scripts/package.sh scripts/build-macos.sh
 
 lint-md:
 	uvx --quiet --from pymarkdownlnt pymarkdown -d md013,md024,md033 scan README.md AGENTS.md docs
@@ -56,3 +56,7 @@ thumbs:
 	cargo build --release -p keynote-cli
 	cd corpus/libetonyek-test/testset/Keynote && ls -d */*.key | awk '{print $$0"\t"$$0}' | \
 	  python3 $(CURDIR)/tools/thumbs/compare.py --kn $(CURDIR)/target/release/kn --markdown $(CURDIR)/reports/thumbnails.md -
+
+# One universal macOS binary (arm64 + x86_64), cross-built with Zig: dist/kn-universal2-apple-darwin.tar.gz
+macos:
+	sh scripts/build-macos.sh

@@ -5,11 +5,23 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
+use std::sync::{Mutex, MutexGuard};
 
 const KN: &str = env!("CARGO_BIN_EXE_kn");
 
+/// The repository root, read at run time: a compile-time path would point at the temporary
+/// worktree the pre-push hook built in (it shares `target/`).
 fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+    PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").expect("run through cargo")).join("../..")
+}
+
+/// One test at a time: a test that writes an executable while another test starts a process
+/// makes that child inherit the open file, and running the copy then fails with "Text file
+/// busy" (ETXTBSY).
+static SERIAL: Mutex<()> = Mutex::new(());
+
+fn serial() -> MutexGuard<'static, ()> {
+    SERIAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 /// A fresh temporary folder, removed when the test ends.
@@ -102,6 +114,7 @@ fn update(kn: &Path, release: &Path, args: &[&str]) -> Output {
 
 #[test]
 fn install_sh_installs_a_release_into_an_empty_folder() {
+    let _serial = serial();
     let temp = Temp::new("install");
     let release = fake_release(&temp.0, "9.9.9");
     let dir = temp.0.join("fresh/bin");
@@ -116,6 +129,7 @@ fn install_sh_installs_a_release_into_an_empty_folder() {
 
 #[test]
 fn kn_update_replaces_the_running_binary_with_the_release() {
+    let _serial = serial();
     let temp = Temp::new("update");
     let release = fake_release(&temp.0, "9.9.9");
     let kn = installed_kn(&temp.0);
@@ -127,10 +141,13 @@ fn kn_update_replaces_the_running_binary_with_the_release() {
 
 #[test]
 fn a_download_that_does_not_match_its_checksum_changes_nothing() {
+    let _serial = serial();
     let temp = Temp::new("tampered");
     let release = fake_release(&temp.0, "9.9.9");
     let sums = fs::read_to_string(release.join("SHA256SUMS")).unwrap();
-    fs::write(release.join("SHA256SUMS"), format!("0{}", &sums[1..])).unwrap();
+    // Change the first hex digit to a different one (a fixed digit could equal the real one).
+    let first = if sums.starts_with('0') { '1' } else { '0' };
+    fs::write(release.join("SHA256SUMS"), format!("{first}{}", &sums[1..])).unwrap();
     let kn = installed_kn(&temp.0);
     let before = fs::read(&kn).unwrap();
     let out = update(&kn, &release, &["--version", "v9.9.9"]);
@@ -145,6 +162,7 @@ fn a_download_that_does_not_match_its_checksum_changes_nothing() {
 
 #[test]
 fn a_missing_release_fails_without_touching_the_binary() {
+    let _serial = serial();
     let temp = Temp::new("missing");
     let kn = installed_kn(&temp.0);
     let before = fs::read(&kn).unwrap();
@@ -155,6 +173,7 @@ fn a_missing_release_fails_without_touching_the_binary() {
 
 #[test]
 fn version_and_update_report_usage_errors_with_exit_code_2() {
+    let _serial = serial();
     let out = run(Command::new(KN).args(["version"]));
     assert!(out.status.success());
     assert!(text(&out).starts_with(&format!("kn {} (", env!("CARGO_PKG_VERSION"))));
