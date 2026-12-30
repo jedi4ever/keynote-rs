@@ -122,3 +122,10 @@ Type identifiers are `MessageInfo.type`; fields are protobuf field numbers. Refe
 | Shape (2011) style at 1 -> 2 (shape style 2025); its field 1 graphic style holds properties in 11: 1 fill, 2 stroke, 3 opacity, 4 shadow; parent at 1 -> 1 -> 3 | corpus: dir 9 `shape-style.key` (0.6631 x fill alpha 0.5 = libetonyek's 33.1553%) |
 | Picture (3005) and movie style at field 3 (media style 3016): properties in 11: 1 stroke, 2 opacity, 3 shadow (angle, offset, radius, opacity), 4 reflection | corpus: dir 9 `images.key` (style #3169: 11.3 shadow 315 deg, 11.4 reflection 0.5) |
 | Movie field 28 = start automatically (1 on 1,761 of 1,861 private movies) | private census (counts only) |
+
+## Text box layout
+
+| Fact | Source |
+| --- | --- |
+| Shape style (2025) field 11: 1 shrink text to fit, 2 vertical alignment (0 top, 1 middle, 2 bottom), 6 insets `{1..4}` points; nearest set value along the parents wins | corpus: dir 9 `text-format.key` (bottom, top, middle, middle and `shrink-to-fit: true` as libetonyek prints; insets 3 pt placeholders, 4 pt text boxes = `fo:padding: 4pt`) |
+| A text box may have size 0 x 0: its text is placed by alignment around the stored point (middle = centred on it) and the box grows to the text | private census: a 0 x 0 middle-aligned box at y 1036 on a 1080-high slide shows fully inside in Keynote's thumbnail |

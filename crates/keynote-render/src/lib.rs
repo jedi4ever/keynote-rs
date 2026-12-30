@@ -14,6 +14,7 @@ mod html_media;
 mod html_meta;
 mod html_paragraph;
 mod html_table;
+mod html_text_box;
 mod markdown;
 mod media_page;
 

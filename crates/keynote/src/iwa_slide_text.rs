@@ -129,9 +129,11 @@ impl Walk<'_> {
             .as_ref()
             .and_then(iwa_geometry::shape_frame)
             .map(|f| shifted(f, offset));
-        let opacity = text_shape.as_ref().and_then(|shape| {
-            crate::iwa_opacity::opacity(self.store, crate::iwa_opacity::style_ref(shape, true))
-        });
+        let style = text_shape
+            .as_ref()
+            .and_then(|shape| crate::iwa_opacity::style_ref(shape, true));
+        let opacity = crate::iwa_opacity::opacity(self.store, style);
+        let layout = crate::iwa_text_layout::layout(self.store, style);
         let storage = match object.type_id() {
             Some(PLACEHOLDER_TYPE | SHAPE_TYPE) => text_shape
                 .as_ref()
@@ -179,6 +181,7 @@ impl Walk<'_> {
                 .and_then(|s| storage_text(self.store, s))
                 .map(|b| TextBlock {
                     opacity,
+                    layout,
                     ..b.at(frame)
                 }),
         );

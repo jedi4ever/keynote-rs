@@ -27,7 +27,7 @@ pub(crate) fn paragraph_html(paragraph: &Paragraph, out: &mut String) {
     }
     let first = paragraph.runs.first().map(|r| &r.style);
     if let Some(size) = first.and_then(|s| s.size) {
-        let _ = write!(css, "font-size:{size}px;");
+        let _ = write!(css, "font-size:calc(var(--k,1)*{size}px);");
     }
     let label = paragraph.label.as_ref().map(|label| {
         // Text starts at the stored text indent, else after the label (about its width).
@@ -66,7 +66,7 @@ fn label_html(paragraph: &Paragraph, label: &ListLabel, first: Option<&CharStyle
     };
     let mut css = first.map(run_css).unwrap_or_default();
     if let (Some(size), Some(scale)) = (first.and_then(|s| s.size), paragraph.label_scale) {
-        let _ = write!(css, "font-size:{:.1}px;", size * scale);
+        let _ = write!(css, "font-size:calc(var(--k,1)*{:.1}px);", size * scale);
     }
     format!(
         "<span class=\"label\" style=\"{css}margin-left:-{width:.1}px;width:{width:.1}px\">{}</span>",
@@ -77,7 +77,7 @@ fn label_html(paragraph: &Paragraph, label: &ListLabel, first: Option<&CharStyle
 fn run_css(style: &CharStyle) -> String {
     let mut css = style.font.as_deref().map(font_css).unwrap_or_default();
     if let Some(size) = style.size {
-        let _ = write!(css, "font-size:{size}px;");
+        let _ = write!(css, "font-size:calc(var(--k,1)*{size}px);");
     }
     match style.bold {
         Some(true) => css.push_str("font-weight:700;"),

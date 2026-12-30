@@ -111,3 +111,26 @@ impl Paragraph {
         }
     }
 }
+
+/// Where text sits vertically in its box.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum VerticalAlign {
+    /// From the top.
+    #[default]
+    Top,
+    /// Centred (also around a box of height 0).
+    Middle,
+    /// Ending at the bottom.
+    Bottom,
+}
+
+/// Text box layout: vertical alignment, shrinking and insets.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct TextLayout {
+    /// Vertical alignment.
+    pub vertical: VerticalAlign,
+    /// Text is made smaller until it fits the box.
+    pub shrink_to_fit: bool,
+    /// Space between box edge and text, in points: left, top, right, bottom.
+    pub insets: Option<[f64; 4]>,
+}

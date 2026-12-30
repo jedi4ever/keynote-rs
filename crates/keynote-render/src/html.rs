@@ -1,6 +1,6 @@
 use std::fmt::Write;
 
-use keynote::{Frame, Presentation, Size, Slide, TextBlock};
+use keynote::{Presentation, Size, Slide, TextBlock};
 
 use crate::escape::escape;
 use crate::html_fill::fill_css;
@@ -20,7 +20,8 @@ pub const STYLE: &str = "body{margin:0;background:#333;font-family:sans-serif}\
 width:min(calc(100cqw - 32px),calc((100cqh - 32px) * var(--r)))}\
 .slide-notes,.slide-meta,.thumb-overlay{display:none}\
 .slide{position:absolute;left:0;top:0;overflow:hidden;background:#fff;transform-origin:0 0}\
-.box{position:absolute;box-sizing:border-box;margin:0;white-space:pre-wrap;overflow-wrap:break-word}\
+.box{position:absolute;box-sizing:border-box;margin:0;white-space:pre-wrap;overflow-wrap:break-word;display:flex;flex-direction:column}\
+.box.auto{white-space:pre}.box>.flow{flex:none}.box.middle{justify-content:center}.box.bottom{justify-content:flex-end}\
 .box p{margin:0}.box .label{display:inline-block;white-space:nowrap;line-height:0}.auto{width:max-content}\
 .media{position:absolute;overflow:hidden}.media img,.media video{position:absolute;object-fit:fill}\
 table.kn{position:absolute;border-collapse:collapse;table-layout:fixed}\
@@ -88,28 +89,15 @@ fn slide_content(slide: &Slide, url: &dyn Fn(&str) -> String, out: &mut String) 
     }
 }
 
-/// Position and size; auto-growing text boxes store a zero size and are sized by the browser.
-pub(crate) fn frame_css(frame: Option<&Frame>) -> (String, bool) {
-    match frame {
-        Some(f) if f.width <= 0.0 => (format!("left:{}px;top:{}px;", f.x, f.y), true),
-        Some(f) => (
-            format!(
-                "left:{}px;top:{}px;width:{}px;min-height:{}px;",
-                f.x, f.y, f.width, f.height
-            ),
-            false,
-        ),
-        None => ("position:relative;".to_owned(), false),
-    }
-}
-
 fn block_html(block: &TextBlock, out: &mut String) {
-    let (css, auto) = frame_css(block.frame.as_ref());
-    let class = if auto { "box auto" } else { "box" };
     let opacity = crate::html_media::opacity_css(block.opacity);
-    let _ = write!(out, "<div class=\"{class}\" style=\"{css}{opacity}\">");
+    let (css, class) = crate::html_text_box::box_css(block);
+    let _ = write!(
+        out,
+        "<div class=\"{class}\" style=\"{css}{opacity}\"><div class=\"flow\">"
+    );
     for paragraph in &block.styled {
         crate::html_paragraph::paragraph_html(paragraph, out);
     }
-    out.push_str("</div>");
+    out.push_str("</div></div>");
 }

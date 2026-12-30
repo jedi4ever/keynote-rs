@@ -58,6 +58,27 @@
   let current = 0;
   const presenting = () => body.classList.contains('present');
 
+  /* Shrink text to fit: the largest text scale (--k) at which the text fits the box. */
+  const shrinkText = () => {
+    for (const box of document.querySelectorAll('.box[data-shrink]')) {
+      const flow = box.firstElementChild;
+      box.style.removeProperty('--k');
+      const style = getComputedStyle(box);
+      const room = box.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      const fits = () => flow.offsetHeight <= room + 0.5 && flow.scrollWidth <= flow.clientWidth + 0.5;
+      if (fits()) continue;
+      let low = 0.1, high = 1;
+      for (let step = 0; step < 12; step += 1) {
+        const k = (low + high) / 2;
+        box.style.setProperty('--k', k);
+        if (fits()) low = k; else high = k;
+      }
+      box.style.setProperty('--k', low);
+    }
+  };
+  shrinkText();
+  if (document.fonts) document.fonts.ready.then(shrinkText);
+
   /* Fit every slide to the slide area (width and height) from measured sizes; the CSS
      container-unit sizing stays as the fallback for pages without this script. */
   const fit = () => {

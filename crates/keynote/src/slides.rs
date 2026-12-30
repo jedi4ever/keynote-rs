@@ -69,6 +69,8 @@ pub struct TextBlock {
     pub frame: Option<crate::Frame>,
     /// Opacity of the text box from 0.0 to 1.0, when below 1.
     pub opacity: Option<f64>,
+    /// How text sits in the box, when stored.
+    pub layout: Option<crate::TextLayout>,
 }
 
 impl TextBlock {
@@ -106,6 +108,7 @@ impl TextBlock {
             styled,
             frame: None,
             opacity: None,
+            layout: None,
         }
     }
 
