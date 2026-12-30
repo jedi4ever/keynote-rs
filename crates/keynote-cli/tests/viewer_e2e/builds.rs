@@ -1,7 +1,7 @@
 //! Present mode plays builds: an object with a build-in is hidden when its slide arrives and
 //! shows after one key press; the next press moves on. Outside present mode it shows.
 
-use fantoccini::key::Key;
+use thirtyfour::Key;
 
 use super::harness::browser_test;
 use super::page::{current, eval, open, press, wait_explained, wait_for};

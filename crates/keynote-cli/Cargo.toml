@@ -22,9 +22,8 @@ pulldown-cmark.workspace = true
 [dev-dependencies]
 iwork-testkit = { path = "../iwork-testkit" }
 # Browser end-to-end tests (tests/viewer_e2e.rs, ADR 0019): WebDriver over plain HTTP to a
-# local chromedriver, so no TLS stack (neither OpenSSL nor rustls) is built.
-fantoccini = { version = "0.22", default-features = false }
-hyper-util = { version = "0.1", features = ["client-legacy", "http1", "tokio"] }
+# local chromedriver, so no TLS stack (neither OpenSSL nor rustls) is built (ADR 0027).
+thirtyfour = { version = "0.38", default-features = false, features = ["reqwest"] }
 serde_json = "1"
 tokio = { version = "1", features = ["rt", "time"] }
 

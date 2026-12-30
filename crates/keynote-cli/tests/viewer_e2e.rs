@@ -1,6 +1,6 @@
 //! Browser end-to-end tests of the `kn serve` viewer (ADR 0019): the real `kn` binary serves
 //! decks built with `iwork-testkit`, a headless Chrome drives the page through chromedriver
-//! (`WebDriver`, `fantoccini`). Skipped with a note when Chrome or chromedriver is missing;
+//! (`WebDriver`, `thirtyfour`). Skipped with a note when Chrome or chromedriver is missing;
 //! `make e2e` fetches chromedriver and requires them.
 
 #[path = "viewer_e2e/builds.rs"]
@@ -14,8 +14,7 @@ mod overlay;
 #[path = "viewer_e2e/page.rs"]
 mod page;
 
-use fantoccini::key::Key;
-use fantoccini::Locator;
+use thirtyfour::{By, Key};
 
 use harness::browser_test;
 use page::{current, eval, open, press, text, wait_explained, wait_for, CURRENT_FITS, FIT_REPORT};
@@ -64,7 +63,7 @@ fn slides_fit_the_window_with_and_without_notes() {
     browser_test("fit", |client, url| async move {
         open(&client, &url, "/deck/five.key").await;
         for (width, height) in [(1440, 900), (1100, 1200)] {
-            client.set_window_size(width, height).await.unwrap();
+            client.set_window_rect(0, 0, width, height).await.unwrap();
             for notes in [false, true] {
                 let shown = eval(&client, "!document.body.classList.contains('no-notes')").await;
                 if shown.as_bool() != Some(notes) {
@@ -122,7 +121,7 @@ fn markdown_view_switches_between_preview_and_source() {
             "{preview}"
         );
         client
-            .find(Locator::LinkText("Source"))
+            .find(By::LinkText("Source"))
             .await
             .unwrap()
             .click()
@@ -144,7 +143,7 @@ fn markdown_view_switches_between_preview_and_source() {
         );
         assert!(text(&client, "location.search").await.contains("mode=source"));
         client
-            .find(Locator::LinkText("Preview"))
+            .find(By::LinkText("Preview"))
             .await
             .unwrap()
             .click()

@@ -1,7 +1,7 @@
 //! Keynote's thumbnail on the slides: the corner thumbnail (T) and the diff overlay (D:
 //! difference, then onion skin, then off; also the toolbar's Diff button).
 
-use fantoccini::Locator;
+use thirtyfour::{By, Key, WebDriver};
 
 use super::harness::browser_test;
 use super::page::{eval, open, press, text, wait_for};
@@ -9,7 +9,7 @@ use super::page::{eval, open, press, text, wait_for};
 const BODY: &str = "document.body.classList";
 const OVERLAY: &str = "document.querySelector('.frame .thumb-overlay')";
 
-async fn overlay_style(client: &fantoccini::Client, property: &str) -> String {
+async fn overlay_style(client: &WebDriver, property: &str) -> String {
     text(client, &format!("getComputedStyle({OVERLAY}).{property}")).await
 }
 
@@ -86,7 +86,7 @@ fn diff_toggle_cycles_difference_onion_skin_and_off() {
         press(&client, 'p').await;
         wait_for(&client, &format!("{BODY}.contains('present')")).await;
         assert_eq!(overlay_style(&client, "display").await, "none");
-        press(&client, fantoccini::key::Key::Escape).await;
+        press(&client, Key::Escape).await;
         wait_for(&client, &format!("!{BODY}.contains('present')")).await;
 
         press(&client, 'd').await;
@@ -111,7 +111,7 @@ fn diff_toggle_cycles_difference_onion_skin_and_off() {
 
         // The toolbar button cycles the same way.
         client
-            .find(Locator::Css("[data-action=diff]"))
+            .find(By::Css("[data-action=diff]"))
             .await
             .unwrap()
             .click()

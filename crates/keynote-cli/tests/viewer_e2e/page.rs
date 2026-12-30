@@ -2,16 +2,17 @@
 
 use std::time::{Duration, Instant};
 
-use fantoccini::actions::{InputSource, KeyAction, KeyActions};
-use fantoccini::Client;
 use serde_json::Value;
+use thirtyfour::WebDriver as Client;
 
 /// The value of `expression` evaluated in the page.
 pub async fn eval(client: &Client, expression: &str) -> Value {
     client
-        .execute(&format!("return ({expression});"), vec![])
+        .execute(format!("return ({expression});"), vec![])
         .await
         .unwrap_or_else(|e| panic!("{expression}: {e}"))
+        .json()
+        .clone()
 }
 
 pub async fn text(client: &Client, expression: &str) -> String {
@@ -44,7 +45,7 @@ pub async fn wait_explained(client: &Client, expression: &str, explain: &str) {
 /// Opens `path` on the server and waits until the viewer has shown a slide (or the page is
 /// a view without slides).
 pub async fn open(client: &Client, url: &str, path: &str) {
-    client.goto(&format!("{url}{path}")).await.unwrap();
+    client.goto(format!("{url}{path}")).await.unwrap();
     wait_for(
         client,
         "document.readyState === 'complete' && (!document.querySelector('.frame') || !!document.querySelector('.frame.current'))",
@@ -52,13 +53,11 @@ pub async fn open(client: &Client, url: &str, path: &str) {
     .await;
 }
 
-/// Presses and releases `key` (a character or a `fantoccini::key::Key`).
+/// Presses and releases `key` (a character or a `thirtyfour::Key`).
 pub async fn press(client: &Client, key: impl Into<char>) {
     let value = key.into();
-    let actions = KeyActions::new("keyboard".into())
-        .then(KeyAction::Down { value })
-        .then(KeyAction::Up { value });
-    client.perform_actions(actions).await.unwrap();
+    let actions = client.action_chain().key_down(value).key_up(value);
+    actions.perform().await.unwrap();
 }
 
 /// The current slide's number (1-based) as the viewer marks it.

@@ -11,7 +11,7 @@ use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use fantoccini::{Client, ClientBuilder};
+use thirtyfour::prelude::{ChromiumLikeCapabilities, DesiredCapabilities, WebDriver, WebDriverResult};
 
 /// One browser test at a time: each starts its own server, driver and Chrome.
 static SERIAL: Mutex<()> = Mutex::new(());
@@ -132,27 +132,29 @@ fn driver(path: &Path) -> (Process, String) {
     (process, format!("http://127.0.0.1:{port}"))
 }
 
-async fn session(webdriver: &str, chrome: &Path) -> Result<Client, fantoccini::error::NewSessionError> {
-    let options = serde_json::json!({
-        "binary": chrome,
-        "args": ["--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
-                 "--hide-scrollbars", "--window-size=1440,900"],
-    });
-    let mut capabilities = serde_json::Map::new();
-    capabilities.insert("goog:chromeOptions".into(), options);
-    let connector = hyper_util::client::legacy::connect::HttpConnector::new();
-    ClientBuilder::new(connector)
-        .capabilities(capabilities)
-        .connect(webdriver)
-        .await
+async fn session(webdriver: &str, chrome: &Path) -> WebDriverResult<WebDriver> {
+    let mut capabilities = DesiredCapabilities::chrome();
+    capabilities.set_binary(&chrome.to_string_lossy())?;
+    let args = [
+        "--headless=new",
+        "--no-sandbox",
+        "--disable-gpu",
+        "--disable-dev-shm-usage",
+        "--hide-scrollbars",
+        "--window-size=1440,900",
+    ];
+    for arg in args {
+        capabilities.add_arg(arg)?;
+    }
+    WebDriver::new(webdriver, capabilities).await
 }
 
 /// Runs `test` with a headless Chrome and the URL of `kn serve` over the test decks; skips
 /// (or fails, with `KN_E2E_REQUIRED`) when Chrome or chromedriver is missing.
 pub fn browser_test<F, Fut>(name: &str, test: F)
 where
-    F: FnOnce(Client, String) -> Fut,
-    Fut: std::future::Future<Output = ()> + 'static,
+    F: FnOnce(WebDriver, String) -> Fut,
+    Fut: std::future::Future<Output = ()>,
 {
     let (Some(chrome), Some(chromedriver)) = (chrome(), chromedriver()) else {
         let note = "Chrome or chromedriver not found (run tools/e2e/chromedriver.sh, or set \
@@ -171,22 +173,20 @@ KN_CHROME / KN_CHROMEDRIVER)";
         .enable_all()
         .build()
         .unwrap();
-    let local = tokio::task::LocalSet::new();
-    let result = local.block_on(&runtime, async {
-        let client = session(&webdriver, &chrome).await?;
-        // On its own task, so a failing check still ends the Chrome session below.
-        let result = tokio::task::spawn_local(test(client.clone(), url)).await;
-        let _ = client.close().await;
-        Ok::<_, fantoccini::error::NewSessionError>(result)
+    let no_session = |error| format!("no Chrome session ({error}); is chromedriver for this Chrome?");
+    runtime.block_on(async {
+        let driver = match session(&webdriver, &chrome).await {
+            Ok(driver) => driver,
+            Err(error) => return skip(name, &no_session(error)),
+        };
+        // Quits Chrome also when a check panics, then re-raises the panic; a failing quit
+        // alone is ignored (the processes are killed on drop anyway).
+        let quit = driver.run_and_quit(|driver| async move {
+            test(driver, url).await;
+            Ok::<(), std::convert::Infallible>(())
+        });
+        let _ = quit.await;
     });
-    match result {
-        Err(error) => skip(
-            name,
-            &format!("no Chrome session ({error}); is chromedriver for this Chrome?"),
-        ),
-        Ok(Err(panic)) => std::panic::resume_unwind(panic.into_panic()),
-        Ok(Ok(())) => {}
-    }
 }
 
 /// A test that cannot run here: a note, or a failure when `KN_E2E_REQUIRED` is set.

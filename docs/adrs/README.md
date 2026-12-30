@@ -20,10 +20,11 @@
 | 0016 | [Library API in two layers](0016-library-api-layers.md) | accepted |
 | 0017 | [Static web player and embedding](0017-static-web-player.md) | accepted |
 | 0018 | [Desktop app: Tauri around the web player](0018-desktop-app-tauri.md) | accepted |
-| 0019 | [Browser end-to-end tests with WebDriver](0019-browser-end-to-end-tests.md) | accepted |
+| 0019 | [Browser end-to-end tests with WebDriver](0019-browser-end-to-end-tests.md) | accepted; WebDriver client superseded by 0027 |
 | 0020 | [Table styling as grid-line segments by area](0020-table-styling.md) | accepted |
 | 0021 | [Keynote 2-5 list levels follow Keynote's thumbnails](0021-keynote-2-5-list-levels.md) | accepted |
 | 0022 | [Font fallbacks with Keynote's line metrics](0022-font-fallbacks.md) | accepted |
 | 0023 | [Chart model and SVG rendering](0023-chart-model-and-rendering.md) | accepted |
 | 0025 | [Builds, transitions and actions](0025-builds-transitions-actions.md) | accepted |
 | 0026 | [Keynote 2-5 lists compared with libetonyek one level apart](0026-lists-compared-one-level-apart.md) | accepted |
+| 0027 | [thirtyfour replaces fantoccini for the browser tests](0027-thirtyfour-webdriver-client.md) | accepted |
