@@ -84,4 +84,4 @@ limit (200 lines), rustdoc and all tests; the git hooks run it (`git config core
 
 ## Licence
 
-MIT OR Apache-2.0, see `NOTICE`.
+MIT, see `LICENSE` and `NOTICE`.

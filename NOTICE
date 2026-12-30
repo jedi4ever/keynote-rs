@@ -1,16 +1,15 @@
 keynote-rs
 Copyright (c) 2026 Patrick Debois and keynote-rs contributors
 
-Licensed under either of the MIT licence (LICENSE-MIT) or the Apache License 2.0
-(LICENSE-APACHE), at your option.
+Licensed under the MIT licence (LICENSE).
 
 How it was written
 ------------------
 The code, tests and documentation were written by AI agents (Anthropic's Claude) under
 the direction and review of Patrick Debois. Parts of AI-generated work may not be
 protected by copyright in some jurisdictions; to the extent any part is not, it is
-offered without restriction, and the licences above apply to everything that is.
-It comes with no warranty (see the licences); keep your original documents.
+offered without restriction, and the licence above applies to everything that is.
+It comes with no warranty (see the licence); keep your original documents.
 
 Clean room
 ----------

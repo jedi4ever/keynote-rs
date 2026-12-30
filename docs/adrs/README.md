@@ -5,7 +5,7 @@
 | 0001 | [Record architecture decisions](0001-record-architecture-decisions.md) | accepted |
 | 0002 | [Clean parser, not a port](0002-clean-parser-not-a-port.md) | accepted |
 | 0003 | [libetonyek's test set as corpus and oracle](0003-libetonyek-testset-as-corpus-and-oracle.md) | accepted |
-| 0004 | [Licence: MIT OR Apache-2.0](0004-license-mit-or-apache.md) | accepted |
+| 0004 | [Licence: MIT OR Apache-2.0](0004-license-mit-or-apache.md) | superseded by 0014 |
 | 0005 | [Schema-less protobuf reading](0005-schema-less-protobuf.md) | accepted |
 | 0006 | [A reusable iWork layer](0006-reusable-iwork-layer.md) | accepted |
 | 0007 | [Well-known crates for standard codecs](0007-dependencies-for-standard-codecs.md) | accepted |
@@ -15,3 +15,4 @@
 | 0011 | [Geometry in points, framed text blocks](0011-geometry.md) | accepted |
 | 0012 | [Styled runs with resolved properties](0012-text-styles.md) | accepted |
 | 0013 | [Media model and HTML renderer](0013-media-and-html.md) | accepted |
+| 0014 | [Licence: MIT](0014-license-mit.md) | accepted |

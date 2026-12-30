@@ -1,6 +1,6 @@
 # cargo-deny: licences, advisories, banned and unknown sources (ADR 0007). Run `make deny`.
-# Only permissive licences may enter the dependency tree (ADR 0004): no copyleft, not even
-# weak copyleft such as MPL-2.0 or LGPL, so the crates stay MIT OR Apache-2.0 in practice.
+# Only permissive licences may enter the dependency tree (ADR 0014): no copyleft, not even
+# weak copyleft such as MPL-2.0 or LGPL, so the crates can be distributed under MIT.
 
 [graph]
 all-features = true

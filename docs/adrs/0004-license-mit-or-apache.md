@@ -1,6 +1,6 @@
 # 0004. Licence: MIT OR Apache-2.0
 
-Status: accepted (2026-12-30)
+Status: superseded by [0014](0014-license-mit.md)
 
 ## Context
 
