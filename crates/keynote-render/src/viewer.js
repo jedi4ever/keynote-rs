@@ -205,13 +205,22 @@
   };
   const go = (index, step = index >= current ? 1 : -1) => {
     if (!frames.length) return;
+    const from = current;
     current = shown(index, step);
     show();
+    /* Present mode: transitions and builds (viewer_builds.js). */
+    if (window.KnAnim) window.KnAnim.arrive(frames, from, current, presenting(), () => go(current + 1));
     if (!presenting()) {
       following = false;
       frames[current].scrollIntoView({ block: 'center' });
       setTimeout(() => { following = true; }, 600);
     }
+  };
+
+  /* Next: the current slide's next build in present mode, else the next slide. */
+  const forward = () => {
+    if (presenting() && window.KnAnim && window.KnAnim.next(frames[current], () => go(current + 1))) return;
+    go(current + 1);
   };
 
   /* Fit the slides to the resized slide area first: the ResizeObserver runs after this
@@ -280,7 +289,7 @@
     }
     const tile = body.classList.contains('grid') && !presenting() && event.target.closest('.frame');
     if (tile) { current = frames.indexOf(tile); grid(false); return; }
-    if (presenting() && !event.target.closest('video, a, button')) go(current + 1);
+    if (presenting() && !event.target.closest('video, a, button')) forward();
   });
 
   /* Export dialog: slides as a list (`1-3, 7`), as an HTML zip or a print page (PDF). */
@@ -331,7 +340,7 @@
   for (const button of document.querySelectorAll('[data-toggle]')) {
     button.addEventListener('click', () => toggle(button.dataset.toggle));
   }
-  const actions = { next: () => go(current + 1), prev: () => go(current - 1), present: () => present(!presenting()), grid: () => grid(!body.classList.contains('grid')), export: () => exportDialog(), thumbs: () => remember.set('thumbs', body.classList.toggle('thumbs')), diff: () => nextOverlay() };
+  const actions = { next: () => forward(), prev: () => go(current - 1), present: () => present(!presenting()), grid: () => grid(!body.classList.contains('grid')), export: () => exportDialog(), thumbs: () => remember.set('thumbs', body.classList.toggle('thumbs')), diff: () => nextOverlay() };
   for (const button of document.querySelectorAll('[data-action]')) {
     button.addEventListener('click', () => actions[button.dataset.action]?.());
   }
@@ -342,8 +351,8 @@
     if (!lightbox.hidden) { if (event.key === 'Escape') closeLightbox(); return; }
     const onVideo = event.target.closest('video');
     const keys = {
-      ArrowRight: () => go(current + 1), ArrowDown: () => go(current + 1), PageDown: () => go(current + 1),
-      ' ': () => (onVideo ? null : go(current + 1)), ArrowLeft: () => go(current - 1), ArrowUp: () => go(current - 1),
+      ArrowRight: () => forward(), ArrowDown: () => forward(), PageDown: () => forward(),
+      ' ': () => (onVideo ? null : forward()), ArrowLeft: () => go(current - 1), ArrowUp: () => go(current - 1),
       PageUp: () => go(current - 1), Home: () => go(0, 1), End: () => go(frames.length - 1, -1),
       h: () => toggle('skipped'),
       g: () => grid(!body.classList.contains('grid')),

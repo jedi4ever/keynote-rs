@@ -22,12 +22,14 @@
 //! The guide is `docs/library.md`.
 #![warn(missing_docs)]
 
+mod animation_text;
 mod entries;
 mod escape;
 mod export;
 mod export_options;
 mod fonts;
 mod html;
+mod html_builds;
 mod html_fill;
 mod html_folder;
 mod html_media;
@@ -70,9 +72,9 @@ pub mod prelude {
 #[doc = include_str!("../../../docs/library.md")]
 pub struct LibraryGuideExamples;
 
-/// The viewer script: keyboard navigation, present mode, panes, playback. Serve it as
-/// `viewer.js` next to [`deck_html`] pages.
-pub const VIEWER_JS: &str = include_str!("viewer.js");
+/// The viewer script: keyboard navigation, present mode (with transitions and builds),
+/// panes, playback. Serve it as `viewer.js` next to [`deck_html`] pages.
+pub const VIEWER_JS: &str = concat!(include_str!("viewer_builds.js"), include_str!("viewer.js"));
 
 /// Styles for the viewer's toolbar, panes and present mode.
 pub const VIEWER_CSS: &str = include_str!("viewer.css");
