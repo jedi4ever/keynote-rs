@@ -72,6 +72,8 @@ mod tests {
             skipped: false,
             thumbnail: None,
             order: Vec::new(),
+            transition: None,
+            builds: Vec::new(),
         }
     }
 

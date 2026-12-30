@@ -9,6 +9,8 @@
 //! ```
 #![warn(missing_docs)]
 
+mod animation;
+mod apxl_animation;
 mod apxl_bullets;
 mod apxl_cell_value;
 mod apxl_drawables;
@@ -31,6 +33,7 @@ mod error;
 mod fill;
 mod generation;
 mod geometry;
+mod iwa_builds;
 mod iwa_cell_record;
 mod iwa_deck;
 mod iwa_fill;
@@ -63,6 +66,7 @@ mod table_tsv;
 mod text_style;
 mod xml_tree;
 
+pub use animation::{Build, BuildKind, Delivery, Effect, Transition, Trigger};
 pub use calendar::calendar;
 pub use error::KeynoteError;
 pub use fill::{Fill, GradientKind, PictureScale};

@@ -14,3 +14,4 @@ Facts about the Keynote file formats, each with its source. Sources:
 | [keynote-iwa.md](keynote-iwa.md) | Keynote 6+ document, show and slide tree |
 | [apxl.md](apxl.md) | Keynote 1 to 5 XML slide list |
 - [apxl-tables.md](apxl-tables.md): tables in Keynote 2-5 XML
+- [apxl-animation.md](apxl-animation.md): transitions and builds in Keynote 2-5 XML

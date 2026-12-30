@@ -46,6 +46,10 @@ pub(crate) fn slides(
             .as_ref()
             .and_then(|s| crate::iwa_fill::background(store, s, &data));
         let master = master_id.and_then(|m| masters.iter().position(|x| x.reference == SlideRef::Object(m)));
+        let transition = message.as_ref().and_then(crate::iwa_builds::transition);
+        let builds = message.as_ref().map_or_else(Vec::new, |s| {
+            crate::iwa_builds::builds(store, s, &content.order, &content.drawn)
+        });
         slides.push(Slide {
             reference,
             text: content.text,
@@ -59,6 +63,8 @@ pub(crate) fn slides(
             skipped: skipped.contains(&id),
             thumbnail: thumbnails.get(&id).and_then(|d| data.by_id(*d)),
             order: content.order,
+            transition,
+            builds,
         });
     }
     let slide_size = iwa_slide_tree::slide_size(store);

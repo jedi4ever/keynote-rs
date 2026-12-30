@@ -15,6 +15,8 @@ pub(crate) struct SlideContent {
     pub shapes: Vec<crate::Shape>,
     pub comments: Vec<Comment>,
     pub order: Vec<crate::Layer>,
+    /// Each slide drawable (field 7) with the part of `order` it became, for builds.
+    pub drawn: Vec<(u64, std::ops::Range<usize>)>,
 }
 
 /// Adds `shape` (turned by the enclosing groups, innermost last in `turns`). A shape of size

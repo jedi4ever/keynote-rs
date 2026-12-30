@@ -84,7 +84,7 @@ assert!(first.contains("<title>Hello</title>"));
 | Type | Holds |
 | --- | --- |
 | `Presentation` | `generation()` (`Apxl1` = Keynote 1, `Apxl2` = Keynote 2-5, `Iwa` = Keynote 6+), `shape()` (zip or folder), `name()` (file stem), `slide_size()` in points, `slides()`, `masters()`, `read_entry(name)` for media bytes, `objects()` / `apxl()` for format research |
-| `Slide` | `text` (`TextBlock`s in stored order), `notes`, `tables`, `media`, `shapes`, `comments`, `background`, `master` (index into `masters()`), `skipped`, `thumbnail` (an entry), `order` (drawing order); `title()`, `plain_text()`, `notes_text()` |
+| `Slide` | `text` (`TextBlock`s in stored order), `notes`, `tables`, `media`, `shapes`, `comments`, `background`, `master` (index into `masters()`), `skipped`, `thumbnail` (an entry), `order` (drawing order), `transition` (`Transition`), `builds` (`Build`s in play order: `targets`, `kind`, `effect`, `trigger`, ...); `title()`, `plain_text()`, `notes_text()` |
 | `TextBlock` | `paragraphs` (plain), `styled` (`Paragraph` of `Run`s with `CharStyle`: font, size, bold, italic, colour, link), `frame`, `layout`, `opacity`, `rotation`, `title` |
 | `Table` | `rows` x `columns` `Cell`s (`CellValue`: text, number, date, duration, bool, empty, covered, unread), `frame`; `cell(r, c)`, `row(r)`, `to_tsv()` |
 | `Media` | `kind` (image or movie), `entry` and `poster` (package entries), `frame`, `crop`, `playback`, `opacity`, `shadow`; `file_name()` |

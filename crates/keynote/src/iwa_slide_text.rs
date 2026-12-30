@@ -76,7 +76,11 @@ pub(crate) fn slide_content(
         if prompts_out && crate::iwa_slide_parts::is_prompt(store, drawable) {
             continue;
         }
+        let start = walk.content.order.len();
         walk.drawable(drawable, 0, (0.0, 0.0))?;
+        walk.content
+            .drawn
+            .push((drawable, start..walk.content.order.len()));
     }
     let mut content = walk.content;
     content.text.retain(|b| !b.is_empty());
