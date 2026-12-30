@@ -5,7 +5,7 @@ use iwork_core::package::{ContainerShape, Package};
 use iwork_core::{IworkError, Limits, ObjectStore};
 
 use crate::generation::{detect, Generation};
-use crate::{apxl_slide_list, iwa_slide_tree, KeynoteError, SlideRef};
+use crate::{apxl_slides, iwa_slide_text, iwa_slide_tree, KeynoteError, Slide, SlideRef};
 
 /// An opened presentation.
 pub struct Presentation {
@@ -13,7 +13,7 @@ pub struct Presentation {
     package: Package,
     apxl: Option<Vec<u8>>,
     objects: Option<ObjectStore>,
-    slides: Vec<SlideRef>,
+    slides: Vec<Slide>,
 }
 
 /// Opens a `.key` file or bundle folder with default [`Limits`].
@@ -60,8 +60,8 @@ impl Presentation {
             Generation::Apxl1 | Generation::Apxl2 => None,
         };
         let slides = match (&apxl, &objects) {
-            (Some(xml), _) => apxl_slide_list::slide_list(xml)?,
-            (None, Some(store)) => iwa_slide_tree::slide_order(store),
+            (Some(xml), _) => apxl_slides::slides(xml)?,
+            (None, Some(store)) => iwa_slides(store),
             (None, None) => Vec::new(),
         };
         Ok(Self {
@@ -103,7 +103,7 @@ impl Presentation {
 
     /// The slides in presentation order (hidden slides included).
     #[must_use]
-    pub fn slides(&self) -> &[SlideRef] {
+    pub fn slides(&self) -> &[Slide] {
         &self.slides
     }
 
@@ -112,6 +112,23 @@ impl Presentation {
     pub fn objects(&self) -> Option<&ObjectStore> {
         self.objects.as_ref()
     }
+}
+
+fn iwa_slides(store: &ObjectStore) -> Vec<Slide> {
+    iwa_slide_tree::slide_order(store)
+        .into_iter()
+        .map(|reference| {
+            let (text, notes) = match reference {
+                SlideRef::Object(id) => iwa_slide_text::slide_content(store, id),
+                SlideRef::XmlElement(_) => (Vec::new(), Vec::new()),
+            };
+            Slide {
+                reference,
+                text,
+                notes,
+            }
+        })
+        .collect()
 }
 
 fn read_xml(package: &mut Package, name: &str, limits: &Limits) -> Result<Vec<u8>, KeynoteError> {

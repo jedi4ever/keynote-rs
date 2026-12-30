@@ -6,3 +6,46 @@ pub enum SlideRef {
     /// Keynote 1 to 5: the position of the slide element in the XML slide list.
     XmlElement(usize),
 }
+
+/// One slide: where it is stored, its visible text and its speaker notes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Slide {
+    /// Where the slide is stored.
+    pub reference: SlideRef,
+    /// Text of the slide's visible text-bearing objects (placeholders, text boxes, shapes,
+    /// bullets), one block per object, in stored order. Tables are not included yet.
+    pub text: Vec<TextBlock>,
+    /// Paragraphs of the speaker notes.
+    pub notes: Vec<String>,
+}
+
+/// The paragraphs of one text-bearing object. A tab is `\t`, a line break inside a
+/// paragraph is U+2028; object anchors (U+FFFC) are removed and empty paragraphs dropped.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct TextBlock {
+    /// Paragraphs in order.
+    pub paragraphs: Vec<String>,
+}
+
+impl TextBlock {
+    /// Splits stored text into paragraphs at `\n` and U+2029.
+    pub(crate) fn from_stored_text(text: &str) -> Self {
+        Self::from_paragraphs(text.split(['\n', '\u{2029}']).map(str::to_owned))
+    }
+
+    /// Cleans paragraphs: drops U+FFFC and paragraphs that are empty or only whitespace.
+    pub(crate) fn from_paragraphs(paragraphs: impl IntoIterator<Item = String>) -> Self {
+        let paragraphs = paragraphs
+            .into_iter()
+            .map(|p| p.replace('\u{fffc}', ""))
+            .filter(|p| !p.trim().is_empty())
+            .collect();
+        Self { paragraphs }
+    }
+
+    /// Whether the block has no paragraph.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.paragraphs.is_empty()
+    }
+}

@@ -46,6 +46,21 @@ fn help_version_and_usage_errors() {
 }
 
 #[test]
+fn text_prints_slides_and_notes() {
+    let xml = b"<key:presentation><key:slide-list><key:slide><key:bullets><key:headline><key:text>\
+        <sf:text-storage><sf:text-body><sf:p>Hello</sf:p></sf:text-body></sf:text-storage></key:text>\
+        </key:headline></key:bullets><key:notes><sf:text-storage><sf:text-body><sf:p>Psst</sf:p>\
+        </sf:text-body></sf:text-storage></key:notes></key:slide></key:slide-list></key:presentation>";
+    let path = std::env::temp_dir().join(format!("kn-text-{}.key", std::process::id()));
+    std::fs::write(&path, zip_package(&[("index.apxl", xml)], false)).unwrap();
+    let (code, text) = kn(&["text", "--notes", path.to_str().unwrap()]);
+    assert_eq!(code, 0);
+    assert_eq!(text, "--- slide 1 ---\nHello\nnotes:\nPsst\n");
+    assert_eq!(kn(&["text", "--bogus", "x"]).0, 2);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
 fn info_and_dump_read_an_iwa_deck() {
     let path = deck();
     let file = path.to_str().unwrap();

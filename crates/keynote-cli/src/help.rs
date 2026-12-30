@@ -7,6 +7,9 @@ kn - read Apple Keynote presentations (Keynote 1 to today) without Keynote
 
 Usage: kn <command> [options] FILE
 
+Read:
+  text     The text of every slide, optionally with speaker notes
+
 Inspect:
   info     Generation, container and contents of a presentation
   dump     List the stored objects (Keynote 6+) for format research
@@ -16,6 +19,7 @@ Other:
   --version        Print the version
 
 Examples:
+  kn text --notes talk.key
   kn info talk.key
   kn dump --fields talk.key | less
 
@@ -34,6 +38,22 @@ objects and any component that could not be decoded.
 
 Example:
   kn info talk.key
+";
+
+const TEXT: &str = "\\
+kn text - the text of every slide
+
+Usage: kn text [--notes] FILE
+
+Prints `--- slide N ---` before each slide (hidden slides included), then the text of its
+visible placeholders, text boxes and shapes in stored order: one paragraph per line, a
+blank line between objects. Tables and comments are not printed yet.
+
+Options:
+  --notes   Also print the speaker notes, after a `notes:` line
+
+Example:
+  kn text --notes talk.key > talk.txt
 ";
 
 const DUMP: &str = "\
@@ -62,6 +82,7 @@ pub(crate) fn command(name: &str, out: &mut dyn Write) -> Result<(), Failure> {
     let text = match name {
         "info" => INFO,
         "dump" => DUMP,
+        "text" => TEXT,
         _ => return Err(Failure::Usage(format!("no help for `{name}`"))),
     };
     Ok(out.write_all(text.as_bytes())?)

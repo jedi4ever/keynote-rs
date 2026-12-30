@@ -3,6 +3,7 @@
 mod dump;
 mod help;
 mod info;
+mod text;
 
 use std::io::{self, Write};
 use std::path::Path;
@@ -56,6 +57,7 @@ fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
         "--version" | "-V" => Ok(writeln!(out, "kn {}", env!("CARGO_PKG_VERSION"))?),
         "info" => info::run(single_path(command, rest)?, out),
         "dump" => dump::run(rest, out),
+        "text" => text::run(rest, out),
         other => Err(Failure::Usage(format!("unknown command `{other}`"))),
     }
 }

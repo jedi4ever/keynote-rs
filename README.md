@@ -13,12 +13,12 @@ Keynote) without Keynote, LibreOffice or a Mac, as a Rust library and the `kn` c
 
 | You have | You get (today) |
 | --- | --- |
-| A Keynote 1 deck (`presentation.apxl`) | generation, container, slide list |
+| A Keynote 1 deck (`presentation.apxl`) | slides, slide text and speaker notes as plain text |
 | A Keynote 2-5 / iWork '05-'09 deck (`index.apxl`) | the same |
 | A Keynote 6+ deck (`Index/*.iwa`) | the same, plus every stored object with decoded protobuf fields |
 
-Planned: text and notes for all generations, then a native renderer (PDF, SVG, HTML,
-Markdown). Pages and Numbers can reuse the `iwork-core` layer later.
+Not yet: tables, comments, styles, images; then a native renderer (PDF, SVG, HTML,
+Markdown). See the [roadmap](docs/specs/roadmap.md). Pages and Numbers can reuse the `iwork-core` layer later.
 
 ## Quick start
 
@@ -27,6 +27,7 @@ make corpus            # fetch the public test corpus (not committed)
 make differential      # compare with libetonyek's output
 cargo build --release
 target/release/kn info talk.key
+target/release/kn text --notes talk.key
 target/release/kn dump --fields talk.key
 ```
 
@@ -34,7 +35,7 @@ target/release/kn dump --fields talk.key
 
 | Interface | Entry point |
 | --- | --- |
-| CLI | `kn info`, `kn dump` (`kn --help`) |
+| CLI | `kn text`, `kn info`, `kn dump` (`kn --help`) |
 | Rust | `keynote::open`, `keynote::open_with` (limits for untrusted input) |
 
 ## How we know it works
@@ -43,8 +44,10 @@ target/release/kn dump --fields talk.key
   every byte.
 - Corpus: all 286 Keynote files of the libetonyek test set (Keynote 1 to 9) open and every
   IWA component decodes.
-- `make differential`: slide count equals libetonyek's for **286/286** files
-  ([report](reports/slides.md)); the gate fails below `reports/slides-baseline.txt`.
+- `make differential` against libetonyek's output, gated by `reports/*-baseline.txt`:
+  - slide count equal for **286/286** files ([report](reports/slides.md));
+  - slide text and notes equal for **282/286** files ([report](reports/text.md)); the other 4
+    are hand-indented test files where libetonyek drops whitespace (a reference quirk).
 
 ## Internals
 

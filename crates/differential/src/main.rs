@@ -1,8 +1,12 @@
-//! `make differential`: our slide count per corpus file vs libetonyek's `.raw` trace,
-//! written to `reports/slides.md` and gated by `reports/slides-baseline.txt`.
+//! `make differential`: our reading of every corpus file vs libetonyek's `.raw` trace.
+//! Slide counts go to `reports/slides.md`, slide text to `reports/text.md`; each is gated by
+//! its `reports/*-baseline.txt`.
 
 mod corpus;
+mod oracle_text;
 mod report;
+mod text_compare;
+mod text_report;
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -11,8 +15,6 @@ use corpus::{corpus_files, oracle_slide_count};
 use report::{Outcome, Row};
 
 const CORPUS: &str = "corpus/libetonyek-test/testset/Keynote";
-const REPORT: &str = "reports/slides.md";
-const BASELINE: &str = "reports/slides-baseline.txt";
 
 fn main() -> ExitCode {
     let root = Path::new(CORPUS);
@@ -20,40 +22,67 @@ fn main() -> ExitCode {
         eprintln!("differential: {CORPUS} is missing; run `make corpus` first");
         return ExitCode::FAILURE;
     }
-    let rows: Vec<Row> = corpus_files(root)
-        .into_iter()
-        .map(|(folder, path)| {
-            let oracle = oracle_slide_count(&path);
-            let outcome = match keynote::open(&path) {
-                Ok(deck) => Outcome::Read {
-                    generation: deck.generation().name(),
-                    slides: deck.slides().len(),
-                },
-                Err(error) => Outcome::Failed(error.to_string()),
-            };
-            Row {
-                folder,
-                path,
-                oracle,
-                outcome,
-            }
-        })
-        .collect();
-    let summary = report::write(Path::new(REPORT), &rows);
+    let mut rows = Vec::new();
+    let mut text_rows = Vec::new();
+    for (folder, path) in corpus_files(root) {
+        let oracle = oracle_slide_count(&path);
+        let opened = keynote::open(&path);
+        let outcome = match &opened {
+            Ok(deck) => Outcome::Read {
+                generation: deck.generation().name(),
+                slides: deck.slides().len(),
+            },
+            Err(error) => Outcome::Failed(error.to_string()),
+        };
+        if let (Ok(deck), Some(theirs)) = (&opened, oracle_text::oracle_slides(&path)) {
+            let (verdict, example) = text_compare::compare_deck(deck.slides(), &theirs);
+            text_rows.push(text_report::TextRow {
+                folder: folder.clone(),
+                path: path.clone(),
+                verdict,
+                example,
+            });
+        }
+        rows.push(Row {
+            folder,
+            path,
+            oracle,
+            outcome,
+        });
+    }
+    let slides_ok = gate(
+        "slide-count matches",
+        &report::write(Path::new("reports/slides.md"), &rows),
+        rows.iter().filter(|r| r.matches()).count(),
+        "reports/slides-baseline.txt",
+    );
+    let text_ok = gate(
+        "slide-text matches",
+        &text_report::write(Path::new("reports/text.md"), &text_rows),
+        text_report::matches(&text_rows),
+        "reports/text-baseline.txt",
+    );
+    if slides_ok && text_ok {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    }
+}
+
+fn gate(what: &str, summary: &str, matches: usize, baseline: &str) -> bool {
     println!("{summary}");
-    let matches = rows.iter().filter(|r| r.matches()).count();
-    match std::fs::read_to_string(BASELINE)
+    match std::fs::read_to_string(baseline)
         .ok()
         .and_then(|t| report::baseline(&t))
     {
         Some(minimum) if matches < minimum => {
-            eprintln!("differential: {matches} slide-count matches, below the baseline of {minimum}");
-            ExitCode::FAILURE
+            eprintln!("differential: {matches} {what}, below the baseline of {minimum} ({baseline})");
+            false
         }
-        Some(_) => ExitCode::SUCCESS,
+        Some(_) => true,
         None => {
-            eprintln!("differential: no baseline in {BASELINE}");
-            ExitCode::FAILURE
+            eprintln!("differential: no `min_matches N` in {baseline}");
+            false
         }
     }
 }

@@ -1,6 +1,10 @@
 use iwork_testkit::{zip_package, ArchiveSpec, IwaWriter, ProtoWriter};
 use keynote::{open_bytes, SlideRef};
 
+fn refs(deck: &keynote::Presentation) -> Vec<SlideRef> {
+    deck.slides().iter().map(|s| s.reference).collect()
+}
+
 fn reference(id: u64) -> ProtoWriter {
     let mut r = ProtoWriter::new();
     r.varint(1, id);
@@ -38,10 +42,10 @@ fn iwa_deck(tree: &ProtoWriter, nodes: &[(u64, Option<u64>, &[u64])]) -> Vec<u8>
 
 fn slide_objects(bytes: Vec<u8>) -> Vec<u64> {
     let deck = open_bytes(bytes).unwrap();
-    deck.slides()
-        .iter()
+    refs(&deck)
+        .into_iter()
         .map(|s| match s {
-            SlideRef::Object(id) => *id,
+            SlideRef::Object(id) => id,
             SlideRef::XmlElement(_) => panic!("IWA deck"),
         })
         .collect()
@@ -86,7 +90,10 @@ fn lists_keynote_1_slides_in_the_slide_list_only() {
     let xml = br#"<presentation><master-slides><master-slide/></master-slides>
         <slide-list><slide id="a"/><slide id="b"><drawables/></slide></slide-list></presentation>"#;
     let deck = open_bytes(zip_package(&[("presentation.apxl", xml)], false)).unwrap();
-    assert_eq!(deck.slides(), &[SlideRef::XmlElement(0), SlideRef::XmlElement(1)]);
+    assert_eq!(
+        refs(&deck),
+        vec![SlideRef::XmlElement(0), SlideRef::XmlElement(1)]
+    );
 }
 
 #[test]

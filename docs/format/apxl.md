@@ -7,3 +7,17 @@
 | `key:slide` carries `key:depth` (0, 1, 2 ...) for the slide outline | corpus: dir 5 `slide-hierarchy.key` |
 | Counting those elements gives libetonyek's slide count | corpus: 162/162 APXL files (`make differential`) |
 | Keynote 1 XML uses prefixes (e.g. `plugin:`) that it never declares; a namespace-checking parser rejects it | libetonyek's warnings on dir 1 `test1.key` |
+
+## Slide text and notes
+
+| Fact | Source |
+| --- | --- |
+| Keynote 1: title and bullets are `bullets/bullet/content` (level 0 = title); text boxes are `drawables/textbox/content`; tables are `plugin` data that libetonyek does not print | TN2067; corpus: dir 1 |
+| Keynote 2-3: title and bullets are `key:bullets/key:headline` text storages; the placeholders are empty | corpus: dir 2 `bullets.key` |
+| Keynote 4-5: text lives in `key:title-placeholder` / `key:body-placeholder`; a placeholder shows only if the page layer's `sf:drawables` holds a `*-placeholder-ref` with its `ID` | corpus: dir 4 `notes1.key`, `styles2.key` |
+| Inline drawables (`sf:shape`, groups) carry `sf:text/sf:text-storage` | corpus: dir 3 `text-box.key` |
+| Paragraphs are `sf:p` in `sf:text-body` (possibly inside `sf:layout`); `sf:tab` tab, `sf:lnbr` line break, `sf:br` paragraph break (usually closing the `p`) | libetonyek output: dir 3 `text-long.key` (`insertLineBreak` only for `lnbr`) |
+| Comments: `key:sticky-notes` (Keynote 4-5) and `SFDStickyNoteInfo` drawables (Keynote 3) | corpus: dir 3 and 4 `comment.key` |
+| Notes: `key:notes` text storage (Keynote 2-5), `notes/content` (Keynote 1) | corpus: `notes1.key` per dir |
+| Tables (`sf:table-info`, `sf:tabular-info`) are left out of slide text for now | ADR 0009 |
+| Reading text this way matches libetonyek for 158 of 162 APXL files; the 4 others are hand-indented test files (whitespace between inline elements, see upstream-issues) | `reports/text.md` |
