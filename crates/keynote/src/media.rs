@@ -26,6 +26,8 @@ pub struct Media {
     pub crop: Option<Frame>,
     /// For movies: how Keynote plays it, when stored.
     pub playback: Option<Playback>,
+    /// Opacity from 0.0 (invisible) to 1.0, when below 1.
+    pub opacity: Option<f64>,
 }
 
 /// What happens when a movie reaches its end.
@@ -53,6 +55,8 @@ pub struct Playback {
     pub volume: Option<f64>,
     /// Sound off.
     pub muted: bool,
+    /// Starts by itself when the slide is shown (Keynote 6+: movie field 28), when stored.
+    pub autoplay: Option<bool>,
     /// Keynote 2-5 store start and end in the movie's own time units; they become seconds
     /// once the movie's time scale is read (see `Presentation`).
     pub(crate) movie_units: Option<(Option<u64>, Option<u64>)>,

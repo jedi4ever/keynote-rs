@@ -114,3 +114,11 @@ Type identifiers are `MessageInfo.type`; fields are protobuf field numbers. Refe
 | Number format = style x 3 + punctuation: style 0 1-2-3, 1 I-II, 2 i-ii, 3 A-B, 4 a-b; punctuation 0 `1.`, 1 `(1)`, 2 `1)` (7 = `(i)`, 10 = `(A)`) | corpus: dir 9 `list.key` vs libetonyek; libetonyek's list-style reading |
 | Paragraph properties (paragraph style field 12): 1 alignment, 13 line spacing `{1: mode (0 relative), 2: amount}`, 20 space before, 21 space after (points) | corpus: dir 9 `list.key` (48 pt = libetonyek's 0.6667 in), dir 9 `notes1.key` (1.25 = `line-height: 125%`) |
 | Slide node field 4 = skipped confirmed by keynote-parser-lib (`isSkipped`) | keynote-parser-lib `parsers/ordering.py` |
+
+## Opacity and movie start
+
+| Fact | Source |
+| --- | --- |
+| Shape (2011) style at 1 -> 2 (shape style 2025); its field 1 graphic style holds properties in 11: 1 fill, 2 stroke, 3 opacity, 4 shadow; parent at 1 -> 1 -> 3 | corpus: dir 9 `shape-style.key` (0.6631 x fill alpha 0.5 = libetonyek's 33.1553%) |
+| Picture (3005) and movie style at field 3 (media style 3016): properties in 11: 1 stroke, 2 opacity, 3 shadow (angle, offset, radius, opacity), 4 reflection | corpus: dir 9 `images.key` (style #3169: 11.3 shadow 315 deg, 11.4 reflection 0.5) |
+| Movie field 28 = start automatically (1 on 1,761 of 1,861 private movies) | private census (counts only) |

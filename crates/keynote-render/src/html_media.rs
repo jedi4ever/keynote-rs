@@ -13,8 +13,12 @@ pub(crate) fn media_html(media: &Media, url: &dyn Fn(&str) -> String, out: &mut 
     };
     let _ = write!(
         out,
-        "<div class=\"media\" style=\"left:{}px;top:{}px;width:{}px;height:{}px\">",
-        visible.x, visible.y, visible.width, visible.height
+        "<div class=\"media\" style=\"left:{}px;top:{}px;width:{}px;height:{}px{}\">",
+        visible.x,
+        visible.y,
+        visible.width,
+        visible.height,
+        opacity_css(media.opacity)
     );
     let inner = format!(
         "style=\"left:{}px;top:{}px;width:{}px;height:{}px\"",
@@ -71,5 +75,13 @@ fn playback_attributes(media: &Media) -> String {
     if p.muted {
         out.push_str(" muted");
     }
+    if p.autoplay == Some(false) {
+        out.push_str(" data-autoplay=\"no\"");
+    }
     out
+}
+
+/// `;opacity:x` for an object drawn see-through, else nothing.
+pub(crate) fn opacity_css(opacity: Option<f64>) -> String {
+    opacity.map(|o| format!(";opacity:{o:.3}")).unwrap_or_default()
 }

@@ -67,6 +67,8 @@ pub struct TextBlock {
     pub styled: Vec<crate::Paragraph>,
     /// Where the object sits on the slide, when known.
     pub frame: Option<crate::Frame>,
+    /// Opacity of the text box from 0.0 to 1.0, when below 1.
+    pub opacity: Option<f64>,
 }
 
 impl TextBlock {
@@ -103,6 +105,7 @@ impl TextBlock {
             paragraphs,
             styled,
             frame: None,
+            opacity: None,
         }
     }
 

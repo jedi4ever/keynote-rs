@@ -35,6 +35,7 @@ mod iwa_fill;
 mod iwa_geometry;
 mod iwa_list;
 mod iwa_media;
+mod iwa_opacity;
 mod iwa_slide_text;
 mod iwa_slide_tree;
 mod iwa_table;

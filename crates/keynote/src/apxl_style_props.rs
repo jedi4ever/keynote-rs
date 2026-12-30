@@ -48,3 +48,15 @@ pub(crate) fn alignment(chain: &[&Element]) -> Option<Alignment> {
     };
     Some(alignment)
 }
+
+/// A drawable's opacity (`sf:style` -> graphic style, `opacity` property, inherited), `None`
+/// when unset or 1.
+pub(crate) fn drawable_opacity<'a>(
+    styles: &crate::apxl_styles::Styles<'a>,
+    drawable: &'a Element,
+) -> Option<f64> {
+    let style = styles.resolve(drawable.child("style")?.elements().next()?);
+    let chain = styles.chain(style.attribute("ID"), None);
+    let value = lookup(&chain, "opacity", number)?.clamp(0.0, 1.0);
+    (value < 0.999).then_some(value)
+}

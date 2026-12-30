@@ -61,6 +61,10 @@ impl Context<'_, '_> {
         }
         let mut blocks = Vec::new();
         framed_storages(drawable, self, own_frame(drawable, self.ids), &mut blocks);
+        let opacity = crate::apxl_style_props::drawable_opacity(self.styles, drawable);
+        for block in &mut blocks {
+            block.opacity = block.opacity.or(opacity);
+        }
         blocks
     }
 

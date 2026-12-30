@@ -80,13 +80,15 @@ pub(crate) fn image(store: &ObjectStore, message: &Message<'_>, data: &DataMap, 
         poster: None,
         crop,
         playback: None,
+        opacity: crate::iwa_opacity::opacity(store, crate::iwa_opacity::style_ref(message, false)),
     }
 }
 
 /// A movie: field 1 drawable, field 14 the movie data, field 15 the poster picture; field 3
 /// the start and field 4 the end in seconds, field 24 the repeat (0 none, 1 loop, 2 back
-/// and forth). Private-set census: 1,861 movies with data.
-pub(crate) fn movie(message: &Message<'_>, data: &DataMap, offset: (f64, f64)) -> Media {
+/// and forth), field 28 start automatically. Private-set census: 1,861 movies with data,
+/// field 28 set on 1,761.
+pub(crate) fn movie(store: &ObjectStore, message: &Message<'_>, data: &DataMap, offset: (f64, f64)) -> Media {
     let frame = iwa_geometry::drawable_frame(message).map(|f| shifted(f, offset));
     Media {
         kind: MediaKind::Movie,
@@ -102,7 +104,9 @@ pub(crate) fn movie(message: &Message<'_>, data: &DataMap, offset: (f64, f64)) -
                 Some(2) => crate::Repeat::BackAndForth,
                 _ => crate::Repeat::None,
             },
+            autoplay: message.varint(28).map(|v| v != 0),
             ..crate::Playback::default()
         }),
+        opacity: crate::iwa_opacity::opacity(store, crate::iwa_opacity::style_ref(message, false)),
     }
 }

@@ -79,3 +79,9 @@
 | `sf:liststyle` properties are per-level arrays: `listLabelTypes` (`sf:list-label-typeinfo sf:type` none, text, image; text holds `sf:text-label sf:type="bullet" sf:format`), `listLabelIndents`, `listTextIndents`, `listLabelGeometries` (`sf:scale`); items may be `*-ref`s | corpus: dir 4 `bullets.key` (`SFWPListStyle-41`) |
 | `spaceBefore`, `spaceAfter` in points; `lineSpacing` `sf:linespacing sf:mode="relative" sf:amt` | corpus: dir 3-5 (446 `lineSpacing` properties) |
 | libetonyek writes empty list items for skipped levels (2 -> 5); they hold no text | corpus: dir 3-5 `styles2.key` |
+
+## Opacity
+
+| Fact | Source |
+| --- | --- |
+| A drawable's `sf:style` holds a `sf:graphic-style-ref`; the graphic style's `opacity` property (`sf:number`) is its opacity, inherited through parents | corpus: dir 5 `shape-style.key` (0.6631, 0.3336), dir 4 `themes.key` (0.7) |

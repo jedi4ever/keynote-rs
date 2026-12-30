@@ -57,6 +57,33 @@
 
   let current = 0;
   const presenting = () => body.classList.contains('present');
+
+  /* Fit every slide to the slide area (width and height) from measured sizes; the CSS
+     container-unit sizing stays as the fallback for pages without this script. */
+  const fit = () => {
+    if (!deck || body.classList.contains('print')) return;
+    const box = deck.getBoundingClientRect();
+    const style = getComputedStyle(deck);
+    const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    const padY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    const grid = body.classList.contains('grid') && !presenting();
+    const margin = presenting() ? 0 : 32;
+    for (const frame of frames) {
+      const slide = frame.querySelector('.slide');
+      const w = parseFloat(slide.style.width) || 1024;
+      const h = parseFloat(slide.style.height) || 768;
+      let width;
+      if (grid) width = Math.min(240, box.width - padX - margin);
+      else width = Math.min(box.width - padX - margin, (box.height - padY - margin) * (w / h));
+      width = Math.max(40, Math.floor(width));
+      frame.style.width = width + 'px';
+      frame.style.height = Math.floor(width * h / w) + 'px';
+      slide.style.transform = 'scale(' + (width / w) + ')';
+    }
+  };
+  if ('ResizeObserver' in window && deck) new ResizeObserver(() => fit()).observe(deck);
+  window.addEventListener('resize', fit);
+  fit();
   const fromHash = () => {
     const n = parseInt(location.hash.slice(1), 10);
     return Number.isInteger(n) && n >= 1 && n <= frames.length ? n - 1 : 0;
@@ -78,6 +105,25 @@
       if (video.dataset.loop) { video.currentTime = start; video.play().catch(() => {}); }
     });
   }
+  /* Slide view: a Keynote-style play button over each movie's poster instead of the
+     browser's controls; the controls come back once it plays. */
+  for (const video of document.querySelectorAll('.slide video')) {
+    video.controls = false;
+    const button = document.createElement('button');
+    button.className = 'play';
+    button.type = 'button';
+    button.setAttribute('aria-label', 'Play movie');
+    video.parentElement.appendChild(button);
+    const start = (event) => {
+      event.stopPropagation();
+      video.controls = true;
+      button.hidden = true;
+      video.play().catch(() => {});
+    };
+    button.addEventListener('click', start);
+    video.addEventListener('play', () => { button.hidden = true; video.controls = true; });
+  }
+
   const playback = () => {
     for (const video of document.querySelectorAll('video')) {
       const inCurrent = frames[current] && frames[current].contains(video);
@@ -118,18 +164,20 @@
     if (!presenting()) {
       following = false;
       frames[current].scrollIntoView({ block: 'center' });
-      setTimeout(() => { following = true; }, 300);
+      setTimeout(() => { following = true; }, 600);
     }
   };
 
   recentre = () => go(current);
   const grid = (on) => {
     remember.set('grid', body.classList.toggle('grid', on));
+    fit();
     requestAnimationFrame(() => go(current));
   };
 
   const present = (on) => {
     body.classList.toggle('present', on);
+    fit();
     if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(() => {});
     }
@@ -141,24 +189,28 @@
   });
 
   /* Which slide is in view while scrolling. */
-  if ('IntersectionObserver' in window && deck) {
-    const observer = new IntersectionObserver((entries) => {
-      if (!following || presenting()) return;
-      if (!entries.some((e) => e.isIntersecting)) return;
-      /* The shown slide nearest the middle of the slide area. */
-      const box = deck.getBoundingClientRect();
-      const middle = box.top + box.height / 2;
-      let index = -1;
-      let best = Infinity;
-      frames.forEach((frame, i) => {
-        const r = frame.getBoundingClientRect();
-        if (r.height === 0 || r.bottom < box.top || r.top > box.bottom) return;
-        const distance = Math.abs(r.top + r.height / 2 - middle);
-        if (distance < best) { best = distance; index = i; }
-      });
-      if (index >= 0 && index !== current) { current = index; show(); }
-    }, { root: deck, threshold: [0.55] });
-    frames.forEach((frame) => observer.observe(frame));
+  /* While scrolling: the shown slide nearest the middle of the slide area becomes current
+     (once per animation frame), so the info and notes panes follow the scroll. */
+  let scrollPending = false;
+  const track = () => {
+    scrollPending = false;
+    if (!following || presenting() || !frames.length) return;
+    const box = deck.getBoundingClientRect();
+    const middle = box.top + box.height / 2;
+    let index = -1;
+    let best = Infinity;
+    frames.forEach((frame, i) => {
+      const r = frame.getBoundingClientRect();
+      if (r.height === 0 || r.bottom < box.top || r.top > box.bottom) return;
+      const distance = r.top <= middle && r.bottom >= middle ? 0 : Math.min(Math.abs(r.top - middle), Math.abs(r.bottom - middle));
+      if (distance < best) { best = distance; index = i; }
+    });
+    if (index >= 0 && index !== current) { current = index; show(); }
+  };
+  if (deck) {
+    deck.addEventListener('scroll', () => {
+      if (!scrollPending) { scrollPending = true; requestAnimationFrame(track); }
+    }, { passive: true });
   }
 
   /* Picture zoom. */

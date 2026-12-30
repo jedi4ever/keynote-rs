@@ -1,0 +1,94 @@
+//! One paragraph as HTML: alignment, spacing, list label, styled runs.
+
+use std::fmt::Write as _;
+
+use keynote::{Alignment, CharStyle, ListLabel, Paragraph};
+
+use crate::escape::escape;
+use crate::fonts::font_css;
+use crate::html_fill::rgba;
+
+pub(crate) fn paragraph_html(paragraph: &Paragraph, out: &mut String) {
+    let mut css = match paragraph.alignment {
+        Some(Alignment::Right) => "text-align:right;".to_owned(),
+        Some(Alignment::Center) => "text-align:center;".to_owned(),
+        Some(Alignment::Justified) => "text-align:justify;".to_owned(),
+        _ => String::new(),
+    };
+    // Keynote adds space before and after (no collapsing): padding, not margins.
+    if let Some(before) = paragraph.space_before.filter(|v| *v > 0.0) {
+        let _ = write!(css, "padding-top:{before}px;");
+    }
+    if let Some(after) = paragraph.space_after.filter(|v| *v > 0.0) {
+        let _ = write!(css, "padding-bottom:{after}px;");
+    }
+    if let Some(spacing) = paragraph.line_spacing.filter(|v| *v > 0.0) {
+        let _ = write!(css, "line-height:{:.3};", spacing * 1.2);
+    }
+    let first = paragraph.runs.first().map(|r| &r.style);
+    if let Some(size) = first.and_then(|s| s.size) {
+        let _ = write!(css, "font-size:{size}px;");
+    }
+    let label = paragraph.label.as_ref().map(|label| {
+        // Text starts at the stored text indent, else after the label (about its width).
+        let indent = paragraph.label_indent.unwrap_or(0.0);
+        let size = first.and_then(|s| s.size).unwrap_or(24.0);
+        let gap = (0.6 + 0.6 * paragraph.label_scale.unwrap_or(1.0)) * size;
+        let text = paragraph
+            .text_indent
+            .filter(|t| *t > indent)
+            .unwrap_or(indent + gap);
+        let _ = write!(css, "padding-left:{text:.1}px;");
+        label_html(paragraph, label, first, text - indent)
+    });
+    let _ = write!(out, "<p style=\"{css}\">{}", label.unwrap_or_default());
+    for run in &paragraph.runs {
+        let style = run_css(&run.style);
+        let text = escape(&run.text);
+        match &run.link {
+            Some(link) => {
+                let _ = write!(out, "<a href=\"{}\" style=\"{style}\">{text}</a>", escape(link));
+            }
+            None => {
+                let _ = write!(out, "<span style=\"{style}\">{text}</span>");
+            }
+        }
+    }
+    out.push_str("</p>");
+}
+
+/// The label of a list paragraph: in the text flow (so baselines line up), pulled back to
+/// its indent over `width`, in the first run's style, scaled.
+fn label_html(paragraph: &Paragraph, label: &ListLabel, first: Option<&CharStyle>, width: f64) -> String {
+    let text = match label {
+        ListLabel::Bullet(text) | ListLabel::Number(text) => text.as_str(),
+        ListLabel::Image(_) => "•",
+    };
+    let mut css = first.map(run_css).unwrap_or_default();
+    if let (Some(size), Some(scale)) = (first.and_then(|s| s.size), paragraph.label_scale) {
+        let _ = write!(css, "font-size:{:.1}px;", size * scale);
+    }
+    format!(
+        "<span class=\"label\" style=\"{css}margin-left:-{width:.1}px;width:{width:.1}px\">{}</span>",
+        escape(text)
+    )
+}
+
+fn run_css(style: &CharStyle) -> String {
+    let mut css = style.font.as_deref().map(font_css).unwrap_or_default();
+    if let Some(size) = style.size {
+        let _ = write!(css, "font-size:{size}px;");
+    }
+    match style.bold {
+        Some(true) => css.push_str("font-weight:700;"),
+        Some(false) => css.push_str("font-weight:400;"),
+        None => {}
+    }
+    if style.italic == Some(true) {
+        css.push_str("font-style:italic;");
+    }
+    if let Some(c) = style.color {
+        let _ = write!(css, "color:{};", rgba(&c));
+    }
+    css
+}
