@@ -54,8 +54,20 @@ target/release/kn dump --fields talk.key
 
 | Interface | Entry point |
 | --- | --- |
-| CLI | `kn text`, `kn table`, `kn info`, `kn dump` (`kn --help`) |
-| Rust | `keynote::open`, `keynote::open_with` (limits for untrusted input) |
+| CLI | `kn <command>` (`kn --help`, every option in [docs/cli.md](docs/cli.md)) |
+| Rust | `use keynote_render::prelude::*;` then `open(path)?.to_markdown()`, `write_html_dir(..)`; guide in [docs/library.md](docs/library.md) |
+
+| Command | What it does |
+| --- | --- |
+| `kn text` | The text of every slide, optionally with notes, comments, frames, styles |
+| `kn table` | Every table as tab-separated rows |
+| `kn html` | Every slide as an HTML page with its media (`-o DIR`, `--slides`, `--thumbnails`) |
+| `kn html --print` | Also `print.html`, one slide per page: open it and Print -> Save as PDF |
+| `kn html --single-file` | One self-contained HTML file, pictures and movies inlined |
+| `kn serve` | A read-only web viewer for the decks in a folder |
+| `kn info` | Generation, container and contents of a presentation |
+| `kn dump` | The stored objects of a Keynote 6+ deck, for format research |
+| `kn version`, `kn update` | The version; replace `kn` with the latest release |
 
 ## How we know it works
 
