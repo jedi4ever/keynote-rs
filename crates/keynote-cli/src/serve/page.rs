@@ -91,7 +91,8 @@ impl View {
 
 const SLIDE_BUTTONS: &str = "<button data-action=\"prev\" title=\"Previous (←)\">‹</button><span class=\"counter\"></span>\
 <button data-action=\"next\" title=\"Next (→)\">›</button><button data-action=\"grid\" title=\"Grid (G)\">Grid</button>\
-<button data-action=\"thumbs\" title=\"Keynote thumbnails (T)\">Thumbs</button><button data-action=\"present\" title=\"Present (P)\">Present</button>\
+<button data-action=\"thumbs\" title=\"Keynote thumbnails (T)\">Thumbs</button>\
+<button data-action=\"diff\" title=\"Diff with Keynote's thumbnail, then onion skin (D)\">Diff</button><button data-action=\"present\" title=\"Present (P)\">Present</button>\
 <button data-toggle=\"skipped\" title=\"Show skipped slides (H)\">Skipped</button>\
 <button data-action=\"export\" title=\"Export slides as HTML or PDF (X)\">Export</button>";
 
@@ -157,7 +158,9 @@ pub(crate) fn page(
             }
         }
         None => out.push_str(
-            "<p style=\"text-align:center;color:#aaa;margin-top:30vh\">Pick a deck on the left.</p>",
+            "<p style=\"text-align:center;color:#aaa;margin-top:30vh\">Pick a deck on the left.</p>\
+<p class=\"keys\" style=\"text-align:center;color:#888;font-size:13px\">Keys: ← → move, P present, G grid, \
+B / I / N panes, H skipped slides, T Keynote's thumbnail, D diff with it (again: onion skin), X export</p>",
         ),
     }
     out.push_str(

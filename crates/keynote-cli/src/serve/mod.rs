@@ -42,7 +42,9 @@ pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
     let dir = dir.ok_or_else(|| Failure::Usage("`kn serve` needs a DIR".into()))?;
     let decks = Arc::new(Decks::new(dir));
     let listener = TcpListener::bind(&addr)?;
-    writeln!(out, "serving {} decks on http://{addr}/", decks.list().len())?;
+    // The bound address, so `--addr 127.0.0.1:0` reports the port the system picked.
+    let bound = listener.local_addr()?;
+    writeln!(out, "serving {} decks on http://{bound}/", decks.list().len())?;
     out.flush()?;
     let active = Arc::new(AtomicUsize::new(0));
     for stream in listener.incoming().flatten() {

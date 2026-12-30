@@ -32,6 +32,31 @@
   /* Toggling a pane resizes the slides: keep the current one in view. */
   body.classList.toggle('grid', remember.get('grid', false));
   body.classList.toggle('thumbs', remember.get('thumbs', false));
+
+  /* Diff overlay (D): Keynote's thumbnail over the whole slide, as a difference (identical
+     areas go black, changes light up), then as a 50% onion skin, then off; remembered. A
+     slide without a thumbnail says so while the overlay is on. */
+  const overlays = ['off', 'diff', 'onion'];
+  const overlayNow = () => overlays.find((mode) => body.classList.contains(mode)) || 'off';
+  const overlay = (mode) => {
+    for (const m of overlays) body.classList.toggle(m, m === mode && m !== 'off');
+    try { localStorage.setItem('kn.overlay', mode); } catch (e) { /* private mode */ }
+    for (const button of document.querySelectorAll('[data-action=diff]')) {
+      button.textContent = mode === 'onion' ? 'Onion' : 'Diff';
+      button.setAttribute('aria-pressed', String(mode !== 'off'));
+    }
+  };
+  const nextOverlay = () => overlay(overlays[(overlays.indexOf(overlayNow()) + 1) % overlays.length]);
+  for (const frame of frames) {
+    if (frame.querySelector('.thumb-overlay')) continue;
+    const note = document.createElement('span');
+    note.className = 'no-thumb';
+    note.textContent = 'no thumbnail';
+    frame.appendChild(note);
+  }
+  let savedOverlay = 'off';
+  try { savedOverlay = localStorage.getItem('kn.overlay') || 'off'; } catch (e) { /* private mode */ }
+  overlay(overlays.includes(savedOverlay) ? savedOverlay : 'off');
   const toggle = (pane) => {
     remember.set(pane, !body.classList.toggle('no-' + pane));
     requestAnimationFrame(() => recentre());
@@ -189,7 +214,9 @@
     }
   };
 
-  recentre = () => go(current);
+  /* Fit the slides to the resized slide area first: the ResizeObserver runs after this
+     animation frame, and centring at the old size leaves the slide partly scrolled out. */
+  recentre = () => { fit(); go(current); };
   const grid = (on) => {
     remember.set('grid', body.classList.toggle('grid', on));
     fit();
@@ -304,7 +331,7 @@
   for (const button of document.querySelectorAll('[data-toggle]')) {
     button.addEventListener('click', () => toggle(button.dataset.toggle));
   }
-  const actions = { next: () => go(current + 1), prev: () => go(current - 1), present: () => present(!presenting()), grid: () => grid(!body.classList.contains('grid')), export: () => exportDialog(), thumbs: () => remember.set('thumbs', body.classList.toggle('thumbs')) };
+  const actions = { next: () => go(current + 1), prev: () => go(current - 1), present: () => present(!presenting()), grid: () => grid(!body.classList.contains('grid')), export: () => exportDialog(), thumbs: () => remember.set('thumbs', body.classList.toggle('thumbs')), diff: () => nextOverlay() };
   for (const button of document.querySelectorAll('[data-action]')) {
     button.addEventListener('click', () => actions[button.dataset.action]?.());
   }
@@ -321,6 +348,7 @@
       h: () => toggle('skipped'),
       g: () => grid(!body.classList.contains('grid')),
       t: () => remember.set('thumbs', body.classList.toggle('thumbs')),
+      d: () => nextOverlay(),
       x: () => exportDialog(),
       p: () => present(!presenting()), Escape: () => presenting() && present(false),
       b: () => toggle('files'), i: () => toggle('info'), n: () => toggle('notes'),
