@@ -6,7 +6,7 @@ export CARGO_PROFILE_TEST_DEBUG = 0
 
 .PHONY: check fmt lint lint-md lint-python lint-shell doc test test-python file-size deny corpus differential macos cli-docs lint-web test-web web web-smoke
 
-check: fmt lint lint-md lint-python lint-shell file-size doc test test-python lint-web test-web
+check: fmt lint lint-md lint-python lint-shell file-size doc test test-python lint-web test-web readme-matrix-check
 
 fmt:
 	cargo fmt --all -- --check
@@ -80,3 +80,19 @@ web:
 
 web-smoke: web
 	$(PYTHON) scripts/web_smoke.py --expect 6
+
+# History visuals (docs/HISTORY.md), drawn from docs/history/*.toml.
+.PHONY: history-chart history-timelapse readme-matrix readme-matrix-check
+history-chart:
+	uv run -q --with matplotlib tools/history/progress_chart.py docs/media/progress.svg
+
+# docs/media/timelapse.{mp4,gif,png} (needs ffmpeg; about 4 minutes).
+history-timelapse: readme-matrix
+	uv run -q --with matplotlib tools/history/timelapse.py docs/media
+
+# README.md capability table between the capabilities markers.
+readme-matrix:
+	$(PYTHON) tools/history/readme_matrix.py README.md
+
+readme-matrix-check:
+	$(PYTHON) tools/history/readme_matrix.py --check README.md
