@@ -56,7 +56,8 @@ keynote-render = { git = "https://github.com/jedi4ever/keynote-rs", rev = "<comm
    `title()`, `plain_text()`, `notes_text()`, `tables`, `media`), `masters()`, and
    across slides `tables()` and `media()`.
 3. **Convert**: with `use keynote_render::prelude::*`, one call per output:
-   `to_markdown()`, `to_html()`, `to_print_html()`, `write_html_dir(dir)`. The `_with`
+   `to_markdown()`, `to_html()`, `to_print_html()`, `write_html_dir(dir)`, and
+   `to_single_file_html()` (one page, media inlined as `data:` URIs). The `_with`
    forms take an `ExportOptions` (`.slides(2..=4)`, `.slide_list("1-3, 7")`,
    `.title(..)`, `.print(true)`, `.thumbnails(true)`).
 
@@ -163,6 +164,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 The folder holds `index.html` (every slide scaled to the window, keyboard navigation and
 present mode from `viewer.js`), `media/` (the pictures and movies the slides use), and with
 the options `print.html` (one slide per page, for "Save as PDF") and `thumbnails/N.jpg`.
+For one file to mail instead, `deck.to_single_file_html().html` (check its `inlined_bytes`:
+nothing is cut).
 
 ### Markdown
 

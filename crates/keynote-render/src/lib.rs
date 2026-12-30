@@ -40,6 +40,7 @@ mod html_text_box;
 mod markdown;
 mod media_page;
 mod presentation_ext;
+mod single_file;
 
 pub use entries::used_entries;
 pub use export::{
@@ -53,10 +54,11 @@ pub use keynote;
 pub use markdown::deck_markdown;
 pub use media_page::media_page_html;
 pub use presentation_ext::PresentationExt;
+pub use single_file::{data_uri, single_file_html, SingleFile};
 
 /// Everything a caller of the high-level layer needs: `use keynote_render::prelude::*;`.
 pub mod prelude {
-    pub use crate::{ExportError, ExportOptions, HtmlFolder, PresentationExt};
+    pub use crate::{ExportError, ExportOptions, HtmlFolder, PresentationExt, SingleFile};
     pub use keynote::{
         open, open_bytes, open_bytes_with, open_with, Cell, CellValue, KeynoteError, Limits, Master, Media,
         MediaKind, Presentation, Slide, Table, TextBlock,

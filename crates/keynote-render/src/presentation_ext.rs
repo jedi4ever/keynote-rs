@@ -4,7 +4,7 @@ use std::path::Path;
 
 use keynote::Presentation;
 
-use crate::{media_path, ExportError, ExportOptions, HtmlFolder};
+use crate::{media_path, ExportError, ExportOptions, HtmlFolder, SingleFile};
 
 mod sealed {
     pub trait Sealed {}
@@ -53,6 +53,16 @@ pub trait PresentationExt: sealed::Sealed {
     /// [`ExportError::Slides`] for a slide selection the deck does not have.
     fn to_print_html_with(&self, options: &ExportOptions) -> Result<String, ExportError>;
 
+    /// One self-contained page with every slide, pictures, movies and the viewer script
+    /// inlined ([`crate::single_file_html`], `kn html --single-file`).
+    fn to_single_file_html(&mut self) -> SingleFile;
+
+    /// [`Self::to_single_file_html`] for the slides and title in `options`.
+    ///
+    /// # Errors
+    /// [`ExportError::Slides`] for a slide selection the deck does not have.
+    fn to_single_file_html_with(&mut self, options: &ExportOptions) -> Result<SingleFile, ExportError>;
+
     /// Writes the folder `kn html` writes ([`crate::write_html_dir`]): `index.html`,
     /// `viewer.js` and `media/`.
     ///
@@ -99,6 +109,16 @@ impl PresentationExt for Presentation {
         let indices = options.indices(self)?;
         let title = options.title_for(self);
         Ok(crate::print_html(self, title, &indices, &|e| media_path(e), None))
+    }
+
+    fn to_single_file_html(&mut self) -> SingleFile {
+        let slides: Vec<usize> = (0..self.slide_count()).collect();
+        let title = all().title_for(self).to_owned();
+        crate::single_file::single_file_for(self, &title, &slides)
+    }
+
+    fn to_single_file_html_with(&mut self, options: &ExportOptions) -> Result<SingleFile, ExportError> {
+        crate::single_file_html(self, options)
     }
 
     fn write_html_dir(&mut self, dir: impl AsRef<Path>) -> Result<HtmlFolder, ExportError> {

@@ -27,17 +27,18 @@ took the same route (its ADR 0038).
    one has no title; we do not promote the first text box.
 3. **Conversions are an extension trait in `keynote-render`.** `PresentationExt` (sealed,
    implemented for `Presentation`): `to_markdown`, `to_html`, `to_print_html`,
-   `write_html_dir`, and `_with` forms taking `ExportOptions` (`slides(range)`,
+   `write_html_dir`, `to_single_file_html`, and `_with` forms taking `ExportOptions` (`slides(range)`,
    `slide_list(spec)`, `title`, `print`, `thumbnails`). `prelude` re-exports the trait, the
    options, `open*`, `Limits` and the model types; the crate re-exports `keynote`, so one
    dependency is enough.
 4. **The existing functions are the low-level layer**, unchanged and documented:
    `slide_html`, `deck_html[_for]`, `print_html`, `deck_markdown`, `used_entries_for`,
-   `parse_slides`, plus `write_html_dir` and `media_path` (moved from the CLI). Every
+   `parse_slides`, plus `write_html_dir` and `media_path` (moved from the CLI) and
+   `single_file_html` / `data_uri`. Every
    high-level method is a thin wrapper, so output is byte-identical and `kn serve` keeps
    using its own URLs.
 5. **Growable types are `#[non_exhaustive]`**: `ExportOptions` (private fields, built from
-   `Default` with methods), `ExportError`, `HtmlFolder`, as `KeynoteError` already was.
+   `Default` with methods), `ExportError`, `HtmlFolder`, `SingleFile`, as `KeynoteError` already was.
 6. **The guide is tested.** `docs/library.md` is included as a hidden doc item of
    `keynote-render` under `cfg(doctest)`, so every Rust block compiles and, unless
    `no_run`, runs against a deck built in memory with `iwork-testkit`.
