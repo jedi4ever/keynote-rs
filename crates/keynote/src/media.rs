@@ -28,6 +28,8 @@ pub struct Media {
     pub playback: Option<Playback>,
     /// Opacity from 0.0 (invisible) to 1.0, when below 1.
     pub opacity: Option<f64>,
+    /// Shadow, when shown.
+    pub shadow: Option<crate::Shadow>,
 }
 
 /// What happens when a movie reaches its end.

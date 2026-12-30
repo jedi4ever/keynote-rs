@@ -42,6 +42,8 @@ pub struct Shape {
     pub stroke: Option<Stroke>,
     /// Opacity from 0.0 to 1.0, when below 1.
     pub opacity: Option<f64>,
+    /// Shadow, when shown.
+    pub shadow: Option<crate::Shadow>,
     /// Kind of path as stored (e.g. `bezier`, `rectangle`), for diagnostics.
     pub kind: &'static str,
 }

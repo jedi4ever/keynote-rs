@@ -12,6 +12,35 @@ use crate::{Fill, GradientKind, PictureScale, Stroke};
 pub(crate) struct Paint {
     pub fill: Option<Fill>,
     pub stroke: Option<Stroke>,
+    pub shadow: Option<crate::Shadow>,
+}
+
+/// `sf:shadow` (`sf:angle` degrees, `sf:offset`, `sf:radius`, `sf:opacity`, `sf:disabled`,
+/// `sf:color`), `None` when disabled or null.
+fn shadow(value: &Element) -> Option<crate::Shadow> {
+    if value.name != "shadow"
+        || value.attribute("disabled") == Some("true")
+        || value.attribute("is-null") == Some("true")
+    {
+        return None;
+    }
+    let number = |key: &str, default: f64| {
+        value
+            .attribute(key)
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(default)
+    };
+    let mut color = value.child("color").and_then(crate::apxl_style_props::color)?;
+    color.alpha *= number("opacity", 1.0_f64).clamp(0.0, 1.0);
+    let angle = number("angle", 0.0).to_radians();
+    let offset = number("offset", 0.0);
+    Some(crate::Shadow {
+        color,
+        dx: offset * angle.cos(),
+        dy: offset * angle.sin(),
+        blur: number("radius", 0.0),
+        kind: crate::ShadowKind::Drop,
+    })
 }
 
 fn fill(context: &Context<'_, '_>, value: &Element) -> Option<Fill> {
@@ -93,6 +122,7 @@ pub(crate) fn paint(context: &Context<'_, '_>, drawable: &Element) -> Paint {
         return Paint {
             fill: None,
             stroke: None,
+            shadow: None,
         };
     };
     let chain = context.styles.chain(style.attribute("ID"), None);
@@ -100,5 +130,6 @@ pub(crate) fn paint(context: &Context<'_, '_>, drawable: &Element) -> Paint {
     Paint {
         fill: lookup(&chain, "fill", |v| Some(fill(context, v))).flatten(),
         stroke: lookup(&chain, "stroke", |v| Some(stroke(context.styles.resolve(v)))).flatten(),
+        shadow: lookup(&chain, "shadow", |v| Some(shadow(context.styles.resolve(v)))).flatten(),
     }
 }

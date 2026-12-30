@@ -115,12 +115,14 @@ pub(crate) fn read(
         )
     });
     let path = place(&natural, size, &frame, flip, degrees);
+    let shadow = crate::iwa_shadow::shadow(store, shape.message(2).and_then(|r| r.varint(1)));
     Some(Shape {
         frame,
         path,
         fill,
         stroke,
         opacity,
+        shadow,
         kind,
     })
 }

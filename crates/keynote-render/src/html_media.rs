@@ -11,14 +11,16 @@ pub(crate) fn media_html(media: &Media, url: &dyn Fn(&str) -> String, out: &mut 
     let (Some(frame), Some(visible)) = (media.frame, media.visible_frame()) else {
         return;
     };
+    crate::html_shadow::contact_html(&visible, media.shadow.as_ref(), out);
     let _ = write!(
         out,
-        "<div class=\"media\" style=\"left:{}px;top:{}px;width:{}px;height:{}px{}\">",
+        "<div class=\"media\" style=\"left:{}px;top:{}px;width:{}px;height:{}px{}{}\">",
         visible.x,
         visible.y,
         visible.width,
         visible.height,
-        opacity_css(media.opacity)
+        opacity_css(media.opacity),
+        crate::html_shadow::shadow_css(media.shadow.as_ref())
     );
     let inner = format!(
         "style=\"left:{}px;top:{}px;width:{}px;height:{}px\"",

@@ -68,9 +68,12 @@ pub(crate) fn shape_html(shape: &Shape, url: &dyn Fn(&str) -> String, out: &mut 
         .opacity
         .map(|o| format!("opacity:{o:.3};"))
         .unwrap_or_default();
+    crate::html_shadow::contact_html(&shape.frame, shape.shadow.as_ref(), out);
+    let shadow = crate::html_shadow::shadow_css(shape.shadow.as_ref());
+    let shadow = shadow.trim_start_matches(';');
     let _ = write!(
         out,
-        "<div class=\"shape\" style=\"left:{left:.2}px;top:{top:.2}px;width:{width:.2}px;height:{height:.2}px;{opacity}\">"
+        "<div class=\"shape\" style=\"left:{left:.2}px;top:{top:.2}px;width:{width:.2}px;height:{height:.2}px;{opacity}{shadow}\">"
     );
     if let Some(fill) = &shape.fill {
         let _ = write!(

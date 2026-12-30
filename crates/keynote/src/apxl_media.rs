@@ -26,6 +26,7 @@ fn walk(
     match element.name.as_str() {
         "image" | "media" => out.extend(read(element, context.ids).map(|mut m| {
             m.opacity = crate::apxl_style_props::drawable_opacity(context.styles, element);
+            m.shadow = crate::apxl_shape_style::paint(context, element).shadow;
             m.frame = m.frame.map(|f| Frame {
                 x: f.x + offset.0,
                 y: f.y + offset.1,
@@ -66,6 +67,7 @@ fn read<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Media> {
             crop,
             playback: element.find("movie-media").map(playback),
             opacity: None,
+            shadow: None,
         });
     }
     // What Keynote shows: the adjusted picture (`filtered`, else `leveled`), else the original.
@@ -82,6 +84,7 @@ fn read<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Media> {
         crop,
         playback: None,
         opacity: None,
+        shadow: None,
     })
 }
 

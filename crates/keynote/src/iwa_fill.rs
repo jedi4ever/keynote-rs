@@ -25,6 +25,10 @@ pub(crate) fn color(message: &Message<'_>) -> Option<Color> {
 /// A fill `{1: colour | 2: gradient | 3: image}`. Gradient: 1 kind (0 linear, 1 radial),
 /// 2 stops {1 colour, 2 position}, 5 {2 angle}. Image: 2 technique (2 = tile), 4 size,
 /// 6 data id.
+/// Grey of Keynote's default theme picture fill (dir 9 `shapes-move.key`, `shape-style.key`:
+/// a 50% `#009bfd` tint shows as (46, 124, 172)).
+const THEME_GREY: f64 = 0.36;
+
 pub(crate) fn fill(message: &Message<'_>, data: &DataMap) -> Option<Fill> {
     if let Some(c) = message.message(1) {
         return color(&c).map(Fill::Color);
@@ -44,10 +48,18 @@ pub(crate) fn fill(message: &Message<'_>, data: &DataMap) -> Option<Fill> {
     }
     let image = message.message(3)?;
     let entry = data.entry(&image, 6);
-    // A picture that is not in the file (a theme asset) shows its stored colour (field 3).
+    // A picture that is not in the file is a theme asset: Keynote's default one is a neutral
+    // grey texture (about 0.36), shown with the tint colour (field 3) laid over it.
     if entry.is_none() {
-        if let Some(c) = image.message(3).and_then(|c| color(&c)) {
-            return Some(Fill::Color(c));
+        if let Some(tint) = image.message(3).and_then(|c| color(&c)) {
+            let a = tint.alpha.clamp(0.0, 1.0);
+            let mix = |v: f64| a * v + (1.0 - a) * THEME_GREY;
+            return Some(Fill::Color(crate::Color {
+                red: mix(tint.red),
+                green: mix(tint.green),
+                blue: mix(tint.blue),
+                alpha: 1.0,
+            }));
         }
     }
     let size = image

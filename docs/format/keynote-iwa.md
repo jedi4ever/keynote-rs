@@ -153,3 +153,11 @@ Type identifiers are `MessageInfo.type`; fields are protobuf field numbers. Refe
 | List style (2023) field 12 is the label width in ems of the text, not a text indent: text starts at label indent + width x font size | corpus: dir 9 `list.key` (values 1.0-2.6 with libetonyek's `text:min-label-width` scaled by font size) |
 | Stroke field 6 pattern: 1 type (0 dashed, 1 solid, 2 none), 3 dash count, 4 dash lengths in line widths; field 3 cap (1 round). A dash of length 0 with round caps is a dot | corpus: dir 9 `shape-style.key`; private census (dotted group outlines) |
 | A text box turns with its geometry angle (shape -> drawable -> geometry field 4) | private census (vertical labels at 90 deg) |
+
+## Shadows
+
+| Fact | Source |
+| --- | --- |
+| Shape style (2025) graphic style 11 -> 4 and media style (3016) 11 -> 3: shadow `{1: colour, 2: angle in degrees, 3: offset, 4: blur, 5: opacity, 6: shown (0/1), 7: kind (0 drop, 1 contact, 2 curved)}`; nearest set value up the parents wins | corpus: dir 7-9 `shape-style.key` vs libetonyek (`draw:shadow` visible only when 6 = 1; offset x = offset cos(angle), y = offset sin(angle), y downwards; opacity = field 5) and Keynote's thumbnails (slide 8: shadows fall down / down-right) |
+| A curved shadow (kind 2) with a real offset looks like an offset drop shadow; a contact shadow (kind 1) is a flat soft ellipse below the bottom edge | Keynote's thumbnails, dir 9 `shape-style.key` slide 8 |
+| A picture fill whose picture is not in the file (a theme asset) shows its tint colour (field 3) over a neutral grey of about 0.36 | Keynote's thumbnails, dir 9 `shapes-move.key` and `shape-style.key`: a 50% `#009bfd` tint shows as (46, 124, 172) |
