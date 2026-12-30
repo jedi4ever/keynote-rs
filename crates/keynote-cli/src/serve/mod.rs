@@ -1,12 +1,13 @@
 //! `kn serve DIR`: a read-only viewer for the decks under DIR.
 //!
-//! Routes: `/` lists the decks; `/deck/N` renders deck N; `/deck/N/media?e=ENTRY` serves a
-//! picture or movie of deck N, only when ENTRY is one the deck's slides use.
+//! Routes: `/` the file browser; `/deck/PATH` deck PATH (relative to DIR; the slide is in
+//! the URL fragment, `#12`); `/media/PATH?e=ENTRY` a picture or movie of that deck, only
+//! when the rendered page uses ENTRY; `/assets/viewer.js` the viewer script.
 
 mod decks;
 mod http;
+mod page;
 
-use std::fmt::Write as _;
 use std::io::Write;
 use std::net::{TcpListener, TcpStream};
 use std::path::PathBuf;
@@ -14,13 +15,13 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
 use keynote::mime_type;
-use keynote_render::deck_html;
 
 use crate::Failure;
-use decks::Decks;
-use http::{decode, encode, read_request, respond, respond_ranged};
+use decks::{served_entries, Decks};
+use http::{decode, read_request, respond, respond_ranged};
 
 const MAX_CONNECTIONS: usize = 16;
+const HTML: &str = "text/html; charset=utf-8";
 
 pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
     let mut dir = None;
@@ -62,81 +63,54 @@ fn handle(mut stream: TcpStream, decks: &Decks) -> std::io::Result<()> {
     let Some(request) = read_request(&stream) else {
         return respond(&mut stream, "400 Bad Request", "text/plain", b"bad request");
     };
-    let parts: Vec<&str> = request.path.trim_matches('/').split('/').collect();
-    match parts.as_slice() {
-        [""] => respond(
+    let not_found = |stream: &mut TcpStream| respond(stream, "404 Not Found", "text/plain", b"not found");
+    let path = request.path.as_str();
+    if path == "/" {
+        return respond(
             &mut stream,
             "200 OK",
-            "text/html; charset=utf-8",
-            index(decks).as_bytes(),
-        ),
-        ["deck", n] => match n.parse().ok().and_then(|n| page(decks, n)) {
-            Some(html) => respond(&mut stream, "200 OK", "text/html; charset=utf-8", html.as_bytes()),
-            None => respond(&mut stream, "404 Not Found", "text/plain", b"no such deck"),
-        },
-        ["deck", n, "media"] => {
-            let entry = request
-                .query
-                .as_deref()
-                .and_then(|q| q.strip_prefix("e="))
-                .and_then(decode);
-            match (n.parse().ok(), entry) {
-                (Some(n), Some(entry)) => match media(decks, n, &entry) {
-                    Some(bytes) => {
-                        respond_ranged(&mut stream, mime_type(&entry), &bytes, request.range.as_deref())
-                    }
-                    None => respond(&mut stream, "404 Not Found", "text/plain", b"no such media"),
-                },
-                _ => respond(&mut stream, "404 Not Found", "text/plain", b"no such media"),
-            }
-        }
-        _ => respond(&mut stream, "404 Not Found", "text/plain", b"not found"),
-    }
-}
-
-fn escape(text: &str) -> String {
-    text.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
-}
-
-fn index(decks: &Decks) -> String {
-    let mut html = String::from(
-        "<!doctype html><meta charset=\"utf-8\"><title>Keynote decks</title>\
-<style>body{font-family:sans-serif;margin:2em}li{margin:.3em 0}</style><h1>Keynote decks</h1><ol>",
-    );
-    for (i, path) in decks.list().iter().enumerate() {
-        let _ = write!(
-            html,
-            "<li><a href=\"/deck/{}\">{}</a></li>",
-            i + 1,
-            escape(&decks.relative(path))
+            HTML,
+            page::page(&decks.list(), None).as_bytes(),
         );
     }
-    html.push_str("</ol>");
-    html
-}
-
-fn page(decks: &Decks, number: usize) -> Option<String> {
-    let deck = decks.open(number)?;
-    let deck = deck.lock().ok()?;
-    let title = format!("Deck {number}");
-    Some(deck_html(&deck, &title, &|entry| {
-        format!("/deck/{number}/media?e={}", encode(entry))
-    }))
-}
-
-fn media(decks: &Decks, number: usize, entry: &str) -> Option<Vec<u8>> {
-    let deck = decks.open(number)?;
-    let mut deck = deck.lock().ok()?;
-    let used = deck
-        .slides()
-        .iter()
-        .flat_map(|s| s.media.iter())
-        .any(|m| m.entry.as_deref() == Some(entry) || m.poster.as_deref() == Some(entry));
-    if !used {
-        return None;
+    if path == "/assets/viewer.js" {
+        return respond(
+            &mut stream,
+            "200 OK",
+            "text/javascript; charset=utf-8",
+            keynote_render::VIEWER_JS.as_bytes(),
+        );
     }
-    deck.read_entry(entry).ok()
+    if let Some(relative) = path.strip_prefix("/deck/").and_then(decode) {
+        let Some(deck) = decks.open(&relative) else {
+            return not_found(&mut stream);
+        };
+        let Ok(deck) = deck.lock() else {
+            return not_found(&mut stream);
+        };
+        let html = page::page(&decks.list(), Some((&relative, &deck)));
+        return respond(&mut stream, "200 OK", HTML, html.as_bytes());
+    }
+    if let Some(relative) = path.strip_prefix("/media/").and_then(decode) {
+        let entry = request
+            .query
+            .as_deref()
+            .and_then(|q| q.strip_prefix("e="))
+            .and_then(decode);
+        let bytes = entry.as_deref().and_then(|entry| {
+            let deck = decks.open(&relative)?;
+            let mut deck = deck.lock().ok()?;
+            if !served_entries(&deck).contains(entry) {
+                return None;
+            }
+            deck.read_entry(entry).ok()
+        });
+        return match (bytes, entry) {
+            (Some(bytes), Some(entry)) => {
+                respond_ranged(&mut stream, mime_type(&entry), &bytes, request.range.as_deref())
+            }
+            _ => not_found(&mut stream),
+        };
+    }
+    not_found(&mut stream)
 }

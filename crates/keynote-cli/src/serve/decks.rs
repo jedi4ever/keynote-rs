@@ -1,18 +1,18 @@
-//! The decks under the served folder, numbered in sorted path order, and a small cache of
-//! opened decks (opening reads every object, so pages and media reuse them).
+//! The decks under the served folder, addressed by their path relative to it, and a small
+//! cache of opened decks (opening reads every object, so pages and media reuse them).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use keynote::Presentation;
+use keynote::{Fill, Presentation};
 
 const CACHE: usize = 6;
 const MAX_DEPTH: usize = 16;
 
 pub(crate) struct Decks {
     root: PathBuf,
-    cache: Mutex<HashMap<usize, Arc<Mutex<Presentation>>>>,
+    cache: Mutex<HashMap<String, Arc<Mutex<Presentation>>>>,
 }
 
 impl Decks {
@@ -23,36 +23,69 @@ impl Decks {
         }
     }
 
-    /// Every `.key` file or bundle below the root (not descending into bundles), sorted.
-    pub(crate) fn list(&self) -> Vec<PathBuf> {
+    /// Every `.key` file or bundle below the root (not descending into bundles), as paths
+    /// relative to it with `/` separators, sorted.
+    pub(crate) fn list(&self) -> Vec<String> {
         let mut out = Vec::new();
         find(&self.root, &mut out, 0);
-        out.sort();
-        out
+        let mut names: Vec<String> = out
+            .iter()
+            .filter_map(|p| p.strip_prefix(&self.root).ok())
+            .map(|p| {
+                p.components()
+                    .map(|c| c.as_os_str().to_string_lossy())
+                    .collect::<Vec<_>>()
+                    .join("/")
+            })
+            .collect();
+        names.sort();
+        names
     }
 
-    pub(crate) fn relative(&self, path: &Path) -> String {
-        path.strip_prefix(&self.root)
-            .unwrap_or(path)
-            .to_string_lossy()
-            .into_owned()
-    }
-
-    /// The opened deck `number` (1-based), from the cache when possible.
-    pub(crate) fn open(&self, number: usize) -> Option<Arc<Mutex<Presentation>>> {
-        if let Some(deck) = self.cache.lock().ok()?.get(&number) {
+    /// The opened deck at `relative`, which must be one of [`Self::list`] (so no path from
+    /// a request reaches the file system unchecked).
+    pub(crate) fn open(&self, relative: &str) -> Option<Arc<Mutex<Presentation>>> {
+        if let Some(deck) = self.cache.lock().ok()?.get(relative) {
             return Some(Arc::clone(deck));
         }
-        let path = self.list().into_iter().nth(number.checked_sub(1)?)?;
+        if !self.list().iter().any(|name| name == relative) {
+            return None;
+        }
+        let path = relative
+            .split('/')
+            .fold(self.root.clone(), |p, part| p.join(part));
         let deck = Arc::new(Mutex::new(keynote::open(&path).ok()?));
         let mut cache = self.cache.lock().ok()?;
         if cache.len() >= CACHE {
-            let evict = *cache.keys().next()?;
+            let evict = cache.keys().next()?.clone();
             cache.remove(&evict);
         }
-        cache.insert(number, Arc::clone(&deck));
+        cache.insert(relative.to_owned(), Arc::clone(&deck));
         Some(deck)
     }
+}
+
+/// Package entries the rendered page may load: slide and master pictures, movies and
+/// posters, and background pictures.
+pub(crate) fn served_entries(deck: &Presentation) -> HashSet<String> {
+    let mut entries = HashSet::new();
+    let media = deck
+        .slides()
+        .iter()
+        .flat_map(|s| s.media.iter())
+        .chain(deck.masters().iter().flat_map(|m| m.media.iter()));
+    for item in media {
+        entries.extend(item.entry.iter().chain(item.poster.iter()).cloned());
+    }
+    for slide in deck.slides() {
+        if let Some(Fill::Image {
+            entry: Some(entry), ..
+        }) = &slide.background
+        {
+            entries.insert(entry.clone());
+        }
+    }
+    entries
 }
 
 fn find(dir: &Path, out: &mut Vec<PathBuf>, depth: usize) {
@@ -61,12 +94,10 @@ fn find(dir: &Path, out: &mut Vec<PathBuf>, depth: usize) {
     };
     for entry in entries.flatten() {
         let path = entry.path();
-        let is_key = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("key"));
-        let hidden = entry.file_name().to_string_lossy().starts_with('.');
-        if hidden {
+        if entry.file_name().to_string_lossy().starts_with('.') {
             continue;
         }
-        if is_key {
+        if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("key")) {
             out.push(path);
         } else if depth < MAX_DEPTH && entry.file_type().is_ok_and(|t| t.is_dir()) {
             find(&path, out, depth + 1);

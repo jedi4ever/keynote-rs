@@ -52,6 +52,7 @@ pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
         .unwrap_or_default();
     let html = deck_html(&deck, &title, &|entry| format!("media/{}", safe_name(entry)));
     std::fs::write(dir.join("index.html"), html)?;
+    std::fs::write(dir.join("viewer.js"), keynote_render::VIEWER_JS)?;
     writeln!(
         out,
         "{}: {} slides, {written} media files",

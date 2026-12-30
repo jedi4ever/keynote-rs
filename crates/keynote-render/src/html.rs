@@ -14,33 +14,45 @@ const DEFAULT_SIZE: Size = Size {
     height: 768.0,
 };
 
-pub(crate) const STYLE: &str = "body{margin:0;background:#333;font-family:sans-serif}\
-.frame{container-type:inline-size;position:relative;margin:0 auto 24px;box-shadow:0 2px 12px #000a;overflow:hidden}\
+/// Styles for slides (frames, text boxes, media, tables).
+pub const STYLE: &str = "body{margin:0;background:#333;font-family:sans-serif}\
+.deck{container-type:size;height:100vh;overflow:auto;box-sizing:border-box;padding:16px 0}\
+.frame{container-type:inline-size;position:relative;margin:0 auto 24px;box-shadow:0 2px 12px #000a;overflow:hidden;\
+width:min(calc(100cqw - 32px),calc((100cqh - 32px) * var(--r)))}\
+.slide-notes,.slide-meta{display:none}\
 .slide{position:absolute;left:0;top:0;overflow:hidden;background:#fff;transform-origin:0 0}\
 .box{position:absolute;box-sizing:border-box;margin:0;white-space:pre-wrap;overflow-wrap:break-word}\
 .box p{margin:0}.auto{width:max-content}\
 .media{position:absolute;overflow:hidden}.media img,.media video{position:absolute;object-fit:fill}\
 table.kn{position:absolute;border-collapse:collapse;table-layout:fixed}\
 table.kn td{border:1px solid #999;padding:2px 4px;font-size:14px;overflow:hidden}\
-.label{color:#ccc;text-align:center;font-size:13px;padding:16px 0 6px}";
+";
 
-/// A whole deck as one HTML page, slides one below the other. `url` maps a package entry
-/// (a picture or movie) to the URL the page loads it from.
+/// A whole deck as one HTML page, slides one below the other, with keyboard navigation and
+/// present mode from `viewer.js` next to it ([`crate::VIEWER_JS`]). `url` maps a package
+/// entry (a picture or movie) to the URL the page loads it from.
 #[must_use]
 pub fn deck_html(deck: &Presentation, title: &str, url: &dyn Fn(&str) -> String) -> String {
-    let mut out = format!(
-        "<!doctype html><html><head><meta charset=\"utf-8\"><title>{}</title><style>{STYLE}</style></head><body>",
-        escape(title)
-    );
-    for index in 0..deck.slides().len() {
-        let _ = write!(out, "<div class=\"label\">{}</div>", index + 1);
-        out.push_str(&slide_html(deck, index, url));
-    }
-    out.push_str("</body></html>");
-    out
+    format!(
+        "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">\
+<title>{}</title><style>{STYLE}{}</style></head><body><main class=\"deck\">{}</main>\
+<script src=\"viewer.js\" defer></script></body></html>",
+        escape(title),
+        crate::VIEWER_CSS,
+        slides_html(deck, url)
+    )
 }
 
-/// One slide as a `<section class="slide">`; empty for an index out of range. Pictures and
+/// Every slide's frame (see [`slide_html`]), in order.
+#[must_use]
+pub fn slides_html(deck: &Presentation, url: &dyn Fn(&str) -> String) -> String {
+    (0..deck.slides().len())
+        .map(|index| slide_html(deck, index, url))
+        .collect()
+}
+
+/// One slide: a `div.frame` (id `sN`, N from 1) holding the scaled `section.slide` and,
+/// hidden, its notes (`div.slide-notes`) and info (`div.slide-meta`); empty out of range. Pictures and
 /// movies come first (Keynote draws them in stored order; text usually sits on top).
 #[must_use]
 pub fn slide_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) -> String) -> String {
@@ -57,10 +69,11 @@ pub fn slide_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) -> Strin
     // slide's aspect ratio; the slide scales to it: `tan(atan2(a, b))` is a / b for lengths.
     let (w, h) = (size.width, size.height);
     let mut out = format!(
-        "<div class=\"frame\" style=\"width:min(calc(100vw - 32px),calc((100vh - 64px) * {ratio}));aspect-ratio:{w} / {h}\">\
+        "<div class=\"frame\" id=\"s{number}\" data-slide=\"{number}\" style=\"--r:{ratio};aspect-ratio:{w} / {h}\">\
 <section class=\"slide\" style=\"width:{w}px;height:{h}px;transform:scale(tan(atan2(100cqw,{w}px)));{}\">",
         escape(&background),
         ratio = w / h.max(1.0),
+        number = index + 1,
     );
     // The master's objects lie under the slide's own.
     if let Some(master) = slide.master.and_then(|m| deck.masters().get(m)) {
@@ -72,7 +85,10 @@ pub fn slide_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) -> Strin
         }
     }
     slide_content(slide, url, &mut out);
-    out.push_str("</section></div>");
+    out.push_str("</section>");
+    crate::html_meta::notes_html(slide, &mut out);
+    crate::html_meta::meta_html(deck, index, url, &mut out);
+    out.push_str("</div>");
     out
 }
 

@@ -9,9 +9,17 @@ mod fonts;
 mod html;
 mod html_fill;
 mod html_media;
+mod html_meta;
 mod html_table;
 
-pub use html::{deck_html, slide_html};
+pub use html::{deck_html, slide_html, slides_html, STYLE};
+
+/// The viewer script: keyboard navigation, present mode, panes, playback. Serve it as
+/// `viewer.js` next to [`deck_html`] pages.
+pub const VIEWER_JS: &str = include_str!("viewer.js");
+
+/// Styles for the viewer's toolbar, panes and present mode.
+pub const VIEWER_CSS: &str = include_str!("viewer.css");
 
 /// A file name for a package entry that is safe to write into a folder or put in a URL:
 /// `Data/pic 1.png` -> `Data_pic_1.png`.

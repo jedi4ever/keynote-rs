@@ -1,0 +1,61 @@
+/* Viewer layout: toolbar, file browser (left), slides, info (right), notes (bottom). */
+body.viewer {
+  display: grid;
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  grid-template-columns: var(--files, 270px) minmax(0, 1fr) var(--info, 300px);
+  grid-template-rows: 40px minmax(0, 1fr) var(--notes, 160px);
+  grid-template-areas: "bar bar bar" "files deck info" "files notes info";
+  color: #ddd;
+}
+body.viewer.no-files { --files: 0px; }
+body.viewer.no-info { --info: 0px; }
+body.viewer.no-notes { --notes: 0px; }
+body.no-files .files-pane, body.no-info .info-pane, body.no-notes .notes-pane { display: none; }
+.viewer .deck { grid-area: deck; height: auto; min-height: 0; }
+.bar {
+  grid-area: bar; display: flex; align-items: center; gap: 6px; padding: 0 10px;
+  background: #222; border-bottom: 1px solid #111; font-size: 13px; white-space: nowrap;
+}
+.bar .title { flex: 1; overflow: hidden; text-overflow: ellipsis; color: #aaa; }
+.bar button, .bar a.button {
+  background: #3a3a3a; color: #eee; border: 1px solid #555; border-radius: 4px;
+  padding: 3px 9px; font: inherit; cursor: pointer; text-decoration: none;
+}
+.bar button:hover { background: #4a4a4a; }
+.counter { color: #ccc; min-width: 64px; text-align: center; }
+.files-pane, .info-pane, .notes-pane { background: #262626; overflow: auto; font-size: 13px; }
+.files-pane { grid-area: files; border-right: 1px solid #111; padding: 8px; }
+.files-pane input { width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 4px 6px; background: #1b1b1b; color: #eee; border: 1px solid #555; border-radius: 4px; }
+.files-pane ul { list-style: none; margin: 0; padding-left: 12px; }
+.files-pane > ul { padding-left: 0; }
+.files-pane summary { cursor: pointer; color: #bbb; padding: 2px 0; }
+.files-pane li a { display: block; color: #9cf; text-decoration: none; padding: 2px 4px; border-radius: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.files-pane li a:hover { background: #333; }
+.files-pane li.here a { background: #2d4a6a; color: #fff; }
+.info-pane { grid-area: info; border-left: 1px solid #111; padding: 10px 12px; }
+.info-pane h3 { font-size: 13px; margin: 12px 0 6px; color: #fff; }
+.info-pane dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; }
+.info-pane dt { color: #999; }
+.info-pane dd { margin: 0; }
+.info-pane ul { padding-left: 16px; margin: 0; }
+.info-pane li { margin-bottom: 6px; word-break: break-all; }
+.info-pane a { color: #9cf; }
+.info-pane .kind { color: #fc9; }
+.notes-pane { grid-area: notes; border-top: 1px solid #111; padding: 8px 14px; font-size: 15px; line-height: 1.4; }
+.notes-pane p { margin: 0 0 6px; white-space: pre-wrap; }
+.notes-pane .empty { color: #777; font-style: italic; }
+.frame.current { outline: 3px solid #4a90d9; outline-offset: 3px; }
+.media img { cursor: zoom-in; }
+.lightbox { position: fixed; inset: 0; background: #000d; display: flex; align-items: center; justify-content: center; z-index: 10; cursor: zoom-out; }
+.lightbox img { max-width: 95vw; max-height: 95vh; }
+.lightbox[hidden] { display: none; }
+
+/* Present mode: one slide, as large as the screen allows. */
+body.present { background: #000; overflow: hidden; }
+body.present .bar, body.present .files-pane, body.present .info-pane, body.present .notes-pane { display: none; }
+body.present .deck { position: fixed; inset: 0; height: 100vh; padding: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+body.present .frame { display: none; }
+body.present .frame.current { display: block; margin: 0; box-shadow: none; outline: none; width: min(100cqw, calc(100cqh * var(--r))); }
+body.present .media img { cursor: default; }

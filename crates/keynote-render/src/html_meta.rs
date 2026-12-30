@@ -1,0 +1,83 @@
+//! The hidden per-slide notes and info that the viewer shows in its panes.
+
+use std::fmt::Write;
+
+use keynote::{mime_type, MediaKind, Presentation, Slide};
+
+use crate::escape::escape;
+
+pub(crate) fn notes_html(slide: &Slide, out: &mut String) {
+    out.push_str("<div class=\"slide-notes\">");
+    for paragraph in &slide.notes {
+        let _ = write!(out, "<p>{}</p>", escape(paragraph));
+    }
+    out.push_str("</div>");
+}
+
+fn file_name(entry: &str) -> &str {
+    entry.rsplit('/').next().unwrap_or(entry)
+}
+
+pub(crate) fn meta_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) -> String, out: &mut String) {
+    let Some(slide) = deck.slides().get(index) else {
+        return;
+    };
+    let master = slide.master.and_then(|m| deck.masters().get(m));
+    let _ = write!(
+        out,
+        "<div class=\"slide-meta\"><h3>Slide {} of {}</h3><dl>",
+        index + 1,
+        deck.slides().len()
+    );
+    if let Some(name) = master.and_then(|m| m.name.as_deref()) {
+        let _ = write!(out, "<dt>Master</dt><dd>{}</dd>", escape(name));
+    }
+    if let Some(size) = deck.slide_size() {
+        let _ = write!(out, "<dt>Size</dt><dd>{} × {} pt</dd>", size.width, size.height);
+    }
+    let _ = write!(
+        out,
+        "<dt>Text objects</dt><dd>{}</dd><dt>Tables</dt><dd>{}</dd>",
+        slide.text.len(),
+        slide.tables.len()
+    );
+    out.push_str("</dl><h3>Pictures and movies</h3><ul class=\"media-list\">");
+    let inherited = master.map(|m| m.media.as_slice()).unwrap_or_default();
+    let items = slide
+        .media
+        .iter()
+        .map(|m| (m, false))
+        .chain(inherited.iter().map(|m| (m, true)));
+    let mut any = false;
+    for (media, from_master) in items {
+        let entries = media
+            .entry
+            .iter()
+            .map(|e| (e, false))
+            .chain(media.poster.iter().map(|e| (e, true)));
+        for (entry, poster) in entries {
+            any = true;
+            let kind = match (media.kind, poster) {
+                (MediaKind::Movie, false) => "movie",
+                (MediaKind::Movie, true) => "poster",
+                (MediaKind::Image, _) => "picture",
+            };
+            let source = if from_master { " (master)" } else { "" };
+            let (name, link) = (escape(file_name(entry)), escape(&url(entry)));
+            let _ = write!(
+                out,
+                "<li><span class=\"kind\">{kind}{source}</span> {name} <small>{}</small><br>\
+<a href=\"{link}\" target=\"_blank\" rel=\"noopener\">open</a> · <a href=\"{link}\" download=\"{name}\">download</a></li>",
+                mime_type(entry)
+            );
+        }
+        if media.kind == MediaKind::Movie && media.entry.is_none() {
+            any = true;
+            out.push_str("<li><span class=\"kind\">movie</span> not stored in the file (linked)</li>");
+        }
+    }
+    if !any {
+        out.push_str("<li>none</li>");
+    }
+    out.push_str("</ul></div>");
+}

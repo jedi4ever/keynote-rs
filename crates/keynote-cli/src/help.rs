@@ -89,9 +89,13 @@ kn serve - a read-only web viewer for the decks in a folder
 
 Usage: kn serve [--addr HOST:PORT] DIR
 
-Lists every .key file or bundle below DIR (numbered in path order) and renders a deck as
-one page like `kn html`, loading its pictures and movies from the deck on demand. Serves
-only entries the deck's slides use; no scripts. Bind it to a private address.
+Shows the .key files and bundles below DIR as a folder tree and renders a deck as
+one page like `kn html`, loading its pictures and movies from the deck on demand. A deck's
+URL is /deck/PATH#SLIDE, so a reload stays on the slide. Serves only entries the rendered
+slides use, and only its own script. Bind it to a private address.
+
+Keys: arrows, Page Up/Down, Space, Home, End move between slides; P presents (Esc
+leaves); B, I, N toggle the file browser, info and notes panes. Click a picture to zoom.
 
 Options:
   --addr HOST:PORT   Where to listen (default 127.0.0.1:8650)

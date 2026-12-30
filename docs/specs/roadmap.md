@@ -12,7 +12,7 @@
 | Text styles: runs with font, size, bold, italic, colour, links; paragraph alignment (284/286), `kn text --styles` | done |
 | Pictures and movies: data, crops, adjusted versions, posters (24/29) | done |
 | HTML renderer (`kn html`): positioned styled text, tables, pictures, movies | done |
-| Viewer (`kn serve`): deck list, rendered decks, media with byte ranges | done |
+| Viewer (`kn serve`): folder tree, keyboard navigation, present mode, info and notes panes, media downloads, slide in the URL | done |
 | Backgrounds (118/122) and master content, Keynote 6+ | done |
 | Shapes: outlines, fills, strokes; rotation | next |
 | Backgrounds and master content for Keynote 1-5 | todo |
