@@ -21,6 +21,7 @@ mod shape_compare;
 mod style_compare;
 mod table_compare;
 mod table_report;
+mod table_style_compare;
 mod table_values;
 mod text_compare;
 mod text_report;

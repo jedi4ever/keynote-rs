@@ -9,7 +9,7 @@ use keynote::{Color, Fill, GradientKind, Presentation};
 use crate::oracle_media::{base64, hash};
 use crate::oracle_styles::attribute;
 
-fn hex(c: &Color) -> String {
+pub(crate) fn hex(c: &Color) -> String {
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let byte = |v: f64| (v.clamp(0.0, 1.0) * 256.0 - 0.5).clamp(0.0, 255.0) as u8;
     format!("#{:02x}{:02x}{:02x}", byte(c.red), byte(c.green), byte(c.blue))

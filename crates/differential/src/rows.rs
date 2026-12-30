@@ -20,6 +20,7 @@ pub(crate) struct Rows {
     backgrounds: Vec<crate::media_compare::MediaRow>,
     lists: Vec<crate::media_compare::MediaRow>,
     shapes: Vec<crate::media_compare::MediaRow>,
+    cell_styles: Vec<crate::table_style_compare::CellStyleRow>,
 }
 
 impl Rows {
@@ -92,6 +93,8 @@ impl Rows {
                 });
             }
         }
+        let cells = crate::table_style_compare::compare_deck(deck.slides(), &folder, path);
+        self.cell_styles.extend(cells);
         if let Some(theirs) = crate::oracle_styles::oracle_styles(path) {
             let (same, example) = crate::style_compare::compare_deck(deck.slides(), &theirs);
             self.styles.push((folder.clone(), file.clone(), same, example));
@@ -174,8 +177,11 @@ impl Rows {
             let summary = crate::media_compare::write_titled(Path::new(&path), title, about, name, rows);
             (name, summary, rows.iter().filter(|r| r.2).count(), name)
         });
+        let (cells, same_cells) =
+            crate::table_style_compare::write(Path::new("reports/cell-styles.md"), &self.cell_styles);
+        let cells = ("cell-style", cells, same_cells, "cell-styles");
         let mut ok = true;
-        for (what, summary, matches, name) in gates.into_iter().chain(titled) {
+        for (what, summary, matches, name) in gates.into_iter().chain(titled).chain([cells]) {
             ok &= crate::gate::gate(what, &summary, matches, &format!("reports/{name}-baseline.txt"));
         }
         ok
