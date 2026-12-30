@@ -27,6 +27,7 @@ mod chart_scale;
 mod chart_svg;
 
 mod animation_text;
+mod browser_image;
 mod entries;
 mod escape;
 mod export;
@@ -59,6 +60,7 @@ mod media_page;
 mod presentation_ext;
 mod single_file;
 
+pub use browser_image::{browser_bytes, browser_mime};
 pub use entries::used_entries;
 pub use export::{
     deck_html, deck_html_for, parse_slides, print_html, slides_html, slides_html_for, used_entries_for,

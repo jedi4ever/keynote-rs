@@ -93,7 +93,9 @@ impl Deck {
 #[wasm_bindgen(js_name = mimeType)]
 #[must_use]
 pub fn mime_type(entry: &str) -> String {
-    keynote::mime_type(entry).to_owned()
+    // `entryBytes` hands TIFFs over as PNG.
+    let kind = keynote::mime_type(entry);
+    if kind == "image/tiff" { "image/png" } else { kind }.to_owned()
 }
 
 /// The largest file the player opens, in bytes.

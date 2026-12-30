@@ -9,7 +9,9 @@ rust-version.workspace = true
 publish = false
 
 [dependencies]
+flate2.workspace = true
 keynote = { path = "../keynote" }
+tiff = { version = "0.11.3", default-features = false, features = ["lzw", "deflate", "jpeg"] }
 
 [dev-dependencies]
 iwork-testkit = { path = "../iwork-testkit" }

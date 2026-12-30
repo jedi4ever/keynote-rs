@@ -26,7 +26,7 @@ pub(crate) fn export_zip(
     for entry in used_entries_for(deck, indices) {
         if let Ok(bytes) = deck.read_entry(&entry) {
             zip.start_file(format!("media/{}", safe_name(&entry)), stored)?;
-            zip.write_all(&bytes)?;
+            zip.write_all(&keynote_render::browser_bytes(&entry, bytes))?;
         }
     }
     Ok(zip.finish()?.into_inner())

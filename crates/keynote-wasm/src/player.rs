@@ -86,7 +86,8 @@ impl PlayerDeck {
         if !self.entries.iter().any(|e| e == name) {
             return Err(format!("`{name}` is not a media entry of the slides"));
         }
-        self.deck.read_entry(name).map_err(|e| e.to_string())
+        let bytes = self.deck.read_entry(name).map_err(|e| e.to_string())?;
+        Ok(keynote_render::browser_bytes(name, bytes))
     }
 
     /// The whole player page (toolbar, slides, info and notes panes, `viewer.js`) with

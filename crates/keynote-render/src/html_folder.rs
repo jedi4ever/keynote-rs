@@ -48,7 +48,7 @@ pub fn write_html_dir(
             continue;
         }
         if let Ok(bytes) = deck.read_entry(entry) {
-            std::fs::write(target, bytes)?;
+            std::fs::write(target, crate::browser_bytes(entry, bytes))?;
             media_files += 1;
         }
     }

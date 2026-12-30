@@ -3,7 +3,7 @@
 use std::io;
 use std::net::TcpStream;
 
-use keynote::{mime_type, Presentation};
+use keynote::Presentation;
 use keynote_render::{deck_markdown, parse_slides, print_html, used_entries};
 
 use super::decks::Decks;
@@ -138,10 +138,16 @@ pub(super) fn media(
         if !used_entries(&deck).contains(&entry) {
             return None;
         }
-        deck.read_entry(&entry).ok()
+        let bytes = deck.read_entry(&entry).ok()?;
+        Some(keynote_render::browser_bytes(&entry, bytes))
     })();
     match bytes {
-        Some(bytes) => respond_ranged(stream, mime_type(&entry), &bytes, request.range.as_deref()),
+        Some(bytes) => respond_ranged(
+            stream,
+            keynote_render::browser_mime(&entry, &bytes),
+            &bytes,
+            request.range.as_deref(),
+        ),
         None => not_found(stream),
     }
 }

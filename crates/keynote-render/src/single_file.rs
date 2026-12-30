@@ -9,10 +9,10 @@ use crate::{ExportError, ExportOptions};
 
 const BASE64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-/// `data:MIME;base64,...` for the bytes of `entry` (MIME from [`mime_type`]).
+/// `data:MIME;base64,...` for the bytes of `entry` (MIME from [`crate::browser_mime`]).
 #[must_use]
 pub fn data_uri(entry: &str, bytes: &[u8]) -> String {
-    let mut out = format!("data:{};base64,", mime_type(entry));
+    let mut out = format!("data:{};base64,", crate::browser_mime(entry, bytes));
     out.reserve(bytes.len().div_ceil(3) * 4);
     for chunk in bytes.chunks(3) {
         let b = [chunk[0], *chunk.get(1).unwrap_or(&0), *chunk.get(2).unwrap_or(&0)];
@@ -66,6 +66,7 @@ pub(crate) fn single_file_for(deck: &mut Presentation, title: &str, indices: &[u
         if matches!(mime_type(&entry).split('/').next(), Some("video" | "audio")) {
             movie_bytes += size;
         }
+        let bytes = crate::browser_bytes(&entry, bytes);
         uris.insert(entry.clone(), data_uri(&entry, &bytes));
     }
     let url = |entry: &str| uris.get(entry).cloned().unwrap_or_default();
