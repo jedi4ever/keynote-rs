@@ -1,0 +1,25 @@
+[package]
+name = "keynote-wasm"
+description = "WebAssembly bindings for the static web player (keynote + keynote-render)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+keynote = { path = "../keynote" }
+keynote-render = { path = "../keynote-render" }
+# The JavaScript glue (ADR 0017). scripts/build-web.sh needs wasm-bindgen-cli at the version
+# Cargo.lock pins.
+wasm-bindgen = "0.2"
+
+[dev-dependencies]
+iwork-testkit = { path = "../iwork-testkit" }
+
+[lints]
+workspace = true
