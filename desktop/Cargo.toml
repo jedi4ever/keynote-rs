@@ -1,0 +1,56 @@
+# The desktop app (ADR 0018, docs/desktop.md): Tauri v2 around the static web player
+# (web/dist, ADR 0017). Its own workspace with its own Cargo.lock, excluded from the root
+# workspace, so `make check` builds without webkit2gtk; `make desktop-check` (or
+# scripts/desktop-docker.sh) lints and tests it.
+[package]
+name = "keynote-desktop"
+description = "Keynote Viewer: the keynote-rs web player as a desktop app (Tauri)"
+# Keep equal to the workspace version in ../Cargo.toml (a unit test checks it).
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/jedi4ever/keynote-rs"
+publish = false
+rust-version = "1.95"
+default-run = "keynote-viewer"
+
+[workspace]
+
+[lib]
+name = "keynote_desktop"
+path = "src/lib.rs"
+
+[[bin]]
+name = "keynote-viewer"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "=2.8.1", features = [] }
+
+[dependencies]
+# Pinned exactly: the shell's security surface (IPC, CSP handling) is part of what we ship.
+# custom-protocol: the bundled assets in every build (plain `cargo build` too), as in the
+# installers; there is no dev server (no devUrl).
+tauri = { version = "=2.13.1", features = ["custom-protocol"] }
+# Used from Rust only (the Open panels); the webview gets no dialog permission.
+tauri-plugin-dialog = "=2.9.0"
+serde = { version = "1", features = ["derive"] }
+# A deck saved as a package folder is zipped in memory (stored, no compression) before the
+# player gets it: the player reads zip bytes only.
+zip = { version = "9", default-features = false }
+
+[dev-dependencies]
+serde_json = "1"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
