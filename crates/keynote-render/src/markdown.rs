@@ -2,9 +2,7 @@
 
 use std::fmt::Write;
 
-use keynote::{CellValue, MediaKind, Presentation, Table};
-
-use crate::html_table::value_text;
+use keynote::{Cell, MediaKind, Presentation, Table};
 
 /// Text safe at the start of a Markdown line (no accidental headings, lists or quotes).
 fn line(text: &str) -> String {
@@ -15,13 +13,13 @@ fn line(text: &str) -> String {
     }
 }
 
-fn cell(value: &CellValue) -> String {
-    value_text(value).replace('|', "\\|").replace('\n', "<br>")
+fn cell(cell: &Cell) -> String {
+    cell.shown_text().replace('|', "\\|").replace('\n', "<br>")
 }
 
 fn table_markdown(table: &Table, out: &mut String) {
     for (index, row) in table.cells.chunks(table.columns.max(1)).enumerate() {
-        let cells: Vec<String> = row.iter().map(|c| cell(&c.value)).collect();
+        let cells: Vec<String> = row.iter().map(cell).collect();
         let _ = writeln!(out, "| {} |", cells.join(" | "));
         if index == 0 {
             let _ = writeln!(out, "|{}", " --- |".repeat(row.len()));

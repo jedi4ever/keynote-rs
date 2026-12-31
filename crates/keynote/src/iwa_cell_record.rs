@@ -45,7 +45,7 @@ pub(crate) enum Record {
 }
 
 /// The header flags of a well-formed version-5 record whose flagged fields are all present.
-fn checked_flags(record: &[u8]) -> Option<u32> {
+pub(crate) fn checked_flags(record: &[u8]) -> Option<u32> {
     let header = record.get(..HEADER)?;
     if header[0] != 5 {
         return None;
@@ -66,7 +66,7 @@ fn checked_flags(record: &[u8]) -> Option<u32> {
 }
 
 /// The bytes of optional field `bit` in a record checked by [`checked_flags`].
-fn field(record: &[u8], flags: u32, bit: u32) -> Option<&[u8]> {
+pub(crate) fn field(record: &[u8], flags: u32, bit: u32) -> Option<&[u8]> {
     let before: usize = FIELDS
         .iter()
         .take_while(|f| f.0 != bit)

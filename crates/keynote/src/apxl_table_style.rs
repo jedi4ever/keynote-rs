@@ -134,6 +134,7 @@ pub(crate) fn apply(
         if lookup(&style_chain, "fill", |_| Some(())).is_some() || has_unset_fill(&style_chain) {
             cell.fill = fill(context, &style_chain, "fill");
         }
+        cell.format = crate::apxl_cell_format::format(context, &style_chain);
         let (own_text, own_alignment) = cell_text(context, &style_chain);
         cell.text_style = merged(own_text, &cell.text_style);
         cell.alignment = own_alignment.or(cell.alignment);

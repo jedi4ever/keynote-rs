@@ -39,3 +39,4 @@
 | 0037 | [Other projects as a source of hints](0037-other-projects-as-hints.md) | accepted |
 | 0038 | [Character effects: letter spacing, lines, baseline, capitals, highlight, language](0038-character-effects.md) | accepted |
 | 0039 | [Paragraph layout and document facts](0039-paragraph-layout.md) | accepted |
+| 0040 | [Table extras: merged cells in Keynote 6+, cell formats, controls, formulas, highlights](0040-table-extras.md) | accepted |

@@ -75,6 +75,8 @@ mod tests {
             ],
             frame: None,
             style: crate::TableStyle::default(),
+            name: None,
+            name_shown: None,
         };
         assert_eq!(table.to_tsv(), "a b c\t2.5\n2001-01-01T00:00:00Z\t90s\n");
         assert_eq!(table.row(1).map(<[Cell]>::len), Some(2));

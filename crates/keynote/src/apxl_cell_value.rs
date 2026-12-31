@@ -70,6 +70,19 @@ pub(crate) fn rich_storage(element: &Element) -> Option<&Element> {
         .find(|c| c.name == "so" || c.name == "cell-storage")
 }
 
+/// The formula text of a formula cell: Keynote 5 `fo fs`, Keynote 4
+/// `formula/formula-string string`.
+pub(crate) fn formula_text(element: &Element) -> Option<String> {
+    let formula = element
+        .elements()
+        .find(|c| c.name == "fo" || c.name == "formula")?;
+    if let Some(text) = formula.attribute("fs") {
+        return Some(text.to_owned());
+    }
+    let string = formula.elements().find(|c| c.name == "formula-string")?;
+    string.attribute("string").map(str::to_owned)
+}
+
 /// The stored result of a formula: the child of `r` / `result-cell`, read as the plain cell
 /// it describes (`rn` as `n`, `result-number-cell` as `number-cell`). No result is unread.
 fn formula_result(element: &Element) -> Option<CellValue> {

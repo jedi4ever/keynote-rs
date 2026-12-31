@@ -22,7 +22,8 @@ PDF, the pictures and movies, a viewer (`kn serve`), a
 [web player](https://jedi4ever.github.io/keynote-rs/) that runs in the browser, and a
 desktop app. The [capability table](#capabilities) shows what is done and what is partial.
 
-Not yet: 3D charts in Keynote 6+, corner connection lines, hyphenation, merged table cells,
+Not yet: 3D charts in Keynote 6+, corner connection lines, hyphenation, custom cell formats
+and table names or captions on the slide,
 build directions in Keynote 6+, writing or editing decks,
 a native PDF writer. Several stored values are read on a guess where no public deck shows
 them (marked "inferred" in the [format notes](docs/format/README.md)); a

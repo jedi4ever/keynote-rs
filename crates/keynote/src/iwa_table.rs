@@ -1,11 +1,12 @@
 //! Keynote 6+ tables (facts: `docs/format/keynote-iwa.md`): size from the table model,
-//! cells from version-5 records in the tiles. Merges (stored as formulas) are not read yet.
+//! cells from version-5 records in the tiles, merges from the model's merge formulas.
 
 use std::collections::HashMap;
 
 use iwork_core::protobuf::Message;
 use iwork_core::{Limits, ObjectStore};
 
+use crate::iwa_cell_extras::Extras;
 use crate::iwa_cell_record::{cell_style_key, decode, v4_cell_style_key, Record};
 use crate::iwa_media::DataMap;
 use crate::iwa_rich_text::RichTexts;
@@ -48,11 +49,13 @@ pub(crate) fn read_table(
         return Ok(None);
     };
     let Some(data) = model.message(4) else {
-        let mut table = grid.finish();
+        let mut table = finish(grid, &model);
         crate::iwa_table_style::apply(store, &model, &[], data_map, &mut table);
+        table.name = model.string(8).map(str::to_owned);
         return Ok(Some(table));
     };
     let mut styled = Vec::new();
+    let mut extras = Vec::new();
     let strings = string_table(store, reference(&data, 4));
     let rich = RichTexts::new(store, reference(&data, 17));
     let tiles = data
@@ -75,14 +78,31 @@ pub(crate) fn read_table(
                 return Ok(None);
             };
             let texts = (&strings, &rich);
-            if place_row(&mut grid, row, &row_info, texts, &mut styled).is_none() {
+            let found = (&mut styled, &mut extras);
+            if place_row(&mut grid, row, &row_info, texts, found).is_none() {
                 return Ok(None);
             }
         }
     }
-    let mut table = grid.finish();
+    let mut table = finish(grid, &model);
     crate::iwa_table_style::apply(store, &model, &styled, data_map, &mut table);
+    crate::iwa_cell_extras::apply(store, &data, &extras, data_map, &mut table);
+    table.name = model.string(8).map(str::to_owned);
     Ok(Some(table))
+}
+
+/// Where `place_row` puts the cell style keys and the extras it finds.
+type Found<'a> = (
+    &'a mut Vec<(usize, usize, u32)>,
+    &'a mut Vec<(usize, usize, Extras)>,
+);
+
+/// The table with the model's merges spanned (a range that does not fit is skipped).
+fn finish(mut grid: TableGrid, model: &Message<'_>) -> Table {
+    for (row, column, row_span, column_span) in crate::iwa_table_merge::merges(model) {
+        let _ = grid.merge(row, column, row_span, column_span);
+    }
+    grid.finish()
 }
 
 /// `TableDataList` entries `{key = 1, string = 3}`.
@@ -124,13 +144,13 @@ fn row_records<'b>(buffer: &'b [u8], offsets: &[u8], scale: usize) -> Vec<(usize
 /// One `TileRowInfo` (cell style keys go to `styled`): records in field 6, offsets in field
 /// 7, times 4 when field 8 (wide offsets) is set. Rows without field 6 (pre-BNC storage
 /// only, fields 3 / 4) are left unread but give their cell style keys. `texts` are the
-/// string and rich text tables.
+/// string and rich text tables; each record's extras go to `extras`.
 fn place_row(
     grid: &mut TableGrid,
     row: usize,
     info: &Message<'_>,
     (strings, rich): (&HashMap<u64, String>, &RichTexts<'_>),
-    styled: &mut Vec<(usize, usize, u32)>,
+    (styled, extras): Found<'_>,
 ) -> Option<()> {
     let (Some(buffer), Some(offsets)) = (info.bytes(6), info.bytes(7)) else {
         if let (Some(buffer), Some(offsets)) = (info.bytes(3), info.bytes(4)) {
@@ -145,6 +165,7 @@ fn place_row(
         if let Some(key) = cell_style_key(record) {
             styled.push((row, column, key));
         }
+        extras.extend(crate::iwa_cell_extras::extras(record).map(|e| (row, column, e)));
         let cell = match decode(record) {
             Some(Record::Value(value)) => Cell::new(value),
             Some(Record::Text(key)) => Cell::new(
