@@ -239,7 +239,7 @@ jobs:
       - name: Checksums
         run: |
           cd dist
-          sha256sum -- *.tar.gz keynote-viewer-* > SHA256SUMS
+          sha256sum -- * > ../SHA256SUMS && mv ../SHA256SUMS .
           cat SHA256SUMS
       - name: Release
         env:
@@ -247,6 +247,8 @@ jobs:
         run: |
           flags=""
           if [ "${{ needs.version.outputs.prerelease }}" = true ]; then flags="--prerelease"; fi
+          # Every file once: the desktop app's .app.tar.gz matches both *.tar.gz and
+          # keynote-viewer-*, and a name uploaded twice fails the release.
           # shellcheck disable=SC2086
-          gh release create "$GITHUB_REF_NAME" dist/*.tar.gz dist/keynote-viewer-* dist/SHA256SUMS \
+          gh release create "$GITHUB_REF_NAME" dist/* \
             -R "$GITHUB_REPOSITORY" --generate-notes --verify-tag $flags
