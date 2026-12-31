@@ -58,7 +58,7 @@ def main() -> None:
         if not files:
             missing.append(f"- {label}: licence `{p.get('license')}`, no licence file in the published crate")
         for f in files:
-            text = f.read_text(errors="replace").strip()
+            text = f.read_text(encoding="utf-8", errors="replace").strip()
             key = hashlib.sha256(text.encode()).hexdigest()
             texts[key] = text
             users[key].append(f"{label} ({f.name})")
@@ -69,7 +69,7 @@ def main() -> None:
     out += ["## Licence texts", ""]
     for key, text in texts.items():
         out += ["Used by: " + ", ".join(users[key]), "", "```text", text, "```", ""]
-    Path(sys.argv[1]).write_text("\n".join(out))
+    Path(sys.argv[1]).write_text("\n".join(out), encoding="utf-8", newline="\n")
     print(f"{sys.argv[1]}: {len(packages)} crates, {len(texts)} texts, {len(missing)} without a file")
 
 

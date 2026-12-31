@@ -144,6 +144,7 @@ async fn session(webdriver: &str, chrome: &Path, profile: &Path) -> WebDriverRes
         "--disable-dev-shm-usage",
         "--hide-scrollbars",
         "--window-size=1440,900",
+        "--force-prefers-no-reduced-motion", // macOS runners reduce motion: no transitions
     ];
     for arg in args {
         capabilities.add_arg(arg)?;
