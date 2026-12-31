@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use iwork_core::protobuf::Message;
 use iwork_core::ObjectStore;
 
-use crate::{iwa_geometry, Media, MediaKind};
+use crate::{iwa_geometry, Media, MediaKind, PathOp};
 
 pub(crate) const IMAGE_TYPE: u32 = 3005;
 pub(crate) const MOVIE_TYPE: u32 = 3007;
@@ -74,7 +74,29 @@ pub(crate) fn image(store: &ObjectStore, message: &Message<'_>, data: &DataMap, 
         playback: None,
         opacity: crate::iwa_opacity::opacity(store, crate::iwa_opacity::style_ref(message, false)),
         shadow: crate::iwa_shadow::shadow(store, crate::iwa_opacity::style_ref(message, false)),
+        cutout: cutout(message, frame),
     }
+}
+
+/// Instant Alpha: field 10 is the outline of what stays visible, in the picture's own
+/// pixels (field 9 is its pixel size); scaled here to the frame.
+fn cutout(message: &Message<'_>, frame: Option<crate::Frame>) -> Option<Vec<PathOp>> {
+    let path = crate::iwa_shape_path::elements(&message.message(10)?);
+    let (frame, pixels) = (frame?, message.message(9)?);
+    let (wide, high) = (f64::from(pixels.float(1)?), f64::from(pixels.float(2)?));
+    if path.is_empty() || wide <= 0.0 || high <= 0.0 {
+        return None;
+    }
+    let (sx, sy) = (frame.width / wide, frame.height / high);
+    let scaled = path.iter().map(|op| match *op {
+        PathOp::Move(x, y) => PathOp::Move(x * sx, y * sy),
+        PathOp::Line(x, y) => PathOp::Line(x * sx, y * sy),
+        PathOp::Curve(ax, ay, bx, by, x, y) => {
+            PathOp::Curve(ax * sx, ay * sy, bx * sx, by * sy, x * sx, y * sy)
+        }
+        PathOp::Close => PathOp::Close,
+    });
+    Some(scaled.collect())
 }
 
 /// A movie: field 1 drawable, field 14 the movie data, field 15 the poster picture; field 3
@@ -102,5 +124,6 @@ pub(crate) fn movie(store: &ObjectStore, message: &Message<'_>, data: &DataMap, 
         }),
         opacity: crate::iwa_opacity::opacity(store, crate::iwa_opacity::style_ref(message, false)),
         shadow: crate::iwa_shadow::shadow(store, crate::iwa_opacity::style_ref(message, false)),
+        cutout: None,
     }
 }

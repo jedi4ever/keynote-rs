@@ -48,6 +48,9 @@ def features(section):
     has("builds", r"data-layer")
     has("gradient", r"gradient")
     has("line ends", r"<marker|line-end")
+    has("background picture not in the file", r'<section class="slide" style="[^"]*background:#a8a8a8')
+    has("pdf picture", r'src="[^"]*\.pdf"')
+    has("instant alpha", r"clip-path:path\(evenodd")
     has("link", r"<a ")
     shapes = len(re.findall(r'class="shape"', section))
     if shapes > 10:

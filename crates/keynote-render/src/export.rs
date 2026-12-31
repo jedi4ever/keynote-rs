@@ -122,7 +122,8 @@ pub fn print_html(
 @media screen{{.deck{{width:min(100vw,{w}px);margin:0 auto}}.frame{{margin-bottom:12px;outline:1px solid #ccc}}}}\
 </style></head><body class=\"print\"><main class=\"deck\">{}</main><script>{SHRINK_JS}</script>{script}</body></html>",
         escape(title),
-        slides_html_for(deck, indices, url).replace(" loading=\"lazy\"", ""),
+        slides_html_for(deck, indices, url).replace(" loading=\"lazy\"", "")
+            .replace("<video controls ", "<video "),
         w = size.width,
         h = size.height,
     )

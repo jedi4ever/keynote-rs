@@ -30,6 +30,9 @@ pub struct Media {
     pub opacity: Option<f64>,
     /// Shadow, when shown.
     pub shadow: Option<crate::Shadow>,
+    /// Instant Alpha: the outline of the part of the picture that shows, relative to
+    /// `frame`'s top left; areas enclosed an even number of times are cut away.
+    pub cutout: Option<Vec<crate::PathOp>>,
 }
 
 /// What happens when a movie reaches its end.

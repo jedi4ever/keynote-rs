@@ -68,6 +68,7 @@ fn read<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Media> {
             playback: element.find("movie-media").map(playback),
             opacity: None,
             shadow: None,
+            cutout: None,
         });
     }
     // What Keynote shows: the adjusted picture (`filtered`, else `leveled`), else the original.
@@ -85,6 +86,7 @@ fn read<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Media> {
         playback: None,
         opacity: None,
         shadow: None,
+        cutout: None,
     })
 }
 

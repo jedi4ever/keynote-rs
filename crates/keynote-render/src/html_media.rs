@@ -29,6 +29,15 @@ pub(crate) fn media_html(media: &Media, url: &dyn Fn(&str) -> String, out: &mut 
         frame.width,
         frame.height
     );
+    // Instant Alpha: only the inside of the outline shows.
+    let inner = match &media.cutout {
+        Some(path) => format!(
+            "{};clip-path:path(evenodd,'{}')\"",
+            inner.trim_end_matches('"'),
+            crate::html_shape::svg_path(path, 0.0, 0.0)
+        ),
+        None => inner,
+    };
     let src = |entry: &Option<String>| entry.as_deref().map(|e| escape(&url(e)));
     match (media.kind, src(&media.entry), src(&media.poster)) {
         (MediaKind::Image, Some(src), _) => {
