@@ -88,6 +88,7 @@ pub(crate) fn fill(context: &Context<'_, '_>, value: &Element) -> Option<Fill> {
                 tile: scale == PictureScale::Tile,
                 scale,
                 size: size.filter(|_| scale == PictureScale::Original),
+                asset: None,
             })
         }
         _ => None,

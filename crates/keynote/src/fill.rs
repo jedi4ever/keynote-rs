@@ -37,6 +37,9 @@ pub enum Fill {
         scale: PictureScale,
         /// Tile size in points, when stored.
         size: Option<Size>,
+        /// The application theme picture this fill names when `entry` is `None` (Keynote 6+:
+        /// such pictures ship with Keynote and are not in the file).
+        asset: Option<String>,
     },
 }
 

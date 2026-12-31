@@ -15,13 +15,14 @@ const METADATA_TYPE: u32 = 11006;
 
 /// Data id -> package entry, for data stored in the package.
 #[derive(Default)]
-pub(crate) struct DataMap(HashMap<u64, String>);
+pub(crate) struct DataMap(HashMap<u64, String>, HashMap<u64, String>);
 
 impl DataMap {
     /// Metadata field 4 entries `{1: id, 3: file name, 4: stored name}`; the data is
     /// `Data/<stored name>` (or `Data/<file name>`), kept only when the package has it.
     pub(crate) fn read(store: &ObjectStore, exists: &dyn Fn(&str) -> bool) -> Self {
         let mut map = HashMap::new();
+        let mut assets = HashMap::new();
         let metadata = store
             .objects()
             .filter(|o| o.type_id() == Some(METADATA_TYPE))
@@ -36,9 +37,12 @@ impl DataMap {
                 .find(|n| exists(n));
             if let Some(name) = found {
                 map.insert(id, name);
+            } else if let Some(asset) = entry.string(5) {
+                // Not in the package: a picture of the application's theme, by its name there.
+                assets.insert(id, asset.to_owned());
             }
         }
-        Self(map)
+        Self(map, assets)
     }
 
     pub(crate) fn by_id(&self, id: u64) -> Option<String> {
@@ -47,6 +51,11 @@ impl DataMap {
 
     pub(crate) fn entry(&self, message: &Message<'_>, field: u32) -> Option<String> {
         self.0.get(&message.message(field)?.varint(1)?).cloned()
+    }
+
+    /// The theme asset a data reference names when its data is not in the package.
+    pub(crate) fn asset(&self, message: &Message<'_>, field: u32) -> Option<String> {
+        self.1.get(&message.message(field)?.varint(1)?).cloned()
     }
 }
 

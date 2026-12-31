@@ -130,6 +130,7 @@ mod table_tsv;
 mod text_effects;
 mod text_flow;
 mod text_style;
+mod theme_assets;
 mod xml_tree;
 
 pub use animation::{Build, BuildKind, Chunk, Delivery, Direction, Effect, Transition, Trigger};

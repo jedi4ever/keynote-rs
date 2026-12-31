@@ -47,6 +47,21 @@ pub(crate) fn fill_css(fill: &Fill, url: &dyn Fn(&str) -> String) -> String {
             };
             format!("background:url('{src}') {fit} no-repeat;")
         }
-        Fill::Image { entry: None, .. } => "background:#a8a8a8;".to_owned(),
+        // A picture of the application's theme is not in the file: grey, and its name kept
+        // in a custom property so tools can tell which picture is missing.
+        Fill::Image {
+            entry: None, asset, ..
+        } => {
+            let name: String = asset
+                .iter()
+                .flat_map(|a| a.chars())
+                .filter(|c| c.is_ascii_alphanumeric() || "/_-. ".contains(*c))
+                .collect();
+            if name.is_empty() {
+                "background:#a8a8a8;".to_owned()
+            } else {
+                format!("background:#a8a8a8;--theme-asset:'{name}';")
+            }
+        }
     }
 }

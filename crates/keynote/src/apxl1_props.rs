@@ -154,6 +154,7 @@ pub(crate) fn fill(style: &Element) -> Option<Fill> {
                 tile: scale == PictureScale::Tile,
                 scale,
                 size: None,
+                asset: None,
             })
         }
         _ => None,

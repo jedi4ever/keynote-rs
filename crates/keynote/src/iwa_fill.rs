@@ -57,17 +57,26 @@ pub(crate) fn fill(message: &Message<'_>, data: &DataMap) -> Option<Fill> {
     let entry = data.entry(&image, 6);
     // A picture that is not in the file is a theme asset: Keynote's default one is a neutral
     // grey texture (about 0.36), shown with the tint colour (field 3) laid over it.
+    // A named theme picture with a measured colour (`theme_assets`) is drawn in that colour.
     if entry.is_none() {
-        // The grey is an sRGB value, so the tint is mixed in sRGB.
+        let known = data
+            .asset(&image, 6)
+            .and_then(|a| crate::theme_assets::stand_in(&a));
+        // The stand-ins are sRGB values, so the tint is mixed in sRGB.
         if let Some(tint) = image.message(3).and_then(|c| color(&c)).map(|c| c.to_srgb()) {
             let a = tint.alpha.clamp(0.0, 1.0);
-            let mix = |v: f64| a * v + (1.0 - a) * THEME_GREY;
+            let grey = crate::Color::new(THEME_GREY, THEME_GREY, THEME_GREY, 1.0);
+            let under = known.unwrap_or(grey);
+            let mix = |over: f64, under: f64| a * over + (1.0 - a) * under;
             return Some(Fill::Color(crate::Color::new(
-                mix(tint.red),
-                mix(tint.green),
-                mix(tint.blue),
+                mix(tint.red, under.red),
+                mix(tint.green, under.green),
+                mix(tint.blue, under.blue),
                 1.0,
             )));
+        }
+        if let Some(colour) = known {
+            return Some(Fill::Color(colour));
         }
     }
     let size = image
@@ -80,11 +89,17 @@ pub(crate) fn fill(message: &Message<'_>, data: &DataMap) -> Option<Fill> {
         Some(4) => crate::PictureScale::Fit,
         _ => crate::PictureScale::Fill,
     };
+    let asset = if entry.is_none() {
+        data.asset(&image, 6)
+    } else {
+        None
+    };
     Some(Fill::Image {
         entry,
         tile: scale == crate::PictureScale::Tile,
         scale,
         size,
+        asset,
     })
 }
 

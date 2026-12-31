@@ -22,7 +22,8 @@ fn slides_show_their_master_background() {
             entry: Some("bk.jpg".into()),
             tile: false,
             scale: PictureScale::Stretch,
-            size: None
+            size: None,
+            asset: None,
         })
     );
 }
