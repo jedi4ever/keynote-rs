@@ -70,8 +70,9 @@ pub(crate) fn slide_content(
         title: reference(&slide, SLIDE_TITLE_FIELD),
         turns: Vec::new(),
     };
+    let tagged = crate::iwa_slide_parts::tagged(&slide);
     for drawable in references(&slide, SLIDE_DRAWABLES_FIELD) {
-        if prompts_out && crate::iwa_slide_parts::is_prompt(store, drawable) {
+        if prompts_out && crate::iwa_slide_parts::is_prompt(store, drawable, &tagged) {
             continue;
         }
         let start = walk.content.order.len();

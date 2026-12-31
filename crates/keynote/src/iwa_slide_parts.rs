@@ -80,9 +80,12 @@ pub(crate) fn rotation(shape: &Message<'_>) -> f64 {
 }
 
 /// Whether master drawable `id` only prompts for content on slides and is not drawn there:
-/// a text placeholder, or a picture (3005) marked as a media placeholder (field 7 = 3,
-/// Keynote's stock photo).
-pub(crate) fn is_prompt(store: &iwork_core::ObjectStore, id: u64) -> bool {
+/// a text placeholder, a picture (3005) marked as a media placeholder (field 7 = 3,
+/// Keynote's stock photo), or an object the master tags in its field 28 (`tagged`).
+pub(crate) fn is_prompt(store: &iwork_core::ObjectStore, id: u64, tagged: &[u64]) -> bool {
+    if tagged.contains(&id) {
+        return true;
+    }
     let Some(object) = store.get(id) else { return false };
     match object.type_id() {
         Some(crate::iwa_slide_text::PLACEHOLDER_TYPE) => true,
@@ -90,3 +93,14 @@ pub(crate) fn is_prompt(store: &iwork_core::ObjectStore, id: u64) -> bool {
         _ => false,
     }
 }
+
+/// The objects a master tags as object placeholders: field 28 `{1: tag, 2: object}`.
+/// Slides made from the master carry their own copy; the master's is never shown there.
+pub(crate) fn tagged(master: &Message<'_>) -> Vec<u64> {
+    master
+        .repeated_messages(MASTER_TAGS_FIELD)
+        .filter_map(|t| reference(&t, 2))
+        .collect()
+}
+
+const MASTER_TAGS_FIELD: u32 = 28;
