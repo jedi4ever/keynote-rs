@@ -19,6 +19,17 @@ through `reports/tables.md`.
 | Formula results: `r`/`result-cell` holding `rn`, `rt`, `rb`, ... or `result-number-cell`, ...; a boolean result without `v` is false | corpus: dir 5 `table-format.key` (`=NOT(TRUE())`, libetonyek prints `false`) |
 | `col-span` / `row-span` sit on the anchor cell; the cells it covers are `s`/`span-cell` | corpus: dir 4, 5 `tables.key` |
 
+## Keynote 4-5: cell formats, formulas and names
+
+| Fact | Source |
+| --- | --- |
+| A cell style's `SFTCellStylePropertyFormatType` holds the format kind with the Keynote 6+ codes (256 number, 257 currency, 258 percentage, 261 date, 268 duration, ...) | corpus: dir 5 `table-format.key` (`SFTCellStyle-174` 256 on `10`, `-180` 257, `-179` 258, `-177` 261, `-176` 268) |
+| `SFTCellStylePropertyNumberFormat` holds a `number-format` (or `-ref`): `format-type`, `format-string` (`positive;negative`, `¤` = the currency symbol, its side and spacing), `format-decimal-places` (65534 = automatic), `format-currency-code`, `format-show-thousands-separator`, `format-fraction-accuracy` | corpus: dir 5 `table-format.key` (`#,##0.00 ¤` with `CZK`, `#,##0 %`, `#E+00`) |
+| `SFTCellStylePropertyDateTimeFormat` -> `date-format fmt` (Unicode date pattern), `SFTCellStylePropertyDurationFormat` -> `duration-format fmt` (`hhh mmm sss`: the letters name the units; shown like Keynote 6+'s `10h 0m 0s`, *inferred*: no Keynote 5 picture shows a duration) | corpus: dir 5 `table-format.key` (`dd.MM.yy H:mm`); dir 5 `table-dates.key`: Keynote's own `QuickLook/Thumbnail.jpg` shows its 21 dates as that pattern gives them (`30.12.00 0:00`, `31.12.00 23:59`, `06.06.06 6:06`), and so does our page |
+| Formula text: Keynote 5 `f/fo` attribute `fs`, Keynote 4 `formula-cell/formula/formula-string` attribute `string` | corpus: dir 5 `table-format.key` (`=CLEAN("abcd")`), dir 4 `table-extra-content.key` (`=TRUE()`) |
+| `tabular-model` carries `name` and `name-is-visible`; every public deck has `false` | corpus: dirs 4, 5 (`Unnamed Table`) |
+| libetonyek prints cell values in its own format (`1e+01`, `10.000000CZK`, `10:0:0`), not Keynote's, so the shown text is not compared with it | corpus: dir 5 `table-format.key.raw` |
+
 ## Keynote 2-3: `sf:table-info`
 
 | Fact | Source |

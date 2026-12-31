@@ -53,7 +53,7 @@ pub(crate) fn table_html(table: &Table, url: &dyn Fn(&str) -> String) -> String 
             if !fill.is_empty() || !border.is_empty() || !text.is_empty() {
                 let _ = write!(out, " style=\"{fill}{border}{text}\"");
             }
-            let content = crate::html_table_text::content_html(cell, &value_text(&cell.value));
+            let content = crate::html_table_controls::content(cell);
             // Text never grows a row past its stored height (inside the cell's padding).
             let span = edges
                 .as_ref()
@@ -115,19 +115,6 @@ impl Edges {
     }
 }
 
-pub(crate) fn value_text(value: &CellValue) -> String {
-    match value {
-        CellValue::Text(text) => text.clone(),
-        CellValue::Number(n) | CellValue::Duration(n) => format!("{n}"),
-        CellValue::Bool(b) => if *b { "TRUE" } else { "FALSE" }.to_owned(),
-        CellValue::Date(seconds) => {
-            let (y, mo, d, h, mi, s) = keynote::calendar(*seconds);
-            format!("{y:04}-{mo:02}-{d:02} {h:02}:{mi:02}:{s:02}")
-        }
-        CellValue::Empty | CellValue::Covered | CellValue::Unread => String::new(),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use keynote::{Cell, CellValue, Color, Fill, Frame, Table, TableStyle};
@@ -161,6 +148,8 @@ mod tests {
                 row_heights: vec![25.0],
                 ..TableStyle::default()
             },
+            name: None,
+            name_shown: None,
         };
         let html = table_html(&table, &|s| s.to_owned());
         assert!(

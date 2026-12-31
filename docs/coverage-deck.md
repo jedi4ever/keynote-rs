@@ -199,6 +199,27 @@ chart (ADR 0042). Default data and style unless stated.
   showing its equation and R squared, next to a column chart with fixed error bars of 10
   on the value axis.
 
+## P. Table extras (6 slides)
+
+No public Keynote 6+ deck has these; the reading comes from public Numbers files (ADR
+0040). Merged cells are slide 18. Numbered from 71 so other sections can fill 54-70.
+
+- **73.** `Table: name and caption shown` : 3 x 3 named "Results", Format > Table > Title
+  on, and a caption "Source: test" (Caption on).
+- **74.** `Table: number formats` : one column, one format per row: 1234.5 as a number with
+  2 places and thousands separator, 12.5 EUR, 0.125 as a percentage with 1 place, 3400000
+  scientific, 2.333 as a fraction (up to one digit), a date in a long style, 2 h 30 min as
+  a duration, 255 in base 16. Say which language and region the Mac is set to.
+- **75.** `Table: custom formats` : a custom number format with text before and after the
+  number, and a custom date format.
+- **76.** `Table: conditional highlighting` : numbers 3, 7, 9 with "greater than 5" =
+  green fill; 4 and 5 with "equal to 4" = yellow and "not equal to 4" = blue text; a
+  text cell with "contains pear".
+- **77.** `Table: controls` : a ticked and an unticked checkbox, a star rating of 3, a
+  slider at 60 (0-100), a stepper at 25 (step 5), a pop-up menu showing "Green".
+- **78.** `Table: formulas` : 2, 3, 4 and below them `=SUM(A1:A3)`; a text formula
+  `=UPPER("abc")` next to it.
+
 ## What I do with it
 
 - Run it through the comparison and send you a per-slide score.

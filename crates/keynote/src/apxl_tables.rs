@@ -1,12 +1,12 @@
 //! Tables of Keynote 4-5 (`sf:tabular-info`) and 2-3 (`sf:table-info`) XML.
 //! Facts: `docs/format/apxl-tables.md`.
 
-use crate::apxl_cell_value::{cell_value, rich_storage, span};
+use crate::apxl_cell_value::{cell_value, formula_text, rich_storage, span};
 use crate::apxl_drawables::Context;
 use crate::apxl_styled_text::styled_paragraphs;
 use crate::table::TableGrid;
 use crate::xml_tree::Element;
-use crate::{apxl_obsolete_table, Cell, CellValue, KeynoteError, Table};
+use crate::{apxl_obsolete_table, Cell, CellValue, Formula, KeynoteError, Table};
 
 /// Compact (Keynote 5) positions are `row * 256 + column`.
 const ROW_STRIDE: u64 = 256;
@@ -47,6 +47,7 @@ pub(crate) fn read_table(
         };
         let (row_span, column_span) = (span(element, "row-span"), span(element, "col-span"));
         let mut cell = Cell::spanning(cell_value(element), row_span, column_span);
+        cell.formula = formula_text(element).map(Formula::Text);
         if matches!(cell.value, CellValue::Text(_)) {
             cell.paragraphs = rich_storage(element)
                 .map(|s| crate::TextBlock::from_styled(styled_paragraphs(s, Some(context.styles))).styled)
@@ -65,6 +66,12 @@ pub(crate) fn read_table(
     }
     let mut table = table.finish();
     crate::apxl_table_style::apply(context, element, &styled, &mut table);
+    // `sf:name` / `sf:name-is-visible` on the `tabular-model`.
+    let model = element.child("tabular-model");
+    table.name = model.and_then(|m| m.attribute("name")).map(str::to_owned);
+    table.name_shown = model
+        .and_then(|m| m.attribute("name-is-visible"))
+        .map(|v| v == "true");
     Ok(Some(table))
 }
 

@@ -121,6 +121,8 @@ mod tests {
                 height: 50.0,
             }),
             style: TableStyle::default(),
+            name: None,
+            name_shown: None,
         };
         let html = crate::html_table::table_html(&table, &|s| s.to_owned());
         assert!(

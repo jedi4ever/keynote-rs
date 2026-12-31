@@ -1,5 +1,7 @@
 use iwork_core::{IworkError, Limits};
 
+use crate::Cell;
+
 /// What a table cell holds.
 #[derive(Debug, Clone, PartialEq)]
 pub enum CellValue {
@@ -21,55 +23,6 @@ pub enum CellValue {
     Duration(f64),
 }
 
-/// One cell: its value and how many rows and columns it spans (1 for an unmerged cell).
-/// For formula cells the value is the result the application stored.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Cell {
-    /// The value.
-    pub value: CellValue,
-    /// Rows spanned, at least 1.
-    pub row_span: u32,
-    /// Columns spanned, at least 1.
-    pub column_span: u32,
-    /// The cell's background (own style, else its area's, else banded rows), when known.
-    pub fill: Option<crate::Fill>,
-    /// Text properties of the cell's style (its area's, or its own), as far as read.
-    pub text_style: crate::CharStyle,
-    /// Paragraph alignment of the cell's style, when read.
-    pub alignment: Option<crate::Alignment>,
-    /// Rich text (several runs or paragraphs), in order; empty for a plain value. The
-    /// value then holds the same text, plain.
-    pub paragraphs: Vec<crate::Paragraph>,
-    /// Vertical alignment of the cell's style, when read.
-    pub vertical: Option<crate::VerticalAlign>,
-    /// Space between the cell's edges and its text, in points (left, top, right, bottom).
-    pub padding: Option<[f64; 4]>,
-}
-
-impl Cell {
-    /// An unmerged, unstyled cell holding `value`.
-    #[must_use]
-    pub fn new(value: CellValue) -> Self {
-        Self::spanning(value, 1, 1)
-    }
-
-    /// An unstyled cell holding `value`, spanning `row_span` x `column_span` cells.
-    #[must_use]
-    pub fn spanning(value: CellValue, row_span: u32, column_span: u32) -> Self {
-        Self {
-            value,
-            row_span,
-            column_span,
-            fill: None,
-            text_style: crate::CharStyle::default(),
-            alignment: None,
-            paragraphs: Vec::new(),
-            vertical: None,
-            padding: None,
-        }
-    }
-}
-
 /// A table: `rows` x `columns` cells in row-major order.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Table {
@@ -83,6 +36,10 @@ pub struct Table {
     pub frame: Option<crate::Frame>,
     /// Header areas, sizes and grid lines, as far as read.
     pub style: crate::TableStyle,
+    /// The table's name (Keynote 2-5 `sf:name`, Keynote 6+ model field 8), when stored.
+    pub name: Option<String>,
+    /// Whether the name is shown above the table; `None` when the file does not say.
+    pub name_shown: Option<bool>,
 }
 
 impl Table {
@@ -138,6 +95,8 @@ impl TableGrid {
                 cells,
                 frame: None,
                 style: crate::TableStyle::default(),
+                name: None,
+                name_shown: None,
             },
         }))
     }
@@ -153,6 +112,32 @@ impl TableGrid {
         }
         let index = row * self.table.columns + column;
         self.table.cells[index] = cell;
+        Some(())
+    }
+
+    /// Spans the cell at `row`, `column` over `row_span` x `column_span` cells; `None`, and
+    /// nothing changed, when that leaves the grid or overlaps another merged cell.
+    pub(crate) fn merge(&mut self, row: usize, column: usize, row_span: u32, column_span: u32) -> Option<()> {
+        let (rows, columns) = (
+            row.checked_add(row_span as usize)?,
+            column.checked_add(column_span as usize)?,
+        );
+        if row_span == 0 || column_span == 0 || rows > self.table.rows || columns > self.table.columns {
+            return None;
+        }
+        let overlaps = self.table.cells.iter().enumerate().any(|(index, cell)| {
+            let (r, c) = (index / self.table.columns, index % self.table.columns);
+            (cell.row_span > 1 || cell.column_span > 1)
+                && r < rows
+                && row < r + cell.row_span as usize
+                && c < columns
+                && column < c + cell.column_span as usize
+        });
+        if overlaps {
+            return None;
+        }
+        let cell = &mut self.table.cells[row * self.table.columns + column];
+        (cell.row_span, cell.column_span) = (row_span, column_span);
         Some(())
     }
 

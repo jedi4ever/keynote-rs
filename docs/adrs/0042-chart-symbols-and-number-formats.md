@@ -56,7 +56,7 @@ slides. They are Keynote's own rendering at full size and the oracle for this AD
 - Not read or drawn, for want of any sample: donut, radar, bubble and interactive chart
   kinds; logarithmic axes; axis and chart titles of Keynote 2-5; trendlines and error
   bars; Keynote 6+ symbols, formats and axes. Where Keynote 2-5 keeps their settings is
-  recorded in `docs/format/charts.md`; coverage deck section N asks for each.
+  recorded in `docs/format/charts.md`; coverage deck section O asks for each.
 
 ## Consequences
 

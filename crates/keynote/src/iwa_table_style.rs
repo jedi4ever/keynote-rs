@@ -47,7 +47,7 @@ fn first_fill(properties: &[Message<'_>], field: u32, data: &DataMap) -> Option<
 }
 
 /// The last fixed64 value of `field` as a double.
-fn double(message: &Message<'_>, field: u32) -> Option<f64> {
+pub(crate) fn double(message: &Message<'_>, field: u32) -> Option<f64> {
     message
         .fields()
         .iter()

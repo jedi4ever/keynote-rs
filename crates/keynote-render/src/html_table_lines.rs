@@ -93,6 +93,8 @@ mod tests {
                 lines,
                 ..TableStyle::default()
             },
+            name: None,
+            name_shown: None,
         }
     }
 
