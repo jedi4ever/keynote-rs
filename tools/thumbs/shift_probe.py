@@ -85,6 +85,8 @@ def main():
             dy = dy if aty < at0 * 0.9 else 0
             xs[dx * points] += 1
             ys[dy * points] += 1
+            if dx or dy:
+                print(f"moved {number} {dx * points:+.1f} {dy * points:+.1f} {at0:.1f} {atx:.1f} {aty:.1f}")
             if number in wanted and args.anaglyphs:
                 red = ours
                 overlay = Image.merge("RGB", (red, theirs, theirs))
