@@ -62,3 +62,22 @@ fn a_known_theme_picture_is_drawn_in_the_colour_keynote_shows() {
         assert_eq!(format!("{bytes:?}"), "[247.0, 246.0, 240.0]");
     }
 }
+
+/// Keynote's thumbnails show the "Gradient" background near black at the top and
+/// grey-violet at the bottom: such a picture is drawn as a top-to-bottom gradient.
+#[test]
+fn a_theme_picture_that_is_not_even_is_drawn_as_a_gradient_from_top_to_bottom() {
+    let deck = deck("black/gradient_hd");
+    let Some(Fill::Gradient { kind, stops, angle }) = &deck.slides()[0].background else {
+        panic!("{:?}", deck.slides()[0].background);
+    };
+    assert_eq!(*kind, keynote::GradientKind::Linear);
+    assert_eq!(
+        format!("{:.4}", angle.to_degrees()),
+        "-90.0000",
+        "first stop at the top"
+    );
+    let (first, last) = (stops[0], stops[stops.len() - 1]);
+    assert_eq!(format!("{:.1} {:.1}", first.0, last.0), "0.0 1.0");
+    assert!(first.1.red < 0.05 && last.1.red > 0.4, "{stops:?}");
+}

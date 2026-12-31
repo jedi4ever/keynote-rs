@@ -43,6 +43,25 @@ pub enum Fill {
     },
 }
 
+impl Fill {
+    /// This fill with every colour replaced by `paint(colour)`; a picture is left as it is.
+    #[must_use]
+    pub fn recoloured(self, paint: &dyn Fn(Color) -> Color) -> Self {
+        match self {
+            Self::Color(colour) => Self::Color(paint(colour)),
+            Self::Gradient { kind, stops, angle } => Self::Gradient {
+                kind,
+                stops: stops
+                    .into_iter()
+                    .map(|(at, colour)| (at, paint(colour)))
+                    .collect(),
+                angle,
+            },
+            picture @ Self::Image { .. } => picture,
+        }
+    }
+}
+
 /// How a picture fill is scaled (Keynote 6+ picture fill field 2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum PictureScale {

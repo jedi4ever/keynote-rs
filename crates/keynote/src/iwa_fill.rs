@@ -66,17 +66,15 @@ pub(crate) fn fill(message: &Message<'_>, data: &DataMap) -> Option<Fill> {
         if let Some(tint) = image.message(3).and_then(|c| color(&c)).map(|c| c.to_srgb()) {
             let a = tint.alpha.clamp(0.0, 1.0);
             let grey = crate::Color::new(THEME_GREY, THEME_GREY, THEME_GREY, 1.0);
-            let under = known.unwrap_or(grey);
             let mix = |over: f64, under: f64| a * over + (1.0 - a) * under;
-            return Some(Fill::Color(crate::Color::new(
-                mix(tint.red, under.red),
-                mix(tint.green, under.green),
-                mix(tint.blue, under.blue),
-                1.0,
-            )));
+            let tinted = |under: crate::Color| {
+                let (r, g, b) = (under.red, under.green, under.blue);
+                crate::Color::new(mix(tint.red, r), mix(tint.green, g), mix(tint.blue, b), 1.0)
+            };
+            return Some(known.map_or_else(|| Fill::Color(tinted(grey)), |fill| fill.recoloured(&tinted)));
         }
-        if let Some(colour) = known {
-            return Some(Fill::Color(colour));
+        if known.is_some() {
+            return known;
         }
     }
     let size = image
