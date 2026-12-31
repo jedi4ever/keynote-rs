@@ -38,8 +38,8 @@ pub(crate) fn media_html(media: &Media, url: &dyn Fn(&str) -> String, out: &mut 
         ),
         None => inner,
     };
-    let src = |entry: &Option<String>| entry.as_deref().map(|e| escape(&url(e)));
-    match (media.kind, src(&media.entry), src(&media.poster)) {
+    let src = |entry: Option<&str>| entry.map(|e| escape(&url(e)));
+    match (media.kind, src(media.playable()), src(media.poster.as_deref())) {
         (MediaKind::Image, Some(src), _) => {
             let _ = write!(out, "<img alt=\"\" loading=\"lazy\" src=\"{src}\" {inner}>");
         }

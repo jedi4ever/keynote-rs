@@ -33,6 +33,9 @@ pub struct Media {
     /// Instant Alpha: the outline of the part of the picture that shows, relative to
     /// `frame`'s top left; areas enclosed an even number of times are cut away.
     pub cutout: Option<Vec<crate::PathOp>>,
+    /// The file that holds a movie's data when [`Media::entry`] only points at it (Keynote 2-5
+    /// keep a small `QuickTime` reference movie next to the file as inserted).
+    pub source: Option<String>,
 }
 
 /// What happens when a movie reaches its end.
@@ -87,6 +90,17 @@ impl Media {
             y: frame.y + c.y,
             ..c
         }))
+    }
+
+    /// Every package entry this object needs: its entry, its poster and its source.
+    pub fn files(&self) -> impl Iterator<Item = &String> {
+        self.entry.iter().chain(&self.poster).chain(&self.source)
+    }
+
+    /// The entry a player can play: [`Media::source`] when the movie has one, else its entry.
+    #[must_use]
+    pub fn playable(&self) -> Option<&str> {
+        self.source.as_deref().or(self.entry.as_deref())
     }
 
     /// The last part of [`Media::entry`] (`pic 1.png` for `Data/pic 1.png`), when stored.

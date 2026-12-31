@@ -26,7 +26,7 @@ pub fn media_page_html(
         let own = slide.media.iter().map(|m| (m, false));
         let inherited = master.into_iter().flat_map(|m| m.media.iter()).map(|m| (m, true));
         for (media, from_master) in own.chain(inherited) {
-            let Some(entry) = media.entry.as_deref().or(media.poster.as_deref()) else {
+            let Some(entry) = media.playable().or(media.poster.as_deref()) else {
                 continue;
             };
             match items.iter_mut().find(|i| i.entry == entry) {

@@ -58,11 +58,8 @@ pub(crate) fn meta_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) ->
         .chain(inherited.iter().map(|m| (m, true)));
     let mut any = false;
     for (media, from_master) in items {
-        let entries = media
-            .entry
-            .iter()
-            .map(|e| (e, false))
-            .chain(media.poster.iter().map(|e| (e, true)));
+        let entries = media.playable().into_iter().map(|e| (e, false));
+        let entries = entries.chain(media.poster.as_deref().into_iter().map(|e| (e, true)));
         for (entry, poster) in entries {
             any = true;
             let kind = match (media.kind, poster) {

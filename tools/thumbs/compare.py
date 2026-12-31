@@ -71,7 +71,7 @@ def compare_deck(deck, args, work):
         pages.extend(printed)
     if len(pages) != slide_count:
         return {"error": f"{len(pages)} pages for {slide_count} slides"}
-    slides = {}
+    slides, soft = {}, {}
     for number, path in sorted(thumbs.items()):
         if number > len(pages):
             continue
@@ -81,6 +81,7 @@ def compare_deck(deck, args, work):
             continue
         value, ours = score(pages[number - 1], theirs)
         slides[number] = round(value, 2)
+        soft[number] = round(stats.blurred(ours, theirs), 2)
         if args.stats is not None:
             args.stats.append(stats.pair_stats(ours, theirs))
             args.shifts.append(shift.measure(ours, theirs))
@@ -90,7 +91,7 @@ def compare_deck(deck, args, work):
             pair.paste(theirs, (theirs.width + 4, 0))
             label = "".join(c if c.isalnum() or c in "-." else "_" for c in args.label_now)
             pair.resize((pair.width * 4, pair.height * 4)).save(pathlib.Path(args.pairs) / f"{label}-{number}.png")
-    return {"pages": len(pages), "thumbnails": len(thumbs), "slides": slides}
+    return {"pages": len(pages), "thumbnails": len(thumbs), "slides": slides, "blurred": soft}
 
 
 def markdown(results):
@@ -165,6 +166,10 @@ def main():
             f"ALL\tslides {len(every)}\tclose (<= {CLOSE}%) {buckets[0]}\t"
             f"partial {buckets[1]}\tdifferent (> {PARTIAL}%) {buckets[2]}"
         )
+    soft = sorted(v for r in results.values() for v in r.get("blurred", {}).values())
+    if soft:
+        steps = (0.5, 1, 1.5, 2, 3, 5)
+        print("BLURRED\tslides at or under " + ", ".join(f"{s}%: {sum(v <= s for v in soft)}" for s in steps))
     if args.stats is not None:
         print("STATS\t" + stats.summary(args.stats))
         print("TITLES\n" + shift.summary(args.shifts))

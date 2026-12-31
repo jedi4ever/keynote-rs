@@ -64,7 +64,10 @@ fn read<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Media> {
     });
     if let Some(movie) = main_movie {
         let poster = element.find("poster-image").and_then(|p| data_path(p, ids));
+        // The file as inserted: what the (reference) main movie points at.
         let entry = movie.attribute("path").map(str::to_owned);
+        let other = element.find("other-datas").and_then(|d| data_path(d, ids));
+        let source = other.filter(|s| Some(s) != entry.as_ref());
         return Some(Media {
             kind: MediaKind::Movie,
             frame,
@@ -75,6 +78,7 @@ fn read<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Media> {
             opacity: None,
             shadow: None,
             cutout: None,
+            source,
         });
     }
     // What Keynote shows: the adjusted picture (`filtered`, else `leveled`), else the original.
@@ -93,6 +97,7 @@ fn read<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Media> {
         opacity: None,
         shadow: None,
         cutout: None,
+        source: None,
     })
 }
 

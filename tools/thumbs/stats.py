@@ -25,6 +25,14 @@ def to_srgb(image):
     return ImageCms.profileToProfile(image.convert("RGB"), source, ImageCms.createProfile("sRGB"), outputMode="RGB")
 
 
+def blurred(ours, theirs):
+    """The mean difference after blurring both: edge noise (anti-aliasing, a pixel of shift,
+    JPEG softness) mostly cancels, a missing or moved or recoloured block survives."""
+    soft = ImageFilter.GaussianBlur(3)
+    diff = ImageChops.difference(ours.filter(soft), theirs.filter(soft))
+    return sum(ImageStat.Stat(diff).mean) / 3 / 255 * 100
+
+
 def pair_stats(ours, theirs):
     """Numbers describing how `ours` (already resized to `theirs`) differs."""
     blur = ImageChops.difference(ours.filter(ImageFilter.GaussianBlur(3)), theirs.filter(ImageFilter.GaussianBlur(3)))
@@ -65,4 +73,4 @@ def summary(rows):
     )
 
 
-__all__ = ["pair_stats", "summary", "to_srgb"]
+__all__ = ["blurred", "pair_stats", "summary", "to_srgb"]

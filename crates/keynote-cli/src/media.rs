@@ -44,7 +44,7 @@ pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
     let mut items = Vec::new();
     for &index in &indices {
         for media in &deck.slides()[index].media {
-            let Some(entry) = media.entry.clone() else {
+            let Some(entry) = media.playable().map(str::to_owned) else {
                 continue;
             };
             // The stored data decides: a sound sits in a picture or movie object.

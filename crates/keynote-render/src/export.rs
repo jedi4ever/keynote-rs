@@ -141,7 +141,7 @@ pub fn used_entries_for(deck: &Presentation, indices: &[usize]) -> BTreeSet<Stri
             .iter()
             .chain(master.into_iter().flat_map(|m| m.media.iter()))
         {
-            entries.extend(media.entry.iter().chain(media.poster.iter()).cloned());
+            entries.extend(media.files().cloned());
         }
         let shapes = slide
             .shapes

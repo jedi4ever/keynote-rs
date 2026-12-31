@@ -110,6 +110,7 @@ pub(crate) fn image<'a>(k1: &Keynote1<'a, '_>, element: &'a Element) -> Media {
         opacity: chain.opacity(),
         shadow: chain.shadow(),
         cutout: None,
+        source: None,
     }
 }
 
