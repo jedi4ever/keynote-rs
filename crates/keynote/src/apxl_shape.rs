@@ -158,8 +158,9 @@ fn read(context: &Context<'_, '_>, element: &Element, offset: (f64, f64)) -> Opt
         (crate::iwa_shape_path::rectangle(w, h), (w, h), "other")
     });
     let paint = crate::apxl_shape_style::paint(context, element);
-    // An unpainted box is a text box: nothing to draw.
-    if paint.fill.is_none() && paint.stroke.is_none() {
+    // An unpainted box with text is a text box: nothing to draw. Without text it is a shape
+    // that paints nothing (Keynote 6 stores the same object as a shape with no fill).
+    if paint.fill.is_none() && paint.stroke.is_none() && has_text(element) {
         return None;
     }
     Some(Shape {
@@ -171,4 +172,12 @@ fn read(context: &Context<'_, '_>, element: &Element, offset: (f64, f64)) -> Opt
         shadow: paint.shadow,
         kind,
     })
+}
+
+/// Whether the shape's own text body (`sf:text` -> `sf:text-body`) holds any text.
+fn has_text(element: &Element) -> bool {
+    element
+        .child("text")
+        .and_then(|t| t.find("text-body"))
+        .is_some_and(|body| !body.text().trim().is_empty())
 }
