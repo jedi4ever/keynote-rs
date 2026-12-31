@@ -9,6 +9,18 @@ Failed approaches, each as *tried / observed / why*. ## `sf:br` as `\n`, then sp
 - Why: newlines in character data are not paragraph breaks. Now `sf:br` maps to U+2029 and
   only U+2029 splits.
 
+## Keynote 4's stored callout outline as the reference for Keynote 5+ callouts
+
+- Tried: take the bezier Keynote 4 stores for the same callouts (`4/callout-shapes.key`) as
+  Keynote's own outline and fit the Keynote 5+ tail base (`sf:callout2-path`, path source 6)
+  to it.
+- Observed: it differs from both readers on callouts where ours and libetonyek agree (the
+  square callout's upper base point at 47.3 pt, ours and libetonyek's at 66.5), and its
+  base points on slide 5 sit symmetric about the corner centre, not about the box centre.
+- Why (inferred): Keynote 4 writes its own, older callout shape; the newer callout
+  (`callout2`) is a different definition. Keynote 5+ callouts are checked against Keynote's
+  thumbnails of dirs 6-9 instead.
+
 ## Callout tail base measured on the rounded outline
 
 - Tried: put the tail's base points the tail size each way from the crossing point measured

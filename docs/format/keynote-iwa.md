@@ -171,7 +171,7 @@ Read by `iwa_table_style.rs` and `iwa_table_strokes.rs`; checked against Keynote
 | Picture fill (fill field 3): 2 scaling (0 original size, 1 stretch, 2 tile, 3 scale to fill, 4 scale to fit), 3 colour shown when the picture is not in the file, 4 picture size, 6 data | corpus: dir 9 `shape-style.key` slide 5 (five shapes vs Keynote's thumbnail and libetonyek's `style:repeat`), dir 9 `shapes-move.key` (colour #009bfd) |
 | Drawing order: slide field 7 (and group children) back to front | renderer: thumbnails of dir 9 decks |
 | Shape (2011) field 6 = 1: a text box (Keynote's Text object); without fill and stroke it draws nothing and libetonyek draws no path for it | corpus: dir 8 `group_complex.key` ("Un petit texte ici", 248 x 127), dir 7 `macwrite.key`, dir 8 `test_alignement.key` (all 0 x 0 boxes have 6 = 1) |
-| Open: connection lines (drawable type 3009): none in the public corpus, so not read | private census (15 in 7 decks, type only) |
+| Open: connection lines (drawable type 3009): none in the public corpus, so not read; the slide reader drops a drawable of an unknown type without a trace (`iwa_slide_text.rs`) | private census (15 in 7 decks, type only); public census: slide field 7 and group children over dirs 6-9 hold only 7, 3005, 2011, 2014, 3008, 6000 (2340 / 767 / 674 / 20 / 17 / 5), and no object of type 3009 is in dirs 6-9 nor in 30 other public Keynote 6-14 decks (test fixtures of the `pykeynote` and `cupertino-files` projects) |
 
 ## Callouts
 
