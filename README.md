@@ -14,8 +14,9 @@ Keynote) without Keynote, LibreOffice or a Mac, as a Rust library and the `kn` c
 | You have | You get (today) |
 | --- | --- |
 | A Keynote 1 deck (`presentation.apxl`) | slides laid out and styled: text, bullets, shapes and lines, pictures, tables, master backgrounds, speaker notes; rendered as HTML |
-| A Keynote 2-5 / iWork '05-'09 deck (`index.apxl`) | text, notes, comments, tables, pictures and movies, shapes, charts (2D and 3D), masters and themes, builds and transitions; rendered as HTML |
-| A Keynote 6+ deck (`Index/*.iwa`) | the same (3D charts excepted), plus connection lines, Display P3 colours, slide numbers, comments with author, time and the object they are on, pictures' and shapes' accessibility descriptions (as alt text) and every stored object with decoded protobuf fields |
+| A Keynote 2-5 / iWork '05-'09 deck (`index.apxl`) | text with character effects (underline, strike-through, letter spacing, capitals, shadow, highlight) and paragraph layout (indents, tab stops, line spacing), lists with picture bullets, notes, comments, tables with rich text cells, pictures (TIFF and PDF too) and movies (played from the file that holds their data), shapes, charts (2D and 3D), masters and themes, builds and transitions; rendered as HTML |
+| A Keynote 6+ deck (`Index/*.iwa`) | the same (3D charts excepted), plus connection lines, Instant Alpha cut-outs, Display P3 colours, reflections, slide numbers, merged cells, cell formats, checkboxes and star ratings, conditional highlighting, chart symbols, number formats and a second value axis, comments with author, time and the object they are on, pictures' and shapes' accessibility descriptions (as alt text), columns and right-to-left text, and every stored object with decoded protobuf fields. Theme pictures a deck names but does not store (Keynote draws them from the app) are drawn as measured stand-in colours or gradients |
+| Any deck, with `kn info` | generation, contents, the document's language and locale, the build history (which Keynote saved it), and the show settings it stores |
 | A password-protected deck | opened with `--password` (or `KN_PASSWORD`); without it, `kn` says the deck is locked and shows the stored hint |
 
 Out of it: an HTML page per deck (folder or one file), Markdown, a print page to save as
@@ -23,7 +24,7 @@ PDF, the pictures and movies, a viewer (`kn serve`), a
 [web player](https://jedi4ever.github.io/keynote-rs/) that runs in the browser, and a
 desktop app. The [capability table](#capabilities) shows what is done and what is partial.
 
-Not yet: 3D charts in Keynote 6+; donut, radar, bubble and interactive charts, log axes,
+Not yet: Magic Move and action builds; 3D charts in Keynote 6+; donut, radar, bubble and interactive charts, log axes,
 trendlines and error bars (no sample deck); corner connection lines, hyphenation, vertical
 text, a stored right-to-left direction (right-to-left text is drawn by its letters),
 Keynote 6+ ligatures and columns of unequal widths, custom
@@ -33,7 +34,9 @@ object titles and captions, paragraph borders and backgrounds, slide numbers in 
 self-playing, links-only and looping shows as stored (present mode plays them, the reader
 knows only the default), collapsed slide groups, passwords in the web player, writing
 or editing decks,
-a native PDF writer. Several stored values are read on a guess where no public deck shows
+a native PDF writer. Theme pictures not in the file are stand-ins (a colour or gradient
+measured from Keynote's thumbnails; an unknown one stays grey), and Keynote 2-5 background
+photos come out darker than Keynote draws them. Several stored values are read on a guess where no public deck shows
 them (marked "inferred" in the [format notes](docs/format/README.md)); a
 [coverage deck](docs/coverage-deck.md) is planned to settle them. See the
 [roadmap](docs/specs/roadmap.md) and the [prior art](docs/prior-art.md). Pages and Numbers
@@ -49,10 +52,9 @@ kn version --check     # installed version, and whether a newer release exists
 kn update              # replace kn with the latest release
 ```
 
-It installs to `~/.local/bin` (`KN_INSTALL_DIR` changes that, `KN_VERSION=v0.1.0` picks a
-release) and checks the download against the release's `SHA256SUMS`. While the repository
-is private, the plain download needs the GitHub CLI logged in (`gh auth login`); the
-script then uses it. Release builds come from `.github/workflows/release.yml` on a `v*`
+It installs to `~/.local/bin` (`KN_INSTALL_DIR` changes that, `KN_VERSION=v1.0.0` picks a
+release) and checks the download against the release's `SHA256SUMS`. If the plain download
+fails and the GitHub CLI is logged in, the script uses `gh` instead. Release builds come from `.github/workflows/release.yml` on a `v*`
 tag.
 
 ## Quick start
@@ -94,25 +96,28 @@ target/release/kn dump --fields talk.key
 ## Capabilities
 
 <!-- capabilities:start -->
-45 of 53 capabilities done (✅ done, 🟡 partial; the same list as the [timelapse](docs/HISTORY.md), from [docs/history/capabilities.toml](docs/history/capabilities.toml)).
+63 of 80 capabilities done (✅ done, 🟡 partial; the same list as the [timelapse](docs/HISTORY.md), from [docs/history/capabilities.toml](docs/history/capabilities.toml)).
 
-| Read the deck | Draw the slide | Show and share | Prove and ship |
-|---|---|---|---|
-| 🟡 Keynote 1 (2003) | ✅ Geometry | ✅ HTML renderer | ✅ libetonyek gate |
-| ✅ Keynote 2-5 (XML) | ✅ Pictures | ✅ kn serve viewer | ✅ Thumbnail ruler |
-| ✅ Keynote 6+ (IWA) | ✅ Movies and audio | ✅ Present mode | ✅ Install with curl |
-| ✅ Slides and notes | ✅ Backgrounds | ✅ Slide thumbnails | ✅ kn update |
-| ✅ Skipped slides | ✅ Opacity | ✅ Grid view | ✅ Release workflow |
-| ✅ Text | 🟡 Text box layout | ✅ Media view | ✅ Library guide |
-| 🟡 Text styles | 🟡 Shape paths | ✅ Markdown view | ✅ CLI reference |
-| ✅ Lists | ✅ Fills and strokes | ✅ PDF and zip export | ✅ macOS build |
-| ✅ Tables | ✅ Groups | ✅ Single-file HTML | ✅ Browser tests |
-| ✅ Comments | ✅ Shadows | ✅ Web player | ✅ History, timelapse |
-| ✅ Masters | ✅ Font fallbacks | 🟡 Desktop app |  |
-| 🟡 Table styling | ✅ Callouts, line ends | ✅ Diff overlay |  |
-| 🟡 Charts | ✅ Drawing order | ✅ Present-mode builds |  |
-| 🟡 Builds and transitions | ✅ Font weight by name | ✅ kn media (extract) |  |
-|  | ✅ TIFF pictures |  |  |
+| Read the deck | Text and tables | Draw the slide | Show and share | Prove and ship |
+|---|---|---|---|---|
+| ✅ Keynote 1 (2003) | ✅ Text | ✅ Geometry | ✅ HTML renderer | ✅ libetonyek gate |
+| ✅ Keynote 2-5 (XML) | ✅ Text styles | ✅ Pictures | ✅ kn serve viewer | ✅ Thumbnail ruler |
+| ✅ Keynote 6+ (IWA) | ✅ Character effects | ✅ Movies and audio | ✅ Present mode | ✅ Cause triage |
+| ✅ Slides and notes | 🟡 Paragraph layout | ✅ Backgrounds | ✅ Slide thumbnails | ✅ Blurred score |
+| ✅ Skipped slides | 🟡 RTL text, columns | ✅ Opacity | ✅ Grid view | ✅ Proven differences |
+| ✅ Masters | ✅ Lists | 🟡 Shape paths | ✅ Media view | ✅ Prior-art rule |
+| ✅ Comments | 🟡 List labels, bullets | ✅ Fills and strokes | ✅ Markdown view | ✅ Mac fonts guide |
+| 🟡 Comment details | ✅ Text box layout | ✅ Groups | ✅ PDF and zip export | ✅ Install with curl |
+| 🟡 Charts | ✅ Grown text shapes | ✅ Shadows | ✅ Single-file HTML | ✅ kn update |
+| ✅ Chart details | ✅ Font fallbacks | ✅ Callouts, line ends | ✅ Web player | ✅ Release workflow |
+| 🟡 3D charts | ✅ Font weight by name | ✅ Drawing order | 🟡 Desktop app | ✅ Library guide |
+| 🟡 Builds, transitions | ✅ Tables | ✅ TIFF pictures | ✅ Diff overlay | ✅ CLI reference |
+| 🟡 Show settings | 🟡 Table styling | ✅ PDF pictures | ✅ Present-mode builds | ✅ macOS build |
+| 🟡 Password decks | ✅ Rich text in cells | ✅ Instant Alpha | ✅ kn media (extract) | ✅ Browser tests |
+| ✅ Alt text, locks | ✅ Merged cells (6+) | ✅ Display P3 colours |  | ✅ History, timelapse |
+| 🟡 Slide numbers | 🟡 Cell formats | 🟡 Reflections |  |  |
+|  | 🟡 Current tables | 🟡 Theme pictures |  |  |
+|  |  | ✅ Layout placeholders |  |  |
 <!-- capabilities:end -->
 
 ## How we know it works
@@ -159,15 +164,24 @@ target/release/kn dump --fields talk.key
 | [Text box layout](reports/text-boxes.md) | 63 | 0 | 63 of 68 files | 5 |
 <!-- parity:end -->
 
-- Rendered slides against Keynote's own thumbnails: **645 of 699** public slides close, 42
-  partial, 12 different (every deck with thumbnails; `make thumbs` writes the per-folder
-  [report](reports/thumbnails.md)); on a private set of 65 decks (14,449 slides, counts only)
-  11,851 close, 2,545 partial, 53 different. The measuring machine needs the decks' fonts:
+- Rendered slides against Keynote's own thumbnails, on three sets of decks (`make thumbs`
+  writes the per-folder [report](reports/thumbnails.md) for the public one):
+  - the public test set (286 decks, 694 slides with thumbnails): **647 of 694** close, 35
+    partial, 12 different;
+  - the maintainer's own decks (65 decks, 14,449 slides, counts only): LEAD: final private
+    thumbnail numbers (close, partial, different);
+  - 318 decks downloaded from public archives (10,504 slides, counts only, never named or
+    committed), which the renderer was not tuned on: LEAD: final downloaded thumbnail
+    numbers (close, partial, different). On the first full run they scored 47 % close
+    against 87 % on the maintainer's decks, so expect the second number on decks unlike
+    his; the faults found there were fixed one cause at a time.
+
+  The measuring machine needs the decks' fonts:
   [measuring with the Mac fonts](docs/measuring-fonts.md).
 - The `kn serve` viewer in a real headless Chrome (`make e2e`, [ADR 0019](docs/adrs/0019-browser-end-to-end-tests.md)):
   navigation, slide fit, the scroll-tracked info pane, the Markdown view and the thumbnail
   and diff overlays; `make check` runs the same tests and skips them without Chrome.
-- How these numbers grew over the first day: [docs/HISTORY.md](docs/HISTORY.md). Where
+- How these numbers grew over the two days to 1.0.0: [docs/HISTORY.md](docs/HISTORY.md). Where
   libetonyek is wrong (and where we are), with the evidence:
   [upstream issues](docs/learnings/upstream-issues.md) (notes only; nothing is filed).
 

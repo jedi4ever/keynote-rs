@@ -1,13 +1,13 @@
-"""Render docs/media/timelapse.{mp4,gif,png}: the capability checklist going green over the day.
+"""Render docs/media/timelapse.{mp4,gif,png}: the capability checklist going green over the days.
 
 Usage: uv run --with matplotlib tools/history/timelapse.py [OUT_DIR]   (default docs/media)
 
-One frame per minute of project time from 30 Dec 07:10 to just after the last step in
-docs/history (20 frames a second, so a second of video is 20 project minutes), then the final
-board held and a title banner. Frames go to a temporary directory under $TMPDIR, deleted
-afterwards; the system ffmpeg encodes the MP4 (H.264) and the GIF.
+One frame per STEP of project time from just before the first commit to the end of the span
+in docs/history/measurements.toml (20 frames a second), faster through quiet stretches and
+the night, then the final board held and a title banner. Frames go to a temporary directory
+under $TMPDIR, deleted afterwards; the system ffmpeg encodes the MP4 (H.264) and the GIF.
 Data: docs/history/capabilities.toml, captions.toml and measurements.toml. Public data and
-the aggregate private counts of docs/HISTORY.md only.
+the aggregate private and downloaded-deck counts of docs/HISTORY.md only.
 """
 
 import os
@@ -23,38 +23,56 @@ import matplotlib as mpl
 mpl.use("agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from capabilities import CAPTIONS, COLUMNS, DONE  # noqa: E402
-from data import PRIVATE, t  # noqa: E402
+from data import COUNTS, DECK_SETS, END, NIGHT, t  # noqa: E402
 from timelapse_draw import frame, state_at  # noqa: E402
 
-FPS, STEP = 20, timedelta(minutes=1)
+FPS = 20
+STEP, QUIET_STEP, NIGHT_STEP = timedelta(minutes=2), timedelta(minutes=8), timedelta(minutes=20)
 FIRST = t(min(at for at, _ in CAPTIONS))  # the first commit
-# The last step, caption or measurement in docs/history decides where the video ends.
-LAST = max(t(at) for _, items in COLUMNS for _, steps in items for at, _ in steps)
-LAST = max(LAST, t(PRIVATE["at"]), *(t(at) for at, _ in CAPTIONS))
-START, END = FIRST - timedelta(minutes=9), LAST + timedelta(minutes=8)
+# Every moment something changes on the board: steps, captions, measurements.
+EVENTS = sorted(
+    {t(at) for _, items in COLUMNS for _, steps in items for at, _ in steps}
+    | {t(at) for at, _ in CAPTIONS}
+    | {t(at) for points in COUNTS.values() for at, _, _ in points}
+    | {t(at) for _, _, points, _ in DECK_SETS for at, _ in points}
+)
+LAST = max(END, EVENTS[-1])
+START = FIRST - timedelta(minutes=9)
 HOLD_S, TITLE_S = 1.5, 5.0
 FFMPEG = shutil.which("ffmpeg") or "/usr/bin/ffmpeg"
+
+
+def step_after(now):
+    """Slow near a change on the board, fast through quiet stretches and the night."""
+    if NIGHT[0] <= now < NIGHT[1]:
+        return NIGHT_STEP
+    upcoming = [e for e in EVENTS if e > now]
+    recent = [e for e in EVENTS if e <= now]
+    near = (upcoming and upcoming[0] - now <= timedelta(minutes=20)) or (
+        recent and now - recent[-1] <= timedelta(minutes=12)
+    )
+    return STEP if near else QUIET_STEP
 
 
 def moments():
     """(time, overlay, copies) for every rendered frame, in order."""
     now = START
-    while now <= END:
+    while now <= LAST:
         yield now, None, 1
-        now += STEP
-    yield END, None, int(HOLD_S * FPS)
-    tiles = [state_at(steps, END)[0] for _, items in COLUMNS for _, steps in items]
-    minutes = round((LAST - FIRST).total_seconds() / 60)
-    span = f"{FIRST:%d %b %H:%M} → {LAST:%H:%M} UTC"
+        now += step_after(now)
+    yield LAST, None, int(HOLD_S * FPS)
+    tiles = [state_at(steps, LAST)[0] for _, items in COLUMNS for _, steps in items]
+    days = (LAST.date() - FIRST.date()).days + 1
+    span = f"{FIRST:%d %b %H:%M} → {LAST:%d %b %H:%M} UTC"
     sub = f"{span} · {tiles.count(DONE)} of {len(tiles)} capabilities green"
-    yield END, (f"keynote-rs: {minutes // 60} h {minutes % 60:02d} min", sub), int(TITLE_S * FPS)
+    yield LAST, (f"keynote-rs in {days} days", sub), int(TITLE_S * FPS)
 
 
 def render(frames: Path) -> int:
     fig = plt.figure(figsize=(12.8, 7.2), dpi=100, facecolor="#ffffff")
     n = 0
     for now, overlay, copies in moments():
-        frame(fig, now, (START, END), overlay)
+        frame(fig, now, (START, LAST), overlay)
         first = frames / f"{n:05d}.png"
         fig.savefig(first, facecolor="#ffffff")
         for k in range(1, copies):

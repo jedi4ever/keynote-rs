@@ -9,7 +9,7 @@ title = "Read the deck"
 
 [[group.capability]]
 name = "Keynote 1 (2003)"
-steps = [{ at = "2026-12-30 07:26", state = "partial" }]  # no styles, no plug-in tables
+steps = [{ at = "2026-12-30 07:26", state = "partial" }, { at = "2026-12-31 07:18", state = "done" }]
 
 [[group.capability]]
 name = "Keynote 2-5 (XML)"
@@ -28,26 +28,6 @@ name = "Skipped slides"
 steps = [{ at = "2026-12-30 11:46", state = "done" }]
 
 [[group.capability]]
-name = "Text"
-steps = [{ at = "2026-12-30 07:51", state = "done" }]
-
-[[group.capability]]
-name = "Text styles"
-steps = [{ at = "2026-12-30 09:51", state = "partial" }]  # Keynote 1 styles not read
-
-[[group.capability]]
-name = "Lists"
-steps = [{ at = "2026-12-30 13:01", state = "partial" }, { at = "2026-12-30 15:21", state = "done" }]
-
-[[group.capability]]
-name = "Tables"
-steps = [{ at = "2026-12-30 08:20", state = "done" }]
-
-[[group.capability]]
-name = "Comments"
-steps = [{ at = "2026-12-30 08:29", state = "done" }]
-
-[[group.capability]]
 name = "Masters"
 steps = [
   { at = "2026-12-30 08:38", state = "partial" },
@@ -55,16 +35,119 @@ steps = [
 ]
 
 [[group.capability]]
-name = "Table styling"
-steps = [{ at = "2026-12-30 21:25", state = "partial" }]
+name = "Comments"
+steps = [{ at = "2026-12-30 08:29", state = "done" }]
+
+[[group.capability]]
+name = "Comment details"
+steps = [{ at = "2026-12-31 14:27", state = "partial" }]  # replies, resolved state: no sample
 
 [[group.capability]]
 name = "Charts"
-steps = [{ at = "2026-12-30 20:20", state = "partial" }]
+steps = [{ at = "2026-12-30 20:20", state = "partial" }]  # donut, radar, bubble: no sample
 
 [[group.capability]]
-name = "Builds and transitions"
-steps = [{ at = "2026-12-30 20:24", state = "partial" }]
+name = "Chart details"
+steps = [{ at = "2026-12-31 13:16", state = "done" }]
+
+[[group.capability]]
+name = "3D charts"
+steps = [{ at = "2026-12-31 08:23", state = "partial" }]  # Keynote 2-5 only
+
+[[group.capability]]
+name = "Builds, transitions"
+steps = [{ at = "2026-12-30 20:24", state = "partial" }, { at = "2026-12-31 08:12", state = "partial" }]
+
+[[group.capability]]
+name = "Show settings"
+steps = [{ at = "2026-12-31 14:28", state = "partial" }]  # only Keynote's defaults decoded
+
+[[group.capability]]
+name = "Password decks"
+steps = [{ at = "2026-12-31 14:28", state = "partial" }]  # not in the web player
+
+[[group.capability]]
+name = "Alt text, locks"
+steps = [{ at = "2026-12-31 13:15", state = "done" }]
+
+[[group.capability]]
+name = "Slide numbers"
+steps = [{ at = "2026-12-31 13:15", state = "partial" }]  # Keynote 6+ only
+
+[[group]]
+title = "Text and tables"
+
+[[group.capability]]
+name = "Text"
+steps = [{ at = "2026-12-30 07:51", state = "done" }]
+
+[[group.capability]]
+name = "Text styles"
+steps = [{ at = "2026-12-30 09:51", state = "partial" }, { at = "2026-12-31 07:18", state = "done" }]
+
+[[group.capability]]
+name = "Character effects"
+steps = [{ at = "2026-12-31 11:32", state = "done" }]
+
+[[group.capability]]
+name = "Paragraph layout"
+steps = [{ at = "2026-12-31 11:37", state = "partial" }]  # hyphenation not read
+
+[[group.capability]]
+name = "RTL text, columns"
+steps = [{ at = "2026-12-31 14:33", state = "partial" }]  # stored direction, vertical text open
+
+[[group.capability]]
+name = "Lists"
+steps = [{ at = "2026-12-30 13:01", state = "partial" }, { at = "2026-12-30 15:21", state = "done" }]
+
+[[group.capability]]
+name = "List labels, bullets"
+steps = [{ at = "2026-12-31 20:55", state = "partial" }]  # label geometry field not read
+
+[[group.capability]]
+name = "Text box layout"
+steps = [
+  { at = "2026-12-30 13:50", state = "partial" },
+  { at = "2026-12-31 11:30", state = "partial" },
+  { at = "2026-12-31 14:33", state = "done" },
+]
+
+[[group.capability]]
+name = "Grown text shapes"
+steps = [{ at = "2026-12-31 20:47", state = "done" }]
+
+[[group.capability]]
+name = "Font fallbacks"
+steps = [{ at = "2026-12-30 14:59", state = "done" }, { at = "2026-12-31 20:47", state = "done" }]
+
+[[group.capability]]
+name = "Font weight by name"
+steps = [{ at = "2026-12-30 21:24", state = "done" }]
+
+[[group.capability]]
+name = "Tables"
+steps = [{ at = "2026-12-30 08:20", state = "done" }]
+
+[[group.capability]]
+name = "Table styling"
+steps = [{ at = "2026-12-30 21:25", state = "partial" }, { at = "2026-12-31 20:52", state = "partial" }]
+
+[[group.capability]]
+name = "Rich text in cells"
+steps = [{ at = "2026-12-31 07:36", state = "done" }]
+
+[[group.capability]]
+name = "Merged cells (6+)"
+steps = [{ at = "2026-12-31 13:20", state = "done" }]
+
+[[group.capability]]
+name = "Cell formats"
+steps = [{ at = "2026-12-31 13:20", state = "partial" }]  # custom formats, formula text open
+
+[[group.capability]]
+name = "Current tables"
+steps = [{ at = "2026-12-31 20:52", state = "partial" }]  # formats in old-form cells open
 
 [[group]]
 title = "Draw the slide"
@@ -79,7 +162,11 @@ steps = [{ at = "2026-12-30 11:00", state = "done" }]
 
 [[group.capability]]
 name = "Movies and audio"
-steps = [{ at = "2026-12-30 11:00", state = "partial" }, { at = "2026-12-30 12:13", state = "done" }]
+steps = [
+  { at = "2026-12-30 11:00", state = "partial" },
+  { at = "2026-12-30 12:13", state = "done" },
+  { at = "2026-12-31 09:41", state = "done" },  # Keynote 2-5 movies play their real file
+]
 
 [[group.capability]]
 name = "Backgrounds"
@@ -90,12 +177,8 @@ name = "Opacity"
 steps = [{ at = "2026-12-30 13:31", state = "done" }]
 
 [[group.capability]]
-name = "Text box layout"
-steps = [{ at = "2026-12-30 13:50", state = "partial" }]  # Keynote 2-5 boxes still open
-
-[[group.capability]]
 name = "Shape paths"
-steps = [{ at = "2026-12-30 14:15", state = "partial" }]  # callouts, connection lines open
+steps = [{ at = "2026-12-30 14:15", state = "partial" }, { at = "2026-12-31 08:38", state = "partial" }]  # corner lines open
 
 [[group.capability]]
 name = "Fills and strokes"
@@ -110,10 +193,6 @@ name = "Shadows"
 steps = [{ at = "2026-12-30 16:33", state = "done" }]
 
 [[group.capability]]
-name = "Font fallbacks"
-steps = [{ at = "2026-12-30 14:59", state = "done" }]
-
-[[group.capability]]
 name = "Callouts, line ends"
 steps = [{ at = "2026-12-30 20:20", state = "done" }]
 
@@ -122,12 +201,36 @@ name = "Drawing order"
 steps = [{ at = "2026-12-30 14:41", state = "partial" }, { at = "2026-12-30 21:27", state = "done" }]
 
 [[group.capability]]
-name = "Font weight by name"
-steps = [{ at = "2026-12-30 21:24", state = "done" }]
-
-[[group.capability]]
 name = "TIFF pictures"
 steps = [{ at = "2026-12-30 22:12", state = "done" }]
+
+[[group.capability]]
+name = "PDF pictures"
+steps = [
+  { at = "2026-12-31 05:47", state = "partial" },  # native builds only
+  { at = "2026-12-31 06:32", state = "done" },
+  { at = "2026-12-31 20:47", state = "done" },  # art boxes
+]
+
+[[group.capability]]
+name = "Instant Alpha"
+steps = [{ at = "2026-12-31 05:32", state = "done" }]
+
+[[group.capability]]
+name = "Display P3 colours"
+steps = [{ at = "2026-12-30 23:54", state = "partial" }, { at = "2026-12-31 08:17", state = "done" }]
+
+[[group.capability]]
+name = "Reflections"
+steps = [{ at = "2026-12-31 13:15", state = "partial" }, { at = "2026-12-31 17:55", state = "partial" }]  # fade inferred
+
+[[group.capability]]
+name = "Theme pictures"
+steps = [{ at = "2026-12-31 17:41", state = "partial" }, { at = "2026-12-31 18:50", state = "partial" }]  # stand-ins only
+
+[[group.capability]]
+name = "Layout placeholders"
+steps = [{ at = "2026-12-31 20:47", state = "done" }]
 
 [[group]]
 title = "Show and share"
@@ -198,6 +301,26 @@ steps = [{ at = "2026-12-30 07:26", state = "done" }]
 [[group.capability]]
 name = "Thumbnail ruler"
 steps = [{ at = "2026-12-30 12:02", state = "partial" }, { at = "2026-12-30 12:17", state = "done" }]
+
+[[group.capability]]
+name = "Cause triage"
+steps = [{ at = "2026-12-30 23:15", state = "done" }]
+
+[[group.capability]]
+name = "Blurred score"
+steps = [{ at = "2026-12-31 09:41", state = "done" }]
+
+[[group.capability]]
+name = "Proven differences"
+steps = [{ at = "2026-12-31 09:29", state = "done" }]
+
+[[group.capability]]
+name = "Prior-art rule"
+steps = [{ at = "2026-12-31 09:24", state = "done" }]
+
+[[group.capability]]
+name = "Mac fonts guide"
+steps = [{ at = "2026-12-31 09:24", state = "done" }]
 
 [[group.capability]]
 name = "Install with curl"

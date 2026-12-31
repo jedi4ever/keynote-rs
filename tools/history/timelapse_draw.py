@@ -8,8 +8,9 @@ from datetime import datetime, timedelta
 
 import matplotlib as mpl
 from capabilities import CAPTIONS, COLUMNS, DONE, PARTIAL
-from data import COUNTS, JUMPS, LIBETONYEK, PRIVATE, PRIVATE_POINTS, THUMBNAILS, t
+from data import COUNTS, DECK_SETS, JUMPS, LIBETONYEK, NIGHT, THUMBNAILS, t
 from matplotlib.patches import Rectangle
+from timeaxis import x
 
 mpl.rcParams["font.family"] = ["Liberation Sans", "DejaVu Sans"]
 NARROW = ["Liberation Sans Narrow", "DejaVu Sans"]
@@ -18,13 +19,17 @@ FILL = {None: "#e9ecef", PARTIAL: "#e69f00", DONE: "#009e73"}
 TEXT = {None: "#5c636a", PARTIAL: "#2b1d00", DONE: "#ffffff"}
 GLYPH = {None: "○", PARTIAL: "◐", DONE: "✓"}
 FLASH = timedelta(minutes=12)
-COL_X, COL_W, COL_GAP, TILE_Y = 24, 178, 8, 148
+COL_X, COL_GAP, TILE_Y, TILES_END = 24, 6, 142, 656
+PANEL_X, PANEL_W = 826, 430
+COL_W = (PANEL_X - 22 - COL_X - COL_GAP * (len(COLUMNS) - 1)) / len(COLUMNS)
 # Tiles shrink so the longest column still ends above the legend.
-TILE_PITCH = min(45.0, 508 / max(len(items) for _, items in COLUMNS))
-TILE_H = TILE_PITCH - 6
-PANEL_X, PANEL_W = 800, 456
-# libetonyek facts in the order they were first measured.
+TILE_PITCH = min(45.0, (TILES_END - TILE_Y) / max(len(items) for _, items in COLUMNS))
+TILE_H = TILE_PITCH - 5
+LABEL_PT = min(15.5, TILE_H * 0.62)
+# libetonyek facts in the order they were first measured, in two columns.
 FACTS = sorted(LIBETONYEK, key=lambda s: t(s[2][0][0]))
+FACT_ROWS = (len(FACTS) + 1) // 2
+FACT_W = (PANEL_W - 16) / 2
 
 
 def state_at(steps: list[tuple[str, str]], now: datetime) -> tuple[str | None, datetime | None]:
@@ -39,44 +44,47 @@ def text(ax, x, y, s, size, **kw):
 
 
 def fit(ax, label, xy, width, size, **kw):
-    """A label shrunk (down to 14 pt) until it fits `width` px."""
+    """A label shrunk (down to `smallest=` pt, default 10) until it fits `width` px."""
+    smallest = kw.pop("smallest", 10.0)
     renderer = ax.figure.canvas.get_renderer()
     item = text(ax, *xy, label, size, **kw)
-    while size > 14 and item.get_window_extent(renderer).width > width:
+    while size > smallest and item.get_window_extent(renderer).width > width:
         size -= 0.5
         item.set_fontsize(size)
     return item
 
 
 def tile(ax, xy, label, step, now):
-    (x, y), (state, since) = xy, step
-    ax.add_patch(Rectangle((x, y), COL_W, TILE_H, facecolor=FILL[state], edgecolor="none"))
+    (x0, y), (state, since) = xy, step
+    ax.add_patch(Rectangle((x0, y), COL_W, TILE_H, facecolor=FILL[state], edgecolor="none"))
     if since is not None and now - since < FLASH:
         fade = 1 - (now - since) / FLASH
         glow = "#56b4e9" if state == DONE else "#f0e442"
         ax.add_patch(
-            Rectangle((x - 2, y - 2), COL_W + 4, TILE_H + 4, fill=False, edgecolor=glow, linewidth=1 + 5 * fade)
+            Rectangle((x0 - 2, y - 2), COL_W + 4, TILE_H + 4, fill=False, edgecolor=glow, linewidth=1 + 4 * fade)
         )
-        ax.add_patch(Rectangle((x, y), COL_W, TILE_H, facecolor="#ffffff", alpha=0.45 * fade, edgecolor="none"))
-    text(ax, x + 7, y + TILE_H / 2, GLYPH[state], 15, color=TEXT[state], fontfamily="DejaVu Sans", fontweight="bold")
-    fit(ax, label, (x + 28, y + TILE_H / 2 + 1), COL_W - 32, 15.5, color=TEXT[state], fontfamily=NARROW)
+        ax.add_patch(Rectangle((x0, y), COL_W, TILE_H, facecolor="#ffffff", alpha=0.45 * fade, edgecolor="none"))
+    glyph_kw = {"color": TEXT[state], "fontfamily": "DejaVu Sans", "fontweight": "bold"}
+    text(ax, x0 + 5, y + TILE_H / 2, GLYPH[state], LABEL_PT - 1, **glyph_kw)
+    width = COL_W - LABEL_PT * 1.6 - 4
+    fit(ax, label, (x0 + LABEL_PT * 1.6, y + TILE_H / 2 + 1), width, LABEL_PT, color=TEXT[state], fontfamily=NARROW)
 
 
 def legend(ax):
-    x = COL_X
+    x0 = COL_X
     for state, name in ((None, "not started"), (PARTIAL, "partial"), (DONE, "done")):
-        ax.add_patch(Rectangle((x, 668), 26, 24, facecolor=FILL[state], edgecolor="none"))
-        text(ax, x + 5, 680, GLYPH[state], 14, color=TEXT[state], fontfamily="DejaVu Sans", fontweight="bold")
-        item = text(ax, x + 32, 681, name, 15, color=MUTED)
-        x += 32 + item.get_window_extent(ax.figure.canvas.get_renderer()).width + 22
+        ax.add_patch(Rectangle((x0, 672), 24, 22, facecolor=FILL[state], edgecolor="none"))
+        text(ax, x0 + 5, 683, GLYPH[state], 13, color=TEXT[state], fontfamily="DejaVu Sans", fontweight="bold")
+        item = text(ax, x0 + 30, 684, name, 14, color=MUTED)
+        x0 += 30 + item.get_window_extent(ax.figure.canvas.get_renderer()).width + 20
 
 
 def checklist(ax, now):
     for i, (title, items) in enumerate(COLUMNS):
-        x = COL_X + i * (COL_W + COL_GAP)
-        text(ax, x, 126, title, 16, fontweight="bold")
+        x0 = COL_X + i * (COL_W + COL_GAP)
+        fit(ax, title, (x0, 126), COL_W, 15, smallest=11, fontweight="bold")
         for j, (label, steps) in enumerate(items):
-            tile(ax, (x, TILE_Y + j * TILE_PITCH), label, state_at(steps, now), now)
+            tile(ax, (x0, TILE_Y + j * TILE_PITCH), label, state_at(steps, now), now)
 
 
 def count_at(name, now):
@@ -84,62 +92,69 @@ def count_at(name, now):
     return seen[-1] if seen else None
 
 
-def bar(ax, y, value, height=8):
-    ax.add_patch(Rectangle((PANEL_X, y), PANEL_W, height, facecolor="#f1f3f5", edgecolor="none"))
+def bar(ax, xy, width, value, height):
+    ax.add_patch(Rectangle(xy, width, height, facecolor="#f1f3f5", edgecolor="none"))
     if value is not None:
-        ax.add_patch(Rectangle((PANEL_X, y), PANEL_W * value / 100, height, facecolor=BAR, edgecolor="none"))
+        ax.add_patch(Rectangle(xy, width * value / 100, height, facecolor=BAR, edgecolor="none"))
 
 
 def facts(ax, now):
-    text(ax, PANEL_X, 126, "Same as libetonyek (public files)", 16, fontweight="bold")
+    text(ax, PANEL_X, 126, "Same as libetonyek (public files)", 15, fontweight="bold")
     for k, (name, _, _, _) in enumerate(FACTS):
-        y, seen = 150 + k * 26, count_at(name, now)
+        x0 = PANEL_X + (k // FACT_ROWS) * (FACT_W + 16)
+        y, seen = 150 + (k % FACT_ROWS) * 22, count_at(name, now)
         colour = INK if seen else FAINT
-        text(ax, PANEL_X, y, name, 15, color=colour, fontfamily=NARROW)
+        fit(ax, name, (x0, y), FACT_W - 62, 12.5, color=colour, fontfamily=NARROW)
         value = f"{seen[0]}/{seen[1]}" if seen else "not yet"
-        text(ax, PANEL_X + PANEL_W, y, value, 15, color=colour, ha="right", fontweight="bold" if seen else "normal")
-        bar(ax, y + 11, seen[0] / seen[1] * 100 if seen else None, height=3)
+        weight = "bold" if seen else "normal"
+        text(ax, x0 + FACT_W, y, value, 12.5, color=colour, ha="right", fontweight=weight, fontfamily=NARROW)
+        bar(ax, (x0, y + 9), FACT_W, seen[0] / seen[1] * 100 if seen else None, 2.5)
 
 
 def gauge(ax, y, label, sub, seen):
-    text(ax, PANEL_X, y, label, 15, color=INK if seen else FAINT, fontfamily=NARROW)
-    bar(ax, y + 12, seen[0] / seen[1] * 100 if seen else None, height=22)
+    text(ax, PANEL_X, y, label, 14, color=INK if seen else FAINT, fontfamily=NARROW)
+    bar(ax, (PANEL_X, y + 11), PANEL_W, seen[0] / seen[1] * 100 if seen else None, 20)
     if seen:
-        text(ax, PANEL_X + 7, y + 23, sub, 14, color="#ffffff", fontfamily=NARROW)
-        text(ax, PANEL_X + PANEL_W, y, f"{seen[0]:,} of {seen[1]:,} close", 15, ha="right", fontweight="bold")
+        text(ax, PANEL_X + 6, y + 21, sub, 13, color="#ffffff", fontfamily=NARROW)
+        text(ax, PANEL_X + PANEL_W, y, f"{seen[0]:,} of {seen[1]:,} close", 14, ha="right", fontweight="bold")
     else:
-        text(ax, PANEL_X + 7, y + 23, f"{sub}: not yet", 14, color=FAINT, fontfamily=NARROW)
+        text(ax, PANEL_X + 6, y + 21, f"{sub}: not yet", 13, color=FAINT, fontfamily=NARROW)
 
 
 def thumbnails(ax, now):
-    text(ax, PANEL_X, 466, "Close to Keynote's own thumbnails", 16, fontweight="bold")
-    gauge(ax, 496, "Public test set", "689 slides", count_at(THUMBNAILS[0][0], now))
-    jump = JUMPS[0]
-    seen = None
+    top = 150 + FACT_ROWS * 22 + 6
+    text(ax, PANEL_X, top, "Close to Keynote's own thumbnails", 15, fontweight="bold")
+    seen = count_at(THUMBNAILS[0][0], now)
+    gauge(ax, top + 26, "Public test set", f"{seen[1] if seen else 689} slides", seen)
+    jump, seen = JUMPS[0], None
     if now >= t(jump["at"]):  # measured before and after the fix: slide from one to the other
         k = min(1.0, (now - t(jump["at"])) / timedelta(minutes=8))
         seen = (round(jump["before"] + (jump["after"] - jump["before"]) * k), jump["of"])
-    gauge(ax, 556, "One private deck (Display P3 fix)", "85 slides", seen)
-    seen = [close for when, close in PRIVATE_POINTS if t(when) <= now]
-    done = (seen[-1], PRIVATE["slides"]) if seen else None
-    gauge(ax, 616, f"Private set ({PRIVATE['decks']} decks)", f"{PRIVATE['slides']:,} slides", done)
+    gauge(ax, top + 76, "One private deck (Display P3 fix)", "85 slides", seen)
+    for i, (name, latest, points, _) in enumerate(DECK_SETS):
+        closes = [close for when, close in points if t(when) <= now]
+        done = (closes[-1], latest["slides"]) if closes else None
+        gauge(ax, top + 126 + 50 * i, name, f"{latest['slides']:,} slides", done)
 
 
 def header(ax, now, start, end):
     text(ax, 24, 30, now.strftime("%a %d %b, UTC"), 15, color=MUTED)
     text(ax, 24, 72, now.strftime("%H:%M"), 42, fontweight="bold")
     seen = [(s, c) for s, c in CAPTIONS if t(s) <= now]
-    if seen:
+    if NIGHT[0] <= now < NIGHT[1]:
+        text(ax, 220, 30, f"night, {NIGHT[0]:%H:%M}-{NIGHT[1]:%H:%M}", 15, color=MUTED)
+        text(ax, 220, 70, "no commits overnight", 24, color=MUTED)
+    elif seen:
         when, caption = seen[-1]
-        text(ax, 220, 30, f"latest commit, {when[6:]}", 15, color=MUTED)
-        fit(ax, caption, (220, 70), 800, 24)
+        text(ax, 220, 30, f"latest commit, {t(when):%a} {when[6:]}", 15, color=MUTED)
+        fit(ax, caption, (220, 70), 800, 24, smallest=14)
     else:
         text(ax, 220, 70, "an empty repository", 24, color=MUTED)
     tiles = [state_at(steps, now)[0] for _, items in COLUMNS for _, steps in items]
     text(ax, 1256, 30, "capabilities", 15, color=MUTED, ha="right")
     text(ax, 1256, 70, f"{tiles.count(DONE)} of {len(tiles)} green", 24, ha="right", fontweight="bold")
-    span = (end - start).total_seconds()
-    pos = 1232 * min(1.0, (now - start).total_seconds() / span)
+    span = x(end) - x(start)  # the night is narrow here too
+    pos = 1232 * min(1.0, max(0.0, x(now) - x(start)) / span)
     ax.add_patch(Rectangle((24, 98), 1232, 6, facecolor="#e9ecef", edgecolor="none"))
     ax.add_patch(Rectangle((24, 98), pos, 6, facecolor=BAR, edgecolor="none"))
 
