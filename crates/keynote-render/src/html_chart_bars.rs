@@ -5,8 +5,8 @@ use std::fmt::Write;
 
 use keynote::{Chart, ChartKind};
 
+use crate::chart_format::format_value;
 use crate::chart_plot::Plot;
-use crate::chart_scale::number_label;
 use crate::chart_svg::{font_size, Anchor, Svg};
 use crate::html_chart_paint::stroke_attributes;
 
@@ -119,7 +119,13 @@ pub(crate) fn bars(chart: &Chart, plot: &Plot, svg: &mut Svg<'_>, picked: &[usiz
                     (x + w / 2.0, to_px - 4.0)
                 };
                 let anchor = if horizontal { Anchor::Start } else { Anchor::Middle };
-                svg.label(lx, ly, anchor, style, &number_label(value));
+                svg.label(
+                    lx,
+                    ly,
+                    anchor,
+                    style,
+                    &format_value(value, series.label_format.as_ref()),
+                );
             }
         }
     }

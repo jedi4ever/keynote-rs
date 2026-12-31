@@ -7,8 +7,9 @@ use std::fmt::Write;
 
 use keynote::{Chart, ChartKind, Fill, Stroke};
 
+use crate::chart_format::format_value;
 use crate::chart_plot::Plot;
-use crate::chart_scale::{number_label, Scale};
+use crate::chart_scale::Scale;
 use crate::chart_svg::{Anchor, Svg};
 use crate::html_chart_paint::stroke_attributes;
 
@@ -78,12 +79,15 @@ pub(crate) fn series_line(chart: &Chart, plot: &Plot, svg: &mut Svg<'_>, i: usiz
             stroke_attributes(stroke.as_ref())
         );
     }
-    if series.value_labels {
-        for (value, x) in series.values.iter().zip(xs) {
-            if let Some(v) = value {
-                let y = plot.y(*v, series.second_axis) - 10.0;
-                svg.label(*x, y, Anchor::Middle, &chart.style.labels, &number_label(*v));
-            }
+    for (value, x) in series.values.iter().zip(xs) {
+        let Some(v) = value else { continue };
+        let y = plot.y(*v, series.second_axis);
+        if let Some(symbol) = &series.symbol {
+            crate::chart_symbol::on_value(svg, symbol, (*x, y));
+        }
+        if series.value_labels {
+            let text = format_value(*v, series.label_format.as_ref());
+            svg.label(*x, y - 10.0, Anchor::Middle, &chart.style.labels, &text);
         }
     }
 }
@@ -135,7 +139,9 @@ pub(crate) fn scatter(chart: &Chart, plot: &Plot, svg: &mut Svg<'_>) {
         let fill = svg.paint(series.fill.as_ref());
         let stroke = stroke_attributes(line_of(series).as_ref());
         for (x, y) in series.x_values.iter().zip(&series.values) {
-            if let (Some(x), Some(y)) = (x, y) {
+            if let (Some(x), Some(y), Some(symbol)) = (x, y, &series.symbol) {
+                crate::chart_symbol::on_value(svg, symbol, (plot.x(*x, &x_scale), plot.y(*y, false)));
+            } else if let (Some(x), Some(y)) = (x, y) {
                 let _ = write!(
                     svg.body,
                     "<circle cx=\"{:.2}\" cy=\"{:.2}\" r=\"{POINT_RADIUS}\" fill=\"{fill}\"{stroke}/>",

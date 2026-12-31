@@ -72,6 +72,10 @@ pub struct ChartSeries {
     pub second_axis: bool,
     /// Value labels are shown on the bars, points or wedges.
     pub value_labels: bool,
+    /// The symbol on each value (line, area and scatter series), when shown.
+    pub symbol: Option<crate::ChartSymbol>,
+    /// Number format of the value labels (pie charts: of the shares when in percent).
+    pub label_format: Option<crate::NumberFormat>,
     /// 3D charts: the colour of the series' material (its texture picture's mean colour
     /// times the diffuse colour), when the picture is known.
     pub material: Option<crate::Color>,
@@ -90,6 +94,10 @@ pub struct ValueAxis {
     pub title: Option<String>,
     /// A second value axis on the right (series with `second_axis`).
     pub two_axes: bool,
+    /// Number format of the axis labels, when stored.
+    pub format: Option<crate::NumberFormat>,
+    /// Number format of the second axis' labels, when stored.
+    pub second_format: Option<crate::NumberFormat>,
 }
 
 /// Lines, gaps and text of a chart.
@@ -167,7 +175,8 @@ pub(crate) fn grid_series(
     let series = if kind == ChartKind::Scatter {
         (0..names.len() / 2)
             .map(|pair| ChartSeries {
-                name: names[pair * 2].clone(),
+                // Keynote names pair k after name k (its picture of dir 5 slide 17).
+                name: names[pair].clone(),
                 x_values: line(pair * 2),
                 values: line(pair * 2 + 1),
                 ..ChartSeries::default()

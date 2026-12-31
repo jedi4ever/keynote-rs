@@ -39,6 +39,15 @@ impl Scale {
         Self { min, max, steps }
     }
 
+    /// From `low` (0 unless below) to exactly `high`, in `steps` equal steps (a chart's
+    /// second value axis in Keynote's pictures, ADR 0042).
+    pub(crate) fn to_highest(low: f64, high: f64, steps: Option<u32>) -> Self {
+        let steps = steps.unwrap_or(4).clamp(1, 100);
+        let min = low.min(0.0);
+        let max = if high > min { high } else { min + 1.0 };
+        Self { min, max, steps }
+    }
+
     /// Where `value` falls, from 0.0 (min) to 1.0 (max).
     pub(crate) fn fraction(&self, value: f64) -> f64 {
         let span = self.max - self.min;

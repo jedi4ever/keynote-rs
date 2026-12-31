@@ -22,9 +22,10 @@ PDF, the pictures and movies, a viewer (`kn serve`), a
 [web player](https://jedi4ever.github.io/keynote-rs/) that runs in the browser, and a
 desktop app. The [capability table](#capabilities) shows what is done and what is partial.
 
-Not yet: 3D charts in Keynote 6+, corner connection lines, hyphenation, merged table cells,
-build directions in Keynote 6+, object titles and captions, paragraph borders and
-backgrounds, slide numbers in Keynote 1-5 (no public deck shows them), writing or editing decks,
+Not yet: 3D charts in Keynote 6+; donut, radar, bubble and interactive charts, log axes,
+trendlines and error bars (no sample deck); corner connection lines, hyphenation, merged
+table cells, build directions in Keynote 6+, object titles and captions, paragraph borders
+and backgrounds, slide numbers in Keynote 1-5 (no public deck shows them), writing or editing decks,
 a native PDF writer. Several stored values are read on a guess where no public deck shows
 them (marked "inferred" in the [format notes](docs/format/README.md)); a
 [coverage deck](docs/coverage-deck.md) is planned to settle them. See the

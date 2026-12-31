@@ -178,6 +178,27 @@ What no public deck shows (ADR 0041). Slides 59-61 must stay in this order.
   border and a yellow paragraph background colour (if Keynote offers it).
 - **65.** `Locked: shape and picture` : a shape and a picture, both locked (Arrange > Lock).
 
+## O. Chart details (7 slides)
+
+Charts in current Keynote: no public Keynote 6+ deck has more than a default column or pie
+chart (ADR 0042). Default data and style unless stated.
+
+- **66.** `Chart: radar and donut` : a radar chart and a donut chart side by side.
+- **67.** `Chart: interactive column` : an interactive column chart (Format > Chart, chart
+  type Interactive) with three data sets; leave it on the first one.
+- **68.** `Chart: log scale, min 1 max 10000` : a column chart with values 1, 10, 100,
+  1000; value axis Logarithmic, minimum 1, maximum 10000.
+- **69.** `Chart: axis formats, titles, value labels` : a column chart; value axis
+  Currency with 2 decimals and thousands separator; axis titles on, value labels on in
+  Percent; the chart title on.
+- **70.** `Chart: line symbols` : a line chart with six series, each with a different
+  data symbol (every shape Keynote offers, in menu order), value labels above.
+- **71.** `Chart: scatter symbols and sizes` : a scatter chart with six series, each a
+  different symbol, symbol sizes 5, 10, 15, 20, 25, 30; connecting lines on for one.
+- **72.** `Chart: trendline and error bars` : a scatter chart with a linear trendline
+  showing its equation and R squared, next to a column chart with fixed error bars of 10
+  on the value axis.
+
 ## What I do with it
 
 - Run it through the comparison and send you a per-slide score.
