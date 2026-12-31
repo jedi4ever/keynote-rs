@@ -13,18 +13,22 @@ Keynote) without Keynote, LibreOffice or a Mac, as a Rust library and the `kn` c
 
 | You have | You get (today) |
 | --- | --- |
-| A Keynote 1 deck (`presentation.apxl`) | slides, slide text and speaker notes as plain text |
-| A Keynote 2-5 / iWork '05-'09 deck (`index.apxl`) | text, notes, comments, tables, pictures and movies, shapes, charts, masters and themes, builds and transitions; rendered as HTML |
-| A Keynote 6+ deck (`Index/*.iwa`) | the same, plus every stored object with decoded protobuf fields |
+| A Keynote 1 deck (`presentation.apxl`) | slides laid out and styled: text, bullets, shapes and lines, pictures, tables, master backgrounds, speaker notes; rendered as HTML |
+| A Keynote 2-5 / iWork '05-'09 deck (`index.apxl`) | text, notes, comments, tables, pictures and movies, shapes, charts (2D and 3D), masters and themes, builds and transitions; rendered as HTML |
+| A Keynote 6+ deck (`Index/*.iwa`) | the same (3D charts excepted), plus connection lines, Display P3 colours and every stored object with decoded protobuf fields |
 
 Out of it: an HTML page per deck (folder or one file), Markdown, a print page to save as
 PDF, the pictures and movies, a viewer (`kn serve`), a
 [web player](https://jedi4ever.github.io/keynote-rs/) that runs in the browser, and a
 desktop app. The [capability table](#capabilities) shows what is done and what is partial.
 
-Not yet: Keynote 1 styles and tables, mixed formatting inside table cells, connection
-lines in Keynote 6+, 3D charts, a native PDF writer. See the
-[roadmap](docs/specs/roadmap.md). Pages and Numbers can reuse the `iwork-core` layer later.
+Not yet: 3D charts in Keynote 6+, corner connection lines, underline, strike-through and
+outlined text, merged table cells, build directions in Keynote 6+, writing or editing decks,
+a native PDF writer. Several stored values are read on a guess where no public deck shows
+them (marked "inferred" in the [format notes](docs/format/README.md)); a
+[coverage deck](docs/coverage-deck.md) is planned to settle them. See the
+[roadmap](docs/specs/roadmap.md) and the [prior art](docs/prior-art.md). Pages and Numbers
+can reuse the `iwork-core` layer later.
 
 ## Install
 
@@ -130,20 +134,23 @@ target/release/kn dump --fields talk.key
     picks the bullet one level off ([ADR 0026](docs/adrs/0026-lists-compared-one-level-apart.md));
   - shape paths equal for **104/111** files with shapes ([report](reports/shapes.md));
   - table cell fills and borders equal for **148/224** cells ([report](reports/cell-styles.md)).
-- Rendered slides against Keynote's own thumbnails (`make thumbs`): **633 of 689** public
-  slides close ([report](reports/thumbnails.md)); on a private set of 65 decks (14,449
-  slides, counts only) 10,596 close, 3,201 partial, 652 different, median difference 2.1 %.
+- Rendered slides against Keynote's own thumbnails: **645 of 699** public slides close, 42
+  partial, 12 different (every deck with thumbnails; `make thumbs` writes the per-folder
+  [report](reports/thumbnails.md)); on a private set of 65 decks (14,449 slides, counts only)
+  11,851 close, 2,545 partial, 53 different. The measuring machine needs the decks' fonts:
+  [measuring with the Mac fonts](docs/measuring-fonts.md).
 - The `kn serve` viewer in a real headless Chrome (`make e2e`, [ADR 0019](docs/adrs/0019-browser-end-to-end-tests.md)):
   navigation, slide fit, the scroll-tracked info pane, the Markdown view and the thumbnail
   and diff overlays; `make check` runs the same tests and skips them without Chrome.
 - How these numbers grew over the first day: [docs/HISTORY.md](docs/HISTORY.md). Where
-  libetonyek is wrong (and where we are), ready to file upstream:
-  [upstream issues](docs/learnings/upstream-issues.md).
+  libetonyek is wrong (and where we are), with the evidence:
+  [upstream issues](docs/learnings/upstream-issues.md) (notes only; nothing is filed).
 
 ## Internals
 
 [How it works](docs/HOW-IT-WORKS.md) · [Format notes](docs/format/README.md) ·
-[Decisions](docs/adrs/README.md) · [Roadmap](docs/specs/roadmap.md) · [Dead ends](docs/DEAD-ENDS.md) · [Agent rules](AGENTS.md)
+[Decisions](docs/adrs/README.md) · [Roadmap](docs/specs/roadmap.md) · [Dead ends](docs/DEAD-ENDS.md) ·
+[Prior art](docs/prior-art.md) · [Measuring with the Mac fonts](docs/measuring-fonts.md) · [Agent rules](AGENTS.md)
 
 ## Development
 

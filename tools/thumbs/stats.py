@@ -10,10 +10,17 @@ from PIL import ImageChops, ImageCms, ImageFilter, ImageStat
 
 
 def to_srgb(image):
-    """`image` as sRGB: newer Keynote writes thumbnails with a Display P3 profile."""
+    """`image` as sRGB: newer Keynote writes thumbnails with a Display P3 profile, Keynote 1
+    untagged gamma 1.8 TIFFs."""
     profile = image.info.get("icc_profile")
     if not profile:
-        return image.convert("RGB")
+        rgb = image.convert("RGB")
+        if image.format == "TIFF":
+            # Keynote 1's thumbnails: untagged TIFFs holding the Mac's gamma 1.8 values (its
+            # untagged small copies of Apple RGB pictures hold the originals' raw values).
+            table = [round(255 * (v / 255) ** (1.8 / 2.2)) for v in range(256)]
+            return rgb.point(table * 3)
+        return rgb
     source = ImageCms.ImageCmsProfile(io.BytesIO(profile))
     return ImageCms.profileToProfile(image.convert("RGB"), source, ImageCms.createProfile("sRGB"), outputMode="RGB")
 

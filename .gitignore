@@ -6,3 +6,5 @@ __pycache__/
 /.ruff_cache
 /dist
 /web/dist
+fonts-private/
+fonts-src/

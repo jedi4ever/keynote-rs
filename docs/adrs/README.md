@@ -35,3 +35,4 @@
 | 0033 | [3D chart projection and shading](0033-3d-chart-projection-and-shading.md) | accepted |
 | 0034 | [Paragraph builds, directions and more effect families](0034-paragraph-builds-and-directions.md) | accepted |
 | 0035 | [Colour spaces in the model and in the page](0035-colour-spaces.md) | accepted |
+| 0037 | [Other projects as a source of hints](0037-other-projects-as-hints.md) | accepted |

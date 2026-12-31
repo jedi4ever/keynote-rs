@@ -4,7 +4,7 @@ export CARGO_INCREMENTAL = 0
 export CARGO_PROFILE_DEV_DEBUG = 0
 export CARGO_PROFILE_TEST_DEBUG = 0
 
-.PHONY: check fmt lint lint-md lint-python lint-shell doc test test-python file-size deny corpus differential macos cli-docs lint-web test-web web web-smoke
+.PHONY: check fmt lint lint-md lint-python lint-shell doc test test-python file-size deny corpus differential macos cli-docs lint-web test-web web web-smoke fonts
 
 check: fmt lint lint-md lint-python lint-shell file-size doc test test-python lint-web test-web readme-matrix-check desktop-static
 
@@ -23,6 +23,7 @@ lint-shell:
 	shellcheck -s sh install.sh scripts/package.sh scripts/build-macos.sh
 	shellcheck scripts/build-web.sh
 	shellcheck tools/e2e/chromedriver.sh
+	shellcheck tools/fonts/fetch_mac_fonts.sh
 
 lint-md:
 	uvx --quiet --from pymarkdownlnt pymarkdown -d md013,md024,md033 scan README.md AGENTS.md docs
@@ -56,6 +57,13 @@ corpus:
 # fails below reports/*-baseline.txt.
 differential:
 	cargo run -q -p differential
+
+# Apple's fonts for the measuring machine, from a macOS installer (docs/measuring-fonts.md).
+# Never part of `check`: run it yourself, for your own use; the fonts are Apple's, are not
+# redistributable and stay out of this repository. FONTS_DIR is where they go.
+FONTS_DIR ?= fonts-private
+fonts:
+	tools/fonts/fetch_mac_fonts.sh -o $(FONTS_DIR)
 
 # Rendered slides vs Keynote's thumbnails (headless Chrome; about 15 minutes).
 thumbs:

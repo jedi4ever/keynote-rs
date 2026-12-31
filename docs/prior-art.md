@@ -1,0 +1,48 @@
+# Prior art
+
+Other projects that read, write, show or document Apple Keynote files, what each does, its
+licence, and what we may take from it. The rule for using them is ADR 0037 (with ADR 0002):
+facts and ideas only, never code or schema text, and a fact enters `docs/format/` only once
+a corpus file confirms it.
+
+Licences are as GitHub reported them on 2026-12-31. "Read" means what we have looked at so
+far, so nobody has to guess what influenced this code.
+
+## Official
+
+| Project | What it is | Licence | Use for us | Read so far |
+| --- | --- | --- | --- | --- |
+| [apple/creator-studio-doc-format](https://github.com/apple/creator-studio-doc-format) | Apple's Python library for Keynote Interchange Format (`.keyx`, a documented JSON bundle): read, create, edit; no Mac needed | Apache-2.0 | Later (owner's call): the documented format as a reference, a format `kn` could read, a way to write decks | README only |
+| [Creator Studio Document Exporting API](https://developer.apple.com/documentation/creatorstudiodocumentexportingapi) | Apple's web service: `.key` to PDF, `.key` to `.keyx`, `.keyx` to `.key`; needs a paid developer account and a key; files are stored on Apple's servers while converting | Apple's terms (not read) | Later (owner's call): Apple's own reading and rendering of a deck as the oracle | overview and set-up pages |
+
+## Readers and converters
+
+| Project | What it is | Licence | Use for us | Read so far |
+| --- | --- | --- | --- | --- |
+| [libetonyek](https://wiki.documentfoundation.org/DLP/Libraries/libetonyek) | LibreOffice's C++ import library for Keynote, Pages, Numbers | MPL-2.0 | Its OUTPUT as an oracle and its test decks as corpus (ADR 0003); never its code | output traces only |
+| [psobot/keynote-parser](https://github.com/psobot/keynote-parser) | Python: unpacks a `.key` to YAML and repacks it; carries message definitions extracted from Apple's applications | none stated | Ideas (unpack and repack, decks as text in Git); its documentation and issue tracker; not its code (no licence) and not its definitions | description only |
+| [meteorlxy/keynote-parser](https://github.com/meteorlxy/keynote-parser) | TypeScript port of the above | MIT | Hints, under ADR 0037 | description only |
+| [Lotes/keynote-archives](https://github.com/Lotes/keynote-archives) | TypeScript: unzip, dechunk and decode IWA archives; built for a browser-based inspector | MIT | Hints; the idea of an inspector view in our web player | description only |
+| [masaccio/numbers-parser](https://github.com/masaccio/numbers-parser) | Python reader and writer for Numbers files (same container, tables) | not detected | Table cell storage notes, documentation only | not read |
+| [obriensp/iWorkFileFormat](https://github.com/obriensp/iWorkFileFormat) | Documentation of the iWork '13 container (IWA, Snappy framing, object index) | MIT | Already a cited source for the container (ADR 0002) | format notes |
+| cupertino-files | TypeScript reader with published format notes and test fixtures | see its repository | Already a cited source for IWA notes; fixtures used read-only as extra public samples | format notes, fixtures |
+| iwork-rs, patrickomatic/iwork | Rust readers | see their repositories | None so far | not read |
+| Docling Keynote backend, `iwaread` (Go) | Text, tables and notes to Markdown for AI pipelines | see their repositories | None: text extraction only | descriptions only |
+| `@filens/iwork`, `@file-viewer/renderer-iwork` | TypeScript in-browser previews of Keynote, Pages and Numbers | see their repositories | The closest to what we do; candidates to score on the public set with our thumbnail tool | descriptions only |
+| yijiezhong/Keynote | Rust CLI for reading and editing `.key` files | see its repository | None so far | description only |
+
+## Around Keynote
+
+| Project | What it is | Licence | Use for us | Read so far |
+| --- | --- | --- | --- | --- |
+| [kevinastuhuaman/apple-keynote-motion](https://github.com/kevinastuhuaman/apple-keynote-motion) | A Codex skill that creates and verifies builds and transitions in Keynote | MIT | Hints on builds, transitions and Magic Move, our weakest-evidenced area | description only |
+| [taylorivanoff/icloud-keynote-windows](https://github.com/taylorivanoff/icloud-keynote-windows) | A Windows shell around Apple's iCloud Keynote web application | MIT | None as code; iCloud Keynote is another source of Apple's own rendering (needs an Apple account) | description only |
+| happitec-inc/md2keyx, johhhhnny/keyflow, Get-Sybers/Studio-docs | Tools and an independent implementation around `.keyx` | see their repositories | With the `.keyx` work, later | names only |
+
+## Where we differ
+
+- Three generations (Keynote 1, 2-5, 6+) in one model, rendered to HTML locally, offline
+  and in the browser; none of the above does that.
+- A measured score against Keynote's own thumbnails on a large collection.
+- Read-only: several of the above write or edit decks, we do not (yet).
+- Keynote only: no Pages or Numbers.

@@ -13,7 +13,8 @@ Rules for anyone changing this repo, human or agent.
 5. **Clean parser, not a port.** Never translate or paste code from libetonyek or any other
    reader, and never add Apple `.proto` files or code generated from them. Take facts from
    published notes, libetonyek's output and corpus experiments, and cite each fact's source in
-   `docs/format/` (ADR 0002, 0005).
+   `docs/format/` (ADR 0002, 0005). Other projects may be read for hints only, as
+   ADR 0037 allows; list what you read in `docs/prior-art.md`.
 6. **Differential gate.** After a parser change run `make differential`. Matching counts may
    not drop below `reports/*-baseline.txt`; raise the baseline when they grow.
 7. **Record decisions and dead ends.** A new decision gets an ADR in `docs/adrs/`; a failed
