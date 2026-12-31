@@ -7,7 +7,8 @@ two public files outside the corpus, read with `kn dump --fields`: a Pages docum
 (cupertino-files fixture `draftjs-v2.3-comments.pages`, MIT) and a Numbers sheet (Apache
 Tika test file `testNumbers2013.numbers`, Apache-2.0). Pages, Numbers and Keynote share
 the chart archives (cupertino §14.10). libetonyek prints nothing for charts, so Keynote's
-thumbnails (dir 5) are the oracle.
+thumbnails (dir 5) are the oracle, and so are Keynote's own full-size pictures of the
+charts of dir 5 slides 17-19 in dirs 2-4 (`imagedDrawable-*.pdf`, below).
 
 ## Keynote 2-5: `sf:chart-info`
 
@@ -18,7 +19,7 @@ thumbnails (dir 5) are the oracle.
 | Keynote 2 writes 3D charts with the 2D code and a `chart-perspectivemultiplier` attribute | corpus: dir 2 slide 2 (type 2 + multiplier) vs dir 3-5 slide 2 (type 7) |
 | `chart-model`: `chart-row_names` and `chart-column_names` (`sf:string sfa:string`), `chart-data` = one `mutable-array` per column holding one `sf:number sfa:number` per row | corpus: dir 5 slide 1 (4 arrays of 2 for 2 rows x 4 columns) |
 | `chart-direction` 0: each row is a series (legend lists row names); 1: each column is a series | corpus: dir 5 slides 1 (0, legend Region 1, 2) and 15 (1, legend 2007-2012) |
-| Pie: one wedge per series (its first value), clockwise from 12 o'clock; scatter: series in pairs (x, y), named after the first | corpus: dir 5 slides 15, 17 (legend 2007, 2009 of four columns) |
+| Pie: one wedge per series (its first value), clockwise from 12 o'clock; scatter: series in pairs (x, y); pair k is named after name k (not after its x column) | dir 5 slide 15; Keynote's picture of slide 17's chart and legend (dir 2 `imagedDrawable-4/5.pdf`: 2007, 2008 for the pairs (2007, 2008) and (2009, 2010); the earlier reading 2007, 2009 came from the 60-pixel thumbnail) |
 | Mixed (23, 24): `model-property-bag` pair `SFCChartModelSeriesStorageKey` holds one dictionary per series: `SFC2DMixedChartSeriesTypeProperty` 0 line, 2 column; `SFC2DPlotSeriesOnYAxisProperty` 2 = right-hand axis | corpus: dir 5 slides 18, 19 (series 0 line, series 1 columns on a 0-80 right axis) |
 | Chart style: `chart-style` with `parent-ident="chart-style-default"`; the theme's default holds `SFCValueAxisNumberOfStepsProperty` (4), `SFCValueAxisMinimum/MaximumValueProperty` (`sf:null` = automatic), `SFC2DShowValueDirectionGridLinesProperty` + `SFC2DValueDirectionGridLineStrokeProperty`, `SFC2DShowBottomBorderProperty` + `SFC2DBottomBorderStrokeProperty`, `SFCInterSetGapProperty` (40), `SFCInterBarGapProperty` (0), `SFCShowPieLabelAsPercentageProperty`, paragraph styles for axis labels and legend (`SFCValueAxisParagraphStyleProperty`, `SFCLegendParagraphStyleProperty`) | corpus: dir 5 `SFCChartStyle-0` |
 | Properties `Series_0` ... `Series_5` of the chart style name `chart-series-style`s (`parent-ident` `Series_N` = theme style); `SFCNumberOfDefinedSeriesStylesProperty` (6) is how many exist | corpus: dir 5 (54 series styles) |
@@ -33,6 +34,22 @@ thumbnails (dir 5) are the oracle.
 | `chart-perspectivemultiplier` 1.15 on every 3D chart; read as the nearest part of the scene drawn 1.15 times the size of the farthest (inferred) | corpus: dirs 2-5 |
 | Keynote's pictures of 3D charts: columns and bars are boxes about as deep as wide, series side by side, value labels right of the plot (columns, lines, areas) or in one row above it (bars), the plot keeps the 2D left edge, columns cast a soft shadow to the right; line and area series stand one behind the other, series 0 in front; the pie is seen nearly from above (a slightly flattened disc on a thin rim); bar charts look turned further than the stored angle (about 1.5 times; cause unknown) | dir 5 thumbnails of slides 2-16 |
 
+## Keynote 2-5: symbols, formats and what no deck shows
+
+| Fact | Source |
+| --- | --- |
+| Dirs 2-4 `charts.key` slides 17-19 hold image drawables `imagedDrawable-*.pdf`: Keynote's pictures of the scatter (dir 2 only), mixed and two-axis charts and of their legends, the chart kinds each older format lacks | corpus: dirs 2-4 (`sf:image` on those slides; PDF producer Quartz) |
+| Series style symbol properties per plot: `SFC2D{Line,Area,Scatter,MixedLine,MixedArea}DataPointSymbolProperty` (code), `...DataPointFillProperty` (colour), `...DataPointStrokeProperty`, `...UseStrokeColorForDataPointFillProperty`, `...UseSeriesFillForDataPointFillProperty`; only scatter stores `SFC2DScatterDataPointSymbolSizeProperty` | corpus: dir 5 theme series styles |
+| Theme values: line and mixed line symbol 1, area 0; scatter symbols 7, 6, 1, 2, 4, 5 for series 0-5, size 10; data point fill white, stroke 6 pt (line) or 2 pt (scatter) in the series colour | corpus: dir 5 `SFCSeriesStyle-0` ... `-5` |
+| Symbol 0 is no symbol (areas: none in Keynote's pictures); symbol 1 a ring 20 pt across with the 6 pt stroke on a line, 8 pt hole (a 14 pt circle); symbol 6 a ring 12 pt across (size 10, 2 pt stroke); symbol 7 a plus 6 pt across of 2 pt strokes; codes 2, 4, 5 and others: no picture | dir 2-4 `imagedDrawable-*.pdf` rendered at 288 dpi and measured |
+| Legend: a line series shows a line of the swatch's width (24 pt swatch: line 4.3 pt thick) with a ring 19 pt across (4.5 pt stroke); a scatter series its symbol (ring 19 pt, plus 17 pt with 3.5 pt strokes); other series a square swatch | the legend pictures `imagedDrawable-5/7/9.pdf` (dir 2) |
+| Number formats `sf:number-format` (or `-ref`): `format-type` (0 number, 1 currency, 2 percent), `format-string` (ICU-style pattern, `;` before the negative part), `format-decimal-places` (65534 = automatic), `format-currency-code`, `format-show-thousands-separator` | corpus: dir 5 (`SFUNumberFormat-*`); Tika `testNumbersCharts.numbers` (currency `¤#,##0.00`, custom `#,###'$$'`) |
+| Value axes: `SFCValueAxisNumberFormatProperty`, `SFCValueAxisY2NumberFormatProperty` (theme: `#,##0.###;-#,##0.###`, no thousands separator); value labels `SFCSeriesValueLabelNumberFormatProperty`, pies in percent `SFCSeriesValueLabelPieNumberFormatProperty` (theme: `#,##0\u00a0%`); `...FormatTypeProperty` 255 (axes, labels), 258 (pie), 257 and 267 (Numbers' currency and custom labels): meaning not settled | corpus: dir 5; Tika Numbers file |
+| Keynote's pictures print the right axis as 0, 17,5, 35, 52,5, 70: a decimal comma, from the author's locale (no locale is stored) | dir 2-4 two-axis pictures |
+| The second value axis runs from 0 to exactly the highest value of its series (70) in the first axis' four steps; the first axis rounds up (96 to 100) | the same pictures |
+| Stored but 0 or off in every available deck (no picture of the feature): `SFCValueAxisLogarithmicProperty`, `SFCValueAxisNumberOfDecadesProperty` (null), `SFCShowValueAxisTitleProperty`, `SFCShowCategoryAxisTitleProperty`, `SFCShowChartTitleProperty`, `SFCValueAxisShowMajorTickMarksProperty`; per series in the model bag `SFCChartModelSeriesStorageKey`: `SFCTrendLineTypeProperty` 0 (with order 2, period 2, label and equation flags 0) and `SFCErrorBar{X,Y}AxisSettingProperty` 0 (type 1, fixed 10, percent 5, standard deviations 1) | corpus: dir 5 (49 series dictionaries); Tika Numbers file (12) |
+| No donut, radar, bubble or interactive chart in any available deck, in any generation | census of dirs 2-9, 81 cupertino-files fixtures, Tika Numbers file |
+
 ## Keynote 6+: `TSCH` archives
 
 | Fact | Source |
@@ -44,4 +61,4 @@ thumbnails (dir 5) are the oracle.
 | Direction 1: each row is a series (pie: one wedge per row) | Numbers sample (rows Home ... Entertainment = the five wedges and legend entries of its preview) |
 | Non-style (5023) extension 10000: 23 title text, shown when 21 = 1 | Numbers sample ("Expenditure by Category" above the pie, 21 = 1; Pages sample 21 = 0, no title) |
 | Series style (5028) extension 10000 fills: 11 area, 12 bar, 13 column, 14 default, 15 mixed area, 16 mixed column, 17 pie (`TSD.FillArchive`, as slide fills); parent in field 1 -> 3 | cupertino §14.10.1; Numbers sample (private style #4168 pie fill (0.51, 0.59, 0.44) = the green "Home" wedge, parent #3871) |
-| Open: other kind codes (3D charts among them: no public Keynote 6+ deck has one, so neither their codes nor where 6+ keeps 3D angles is known), legend visibility, axis styles (5026), series lines | no public sample |
+| Open: other kind codes (3D, donut, radar, bubble and interactive charts: no public Keynote 6+ deck has one, so neither their codes nor where 6+ keeps 3D angles is known), legend visibility, axis styles (5026), series lines and symbols, number formats, trendlines, error bars | no public sample (coverage deck sections G and N) |

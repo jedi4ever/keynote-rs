@@ -97,12 +97,14 @@ fn legend_svg(chart: &Chart, legend: &Frame, frame: &Frame, svg: &mut Svg<'_>) {
         } else {
             series.fill.clone().or(series.color.map(Fill::Color))
         };
-        let fill = svg.paint(paint.as_ref());
-        let _ = write!(
-            svg.body,
-            "<rect x=\"{x:.2}\" y=\"{:.2}\" width=\"{swatch:.2}\" height=\"{swatch:.2}\" fill=\"{fill}\"/>",
-            middle - swatch / 2.0
-        );
+        let top = middle - swatch / 2.0;
+        if !crate::chart_symbol::legend_mark(chart, index, (x, top), swatch, svg) {
+            let fill = svg.paint(paint.as_ref());
+            let _ = write!(
+                svg.body,
+                "<rect x=\"{x:.2}\" y=\"{top:.2}\" width=\"{swatch:.2}\" height=\"{swatch:.2}\" fill=\"{fill}\"/>"
+            );
+        }
         svg.label(
             x + 1.65 * em,
             middle,

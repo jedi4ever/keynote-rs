@@ -8,7 +8,6 @@ use std::fmt::Write;
 use keynote::{Chart, Fill};
 
 use crate::chart_3d_paint::shaded;
-use crate::chart_scale::number_label;
 use crate::chart_svg::{Anchor, Svg};
 use crate::html_chart_3d::paint;
 
@@ -78,11 +77,7 @@ pub(crate) fn draw(chart: &Chart, width: f64, height: f64, svg: &mut Svg<'_>) {
         }
         if chart.series[index].value_labels && sweep > 0.0 {
             let (lx, ly) = point(start + sweep / 2.0, LABEL_RADIUS, 0.0);
-            let text = if chart.style.pie_percent {
-                format!("{}%", (value / total * 100.0).round())
-            } else {
-                number_label(value)
-            };
+            let text = crate::chart_format::pie_label(chart, &chart.series[index], value, total);
             svg.label(lx, ly, Anchor::Middle, &chart.style.value_labels, &text);
         }
     }

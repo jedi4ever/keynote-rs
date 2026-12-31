@@ -27,9 +27,12 @@ mod chart_3d_paint;
 mod chart_3d_shadow;
 #[cfg(test)]
 mod chart_3d_test;
+mod chart_format;
 mod chart_plot;
+mod chart_range;
 mod chart_scale;
 mod chart_svg;
+mod chart_symbol;
 
 mod animation_text;
 mod browser_image;

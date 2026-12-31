@@ -50,6 +50,7 @@ pub(crate) fn apply(context: &Context<'_, '_>, info: &Element, model: &Element, 
         .filter(|s| (1.0..=100.0).contains(s))
         .map(|s| s as u32);
     axis.steps = steps;
+    crate::apxl_chart_marks::axis_formats(styles, &chain, chart);
     series_kinds(model, chart);
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let defined = lookup(&chain, "SFCNumberOfDefinedSeriesStylesProperty", number)
@@ -62,7 +63,8 @@ pub(crate) fn apply(context: &Context<'_, '_>, info: &Element, model: &Element, 
             continue;
         };
         let series_chain = styles.chain(series_style.attribute("ID"), None);
-        let (fill_name, stroke_name, label_name) = property_names(chart.series_kind(index));
+        let kind = chart.series_kind(index);
+        let (fill_name, stroke_name, label_name) = crate::apxl_chart_marks::property_names(kind);
         // Mixed charts keep their own copies: `SFC2DMixedColumnFillProperty`, ...
         let mixed = |name: &str| match chart.kind {
             ChartKind::Mixed => name
@@ -88,48 +90,13 @@ pub(crate) fn apply(context: &Context<'_, '_>, info: &Element, model: &Element, 
         series.value_labels = label_name
             .and_then(|n| lookup(&series_chain, &n, number))
             .is_some_and(|v| v != 0.0);
+        let marks = (kind, chart.kind == ChartKind::Mixed, chart.style.pie_percent);
+        crate::apxl_chart_marks::series_marks(styles, &series_chain, marks, series);
         if index == 0 && chart.kind == ChartKind::Pie {
             let label = paint("SFCPieSeriesValueParagraphStyleProperty");
             let chain = styles.chain(label.and_then(|p| p.attribute("ID")), None);
             chart.style.value_labels = crate::apxl_style_props::char_style(&chain);
         }
-    }
-}
-
-/// Fill, stroke and value-label properties of a series style for a kind of plot.
-fn property_names(kind: ChartKind) -> (Option<&'static str>, Option<&'static str>, Option<&'static str>) {
-    match kind {
-        ChartKind::Column => (
-            Some("SFC2DColumnFillProperty"),
-            None,
-            Some("SFCBarShowValueLabelProperty"),
-        ),
-        ChartKind::Bar => (
-            Some("SFC2DBarFillProperty"),
-            None,
-            Some("SFCBarShowValueLabelProperty"),
-        ),
-        ChartKind::Area => (
-            Some("SFC2DAreaFillProperty"),
-            None,
-            Some("SFCAreaShowValueLabelProperty"),
-        ),
-        ChartKind::Pie => (
-            Some("SFC2DPieFillProperty"),
-            None,
-            Some("SFCPieShowValueLabelProperty"),
-        ),
-        ChartKind::Line => (
-            None,
-            Some("SFC2DLineStrokeProperty"),
-            Some("SFCLineShowValueLabelProperty"),
-        ),
-        ChartKind::Scatter => (
-            Some("SFC2DScatterDataPointFillProperty"),
-            Some("SFC2DScatterDataPointStrokeProperty"),
-            None,
-        ),
-        ChartKind::Mixed | ChartKind::Other(_) => (None, None, None),
     }
 }
 

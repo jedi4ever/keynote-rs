@@ -151,6 +151,27 @@ Format > Text > Spacing / Indents / Tabs (ADR 0039: what the public decks cannot
 - **53.** `Hyphenation: on, then off` : two narrow text boxes with the same long words, the
   paragraph's hyphenation on in one and off in the other (if Keynote offers it).
 
+## N. Chart details (7 slides)
+
+Charts in current Keynote: no public Keynote 6+ deck has more than a default column or pie
+chart (ADR 0042). Default data and style unless stated.
+
+- **54.** `Chart: radar and donut` : a radar chart and a donut chart side by side.
+- **55.** `Chart: interactive column` : an interactive column chart (Format > Chart, chart
+  type Interactive) with three data sets; leave it on the first one.
+- **56.** `Chart: log scale, min 1 max 10000` : a column chart with values 1, 10, 100,
+  1000; value axis Logarithmic, minimum 1, maximum 10000.
+- **57.** `Chart: axis formats, titles, value labels` : a column chart; value axis
+  Currency with 2 decimals and thousands separator; axis titles on, value labels on in
+  Percent; the chart title on.
+- **58.** `Chart: line symbols` : a line chart with six series, each with a different
+  data symbol (every shape Keynote offers, in menu order), value labels above.
+- **59.** `Chart: scatter symbols and sizes` : a scatter chart with six series, each a
+  different symbol, symbol sizes 5, 10, 15, 20, 25, 30; connecting lines on for one.
+- **60.** `Chart: trendline and error bars` : a scatter chart with a linear trendline
+  showing its equation and R squared, next to a column chart with fixed error bars of 10
+  on the value axis.
+
 ## What I do with it
 
 - Run it through the comparison and send you a per-slide score.

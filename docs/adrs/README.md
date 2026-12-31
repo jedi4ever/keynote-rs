@@ -39,3 +39,4 @@
 | 0037 | [Other projects as a source of hints](0037-other-projects-as-hints.md) | accepted |
 | 0038 | [Character effects: letter spacing, lines, baseline, capitals, highlight, language](0038-character-effects.md) | accepted |
 | 0039 | [Paragraph layout and document facts](0039-paragraph-layout.md) | accepted |
+| 0042 | [Chart symbols, number formats and the second value axis](0042-chart-symbols-and-number-formats.md) | accepted |

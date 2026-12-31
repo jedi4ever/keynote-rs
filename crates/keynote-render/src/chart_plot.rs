@@ -7,7 +7,9 @@ use std::fmt::Write;
 
 use keynote::{Chart, ChartKind};
 
-use crate::chart_scale::{number_label, Scale};
+use crate::chart_format::format_value;
+use crate::chart_range::{scale_for, second_scale};
+use crate::chart_scale::Scale;
 use crate::chart_svg::{font_size, text_width, Anchor, Svg};
 use crate::html_chart_paint::stroke_attributes;
 
@@ -22,35 +24,6 @@ pub(crate) struct Plot {
     pub second: Option<Scale>,
 }
 
-/// Lowest and highest value series `pick` plots (stacked sums when `stacked`).
-pub(crate) fn data_range(chart: &Chart, pick: &dyn Fn(usize) -> bool, stacked: bool) -> (f64, f64) {
-    let (mut low, mut high) = (0.0_f64, 0.0_f64);
-    let picked: Vec<usize> = (0..chart.series.len()).filter(|&i| pick(i)).collect();
-    for k in 0..chart.categories.len() {
-        let values = picked
-            .iter()
-            .filter_map(|&i| chart.series[i].values.get(k).copied().flatten());
-        if stacked {
-            let (neg, pos) = values.fold(
-                (0.0, 0.0),
-                |(n, p), v| if v < 0.0 { (n + v, p) } else { (n, p + v) },
-            );
-            (low, high) = (low.min(neg), high.max(pos));
-        } else {
-            for v in values {
-                (low, high) = (low.min(v), high.max(v));
-            }
-        }
-    }
-    (low, high)
-}
-
-fn scale_for(chart: &Chart, pick: &dyn Fn(usize) -> bool) -> Scale {
-    let (low, high) = data_range(chart, pick, chart.stacked);
-    let axis = &chart.value_axis;
-    Scale::fit(low, high, axis.min, axis.max, axis.steps)
-}
-
 fn widest(labels: impl Iterator<Item = String>, size: f64) -> f64 {
     labels.map(|l| text_width(&l, size)).fold(0.0, f64::max)
 }
@@ -61,16 +34,20 @@ impl Plot {
         let fs = font_size(&chart.style.labels);
         let two = chart.value_axis.two_axes;
         let scale = scale_for(chart, &|i| !(two && chart.series[i].second_axis));
-        let second = two.then(|| scale_for(chart, &|i| chart.series[i].second_axis));
-        let tick_width = |s: &Scale| widest(s.ticks().into_iter().map(number_label), fs);
+        let second = two.then(|| second_scale(chart));
+        let axis = &chart.value_axis;
+        let tick_width = |s: &Scale, f| widest(s.ticks().into_iter().map(|t| format_value(t, f)), fs);
         let (left, right) = if chart.kind == ChartKind::Bar {
             let categories = widest(chart.categories.iter().cloned(), fs);
-            (categories + 0.85 * fs, width - tick_width(&scale) / 2.0)
+            (
+                categories + 0.85 * fs,
+                width - tick_width(&scale, axis.format.as_ref()) / 2.0,
+            )
         } else {
-            let right = second
-                .as_ref()
-                .map_or(width, |s| width - tick_width(s) - 0.85 * fs);
-            (tick_width(&scale) + 0.85 * fs, right)
+            let right = second.as_ref().map_or(width, |s| {
+                width - tick_width(s, axis.second_format.as_ref()) - 0.85 * fs
+            });
+            (tick_width(&scale, axis.format.as_ref()) + 0.85 * fs, right)
         };
         Self {
             left,
@@ -111,7 +88,7 @@ impl Plot {
                 y,
                 Anchor::End,
                 &style.labels,
-                &number_label(tick),
+                &format_value(tick, chart.value_axis.format.as_ref()),
             );
         }
         if let Some(second) = &self.second {
@@ -122,7 +99,7 @@ impl Plot {
                     y,
                     Anchor::Start,
                     &style.labels,
-                    &number_label(tick),
+                    &format_value(tick, chart.value_axis.second_format.as_ref()),
                 );
             }
         }
@@ -139,6 +116,11 @@ impl Plot {
     pub(crate) fn horizontal_axis(&self, chart: &Chart, scale: &Scale, svg: &mut Svg<'_>) {
         let style = &chart.style;
         let fs = font_size(&style.labels);
+        let format = chart
+            .value_axis
+            .format
+            .as_ref()
+            .filter(|_| chart.kind == ChartKind::Bar);
         for tick in scale.ticks() {
             let x = self.x(tick, scale);
             if let Some(grid) = style.gridlines.as_ref().filter(|_| chart.kind == ChartKind::Bar) {
@@ -149,7 +131,7 @@ impl Plot {
                 self.bottom + 1.45 * fs,
                 Anchor::Middle,
                 &style.labels,
-                &number_label(tick),
+                &format_value(tick, format),
             );
         }
         if chart.kind == ChartKind::Bar {

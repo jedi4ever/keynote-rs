@@ -5,8 +5,9 @@
 use keynote::{Chart, ChartKind, Fill};
 
 use crate::chart_3d::{cuboid, Projector, Solid, P3};
+use crate::chart_format::format_value;
 use crate::chart_plot::{line, Plot};
-use crate::chart_scale::{number_label, Scale};
+use crate::chart_scale::Scale;
 use crate::chart_svg::{font_size, text_width, Anchor, Svg};
 
 /// Group gap when the chart does not store one (Keynote 5 theme value).
@@ -39,7 +40,7 @@ pub(crate) fn draw(chart: &Chart, width: f64, height: f64, top: f64, svg: &mut S
     let plot = Plot::layout(chart, width, height, top);
     let fs = font_size(&chart.style.labels);
     let horizontal = chart.kind == ChartKind::Bar;
-    let ticks = plot.scale.ticks().into_iter().map(number_label);
+    let ticks = (plot.scale.ticks().into_iter()).map(|t| format_value(t, chart.value_axis.format.as_ref()));
     let tick_width = ticks.map(|l| text_width(&l, fs)).fold(0.0, f64::max);
     let rect = if horizontal {
         let names = chart
@@ -160,7 +161,7 @@ fn axes(chart: &Chart, scale: &Scale, projector: &Projector, (wide, high, deep):
     let row = at([0.0, high, deep]).1.min(at([wide, high, deep]).1) - 0.8 * fs;
     for tick in scale.ticks() {
         let frac = scale.fraction(tick);
-        let text = number_label(tick);
+        let text = format_value(tick, chart.value_axis.format.as_ref());
         if horizontal {
             let (from, to) = (at([frac * wide, 0.0, deep]), at([frac * wide, high, deep]));
             line(svg, from, to, style.gridlines.as_ref());
