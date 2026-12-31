@@ -27,6 +27,12 @@ pub(crate) fn chart_html(chart: &Chart, url: &dyn Fn(&str) -> String, out: &mut 
         top = fs * 1.5;
     }
     match chart.kind {
+        ChartKind::Pie if chart.three_d => {
+            crate::html_chart_3d_pie::draw(chart, width, height - top, &mut svg);
+        }
+        ChartKind::Column | ChartKind::Bar | ChartKind::Line | ChartKind::Area if chart.three_d => {
+            crate::html_chart_3d::draw(chart, width, height, top, &mut svg);
+        }
         ChartKind::Pie => crate::html_chart_pie::draw(chart, width, height - top, &mut svg),
         ChartKind::Column | ChartKind::Bar => {
             crate::html_chart_bars::draw(chart, &Plot::layout(chart, width, height, top), &mut svg);
@@ -80,7 +86,9 @@ fn legend_svg(chart: &Chart, legend: &Frame, frame: &Frame, svg: &mut Svg<'_>) {
     for (index, series) in chart.series.iter().enumerate() {
         #[allow(clippy::cast_precision_loss)]
         let x = start + pitch * index as f64;
-        let paint = if chart.series_kind(index) == ChartKind::Line {
+        let paint = if chart.three_d {
+            crate::html_chart_3d::paint(chart, index)
+        } else if chart.series_kind(index) == ChartKind::Line {
             series
                 .stroke
                 .as_ref()
