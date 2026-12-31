@@ -132,10 +132,12 @@ fn driver(path: &Path) -> (Process, String) {
     (process, format!("http://127.0.0.1:{port}"))
 }
 
-async fn session(webdriver: &str, chrome: &Path) -> WebDriverResult<WebDriver> {
+async fn session(webdriver: &str, chrome: &Path, profile: &Path) -> WebDriverResult<WebDriver> {
     let mut capabilities = DesiredCapabilities::chrome();
     capabilities.set_binary(&chrome.to_string_lossy())?;
+    let profile = format!("--user-data-dir={}", profile.display());
     let args = [
+        profile.as_str(),
         "--headless=new",
         "--no-sandbox",
         "--disable-gpu",
@@ -175,12 +177,11 @@ KN_CHROME / KN_CHROMEDRIVER)";
         .unwrap();
     let no_session = |error| format!("no Chrome session ({error}); is chromedriver for this Chrome?");
     runtime.block_on(async {
-        let driver = match session(&webdriver, &chrome).await {
+        let driver = match session(&webdriver, &chrome, &dir.0.join("chrome-profile")).await {
             Ok(driver) => driver,
             Err(error) => return skip(name, &no_session(error)),
         };
-        // Quits Chrome also when a check panics, then re-raises the panic; a failing quit
-        // alone is ignored (the processes are killed on drop anyway).
+        // Quits Chrome also when a check panics; a failing quit alone is ignored.
         let quit = driver.run_and_quit(|driver| async move {
             test(driver, url).await;
             Ok::<(), std::convert::Infallible>(())
