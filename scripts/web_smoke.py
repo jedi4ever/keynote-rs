@@ -19,7 +19,9 @@ import argparse
 import base64
 import functools
 import io
+import os
 import re
+import select
 import subprocess
 import sys
 import tempfile
@@ -31,6 +33,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "web" / "dist"
 DEFAULT_DECK = ROOT / "corpus/libetonyek-test/testset/Keynote/2/images.key"
+HOLD_SECONDS = 30
 SANDBOX = "allow-scripts allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox"
 HOST = """<!doctype html><meta charset="utf-8"><title>host</title>
 <p id="result">waiting</p>
@@ -39,6 +42,10 @@ HOST = """<!doctype html><meta charset="utf-8"><title>host</title>
 <script>
 const frame = document.getElementById("player");
 const result = document.getElementById("result");
+// Virtual time stands still while a request is pending: hold one until the player answers,
+// so compiling the module (real time) cannot outlast the time budget.
+const hold = new AbortController();
+fetch("{hold}", {{ mode: "no-cors", signal: hold.signal }}).catch(() => {{}});
 addEventListener("message", (event) => {{
   if (event.source !== frame.contentWindow) return;
   const data = event.data;
@@ -47,6 +54,7 @@ addEventListener("message", (event) => {{
     frame.contentWindow.postMessage({{ type: "keynote:open", name: "deck.key", bytes }}, "*", [bytes]);
   }} else {{
     result.textContent = data.type + " slides=" + data.slides;
+    hold.abort();
   }}
 }});
 </script>"""
@@ -70,6 +78,13 @@ def serve(folder: Path) -> ThreadingHTTPServer:
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
+    def do_GET(self) -> None:
+        if self.path == "/hold":  # answered late, or dropped when the page aborts: see HOST
+            select.select([self.connection], [], [], HOLD_SECONDS)
+            self.close_connection = True
+        else:
+            super().do_GET()
+
     def log_message(self, format: str, *args: object) -> None:  # noqa: A002 (the base's name)
         pass
 
@@ -89,7 +104,10 @@ def dump_dom(chrome: str, url: str, profile: Path) -> str:
         "--dump-dom",
         url,
     ]
-    done = subprocess.run(command, capture_output=True, text=True, timeout=120, check=False)
+    # Chrome's own temp folders go inside the profile folder, which is removed with the run.
+    profile.mkdir(parents=True, exist_ok=True)
+    env = {**os.environ, "TMPDIR": str(profile)}
+    done = subprocess.run(command, capture_output=True, text=True, timeout=120, check=False, env=env)
     CONSOLE.extend(line for line in done.stderr.splitlines() if "CONSOLE" in line)
     return done.stdout
 
@@ -122,13 +140,14 @@ def main() -> int:
         player_server = serve(DIST)
         host_server = serve(host)
         player = f"http://127.0.0.1:{player_server.server_port}/"
+        hold = f"http://127.0.0.1:{host_server.server_port}/hold"
         runs = [
             ("http", f"http://127.0.0.1:{host_server.server_port}/http.html", f"{player}?embed=1"),
             ("file://", (host / "file.html").as_uri(), (DIST / "index.html").as_uri() + "?embed=1"),
         ]
         for name, url, frame in runs:
             page = "http.html" if name == "http" else "file.html"
-            (host / page).write_text(HOST.format(player=frame, sandbox=SANDBOX))
+            (host / page).write_text(HOST.format(player=frame, sandbox=SANDBOX, hold=hold))
             outcome = result_of(dump_dom(args.chrome, url, work / f"profile-{len(failures)}-{page}"))
             print(f"{name}: {outcome}")
             slides = re.fullmatch(r"keynote:opened slides=(\d+)", outcome)

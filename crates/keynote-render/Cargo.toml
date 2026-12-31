@@ -10,13 +10,11 @@ publish = false
 
 [dependencies]
 flate2.workspace = true
+# PDF pictures rasterised for browsers (ADR 0028), also in the web player (ADR 0029).
+hayro = { version = "0.10.0", default-features = false, features = ["embed-fonts"] }
 keynote = { path = "../keynote" }
 tiff = { version = "0.11.3", default-features = false, features = ["lzw", "deflate", "jpeg"] }
 
-# PDF pictures rasterised for browsers (ADR 0028): pure Rust and it builds for wasm32, but
-# it would quadruple the web player's module, so only native builds (kn) take it.
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-hayro = { version = "0.10.0", default-features = false, features = ["embed-fonts"] }
 
 [dev-dependencies]
 iwork-testkit = { path = "../iwork-testkit" }

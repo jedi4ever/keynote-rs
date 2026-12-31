@@ -18,9 +18,8 @@ API: [javascript.md](javascript.md).
   click; movies play from the deck.
 - Pictures and movies are `blob:` URLs made from the deck's bytes (TIFF as PNG). *Markdown*
   downloads the deck as Markdown; *open another deck…* replaces it.
-- PDF pictures (vector art in Keynote 2-4 decks) stay missing here: `kn` rasterises them,
-  but the rasteriser would make the module four times bigger
-  ([ADR 0028](adrs/0028-pdf-pictures-rasterised.md)).
+- PDF pictures (vector art) are drawn as PNG here too; the rasteriser is most of the
+  module's size ([ADR 0029](adrs/0029-pdf-pictures-in-the-web-player.md)).
 - Parameters: `?src=` (an `https://` deck to fetch), `?slide=N` (first slide shown),
   `?embed=1` (minimal chrome): see [embedding.md](embedding.md).
 

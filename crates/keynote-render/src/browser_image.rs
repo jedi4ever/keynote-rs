@@ -40,16 +40,9 @@ pub fn browser_mime(entry: &str, bytes: &[u8]) -> &'static str {
     }
 }
 
-/// A PDF's first page as PNG (native builds). The web player's wasm module leaves PDFs as
-/// stored: the rasteriser would quadruple its size (ADR 0028).
-#[cfg(not(target_arch = "wasm32"))]
+/// A PDF's first page as PNG.
 fn pdf_to_png(bytes: &[u8]) -> Option<Vec<u8>> {
     crate::browser_pdf::pdf_to_png(bytes)
-}
-
-#[cfg(target_arch = "wasm32")]
-fn pdf_to_png(_bytes: &[u8]) -> Option<Vec<u8>> {
-    None
 }
 
 /// Decodes a TIFF and encodes it as an 8-bit PNG; `None` for layouts we do not handle.
