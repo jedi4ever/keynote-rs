@@ -43,6 +43,9 @@ mod export_options;
 mod font_face;
 mod fonts;
 mod html;
+mod html_char_effects;
+#[cfg(test)]
+mod html_char_effects_test;
 mod html_chart;
 mod html_chart_3d;
 mod html_chart_3d_lines;

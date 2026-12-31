@@ -3,6 +3,7 @@
 //! its `reports/*-baseline.txt`.
 
 mod background_compare;
+mod char_compare;
 mod comment_compare;
 mod corpus;
 mod gate;
@@ -11,6 +12,7 @@ mod known;
 mod list_compare;
 mod master_compare;
 mod media_compare;
+mod oracle_char_effects;
 mod oracle_geometry;
 mod oracle_media;
 mod oracle_styles;

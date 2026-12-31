@@ -168,6 +168,7 @@ pub(crate) fn char_style(chain: &Chain<'_>) -> CharStyle {
         bold: None,
         italic: None,
         color: chain.attribute("font-color").and_then(color),
+        effects: crate::TextEffects::default(),
     }
 }
 

@@ -162,6 +162,7 @@ set, so its maintainers have every file).
 | --- | --- | --- | --- |
 | Text boxes that grow with their text store a zero size; libetonyek invents a size from the text and places the box on the stored point by alignment | `8/test_alignement.key` slide 1 (six boxes), `7/macwrite.key` slide 2 (`reports/geometry.md`); `preview.jpg` of `8/test_alignement.key` draws each text where libetonyek's box is (left edge, centre or right edge on the point, vertically centred) | nothing | not a bug: a different representation; open in `reports/geometry.md` (ADR 0036) |
 | Keynote 1 tables (plug-in data) are not printed at all | `1/*.key`; libetonyek prints no table | a feature request, not a bug | draft |
+| Keynote 6+ table text gets a text shadow that the style stores switched off (`fo:text-shadow: #000000 212* -212*` = 5 pt at 315 degrees, character property 21 with field 6 = 0) | `8/group_complex.key` header cells `B1`, `A2`; 6-9 `table-borders-colors.key` (8 cells); Keynote's `preview.jpg` of `group_complex.key` (1024 px) shows both labels without any shadow | the unit of `212*` (fitted: 1/60 pt) | draft (table text is outside `reports/characters.md`, ADR 0038) |
 
 ## libetonyek: checked, not bugs
 

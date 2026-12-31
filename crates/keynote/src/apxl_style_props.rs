@@ -31,6 +31,7 @@ pub(crate) fn char_style(chain: &[&Element]) -> CharStyle {
         bold: lookup(chain, "bold", number).map(|v| v != 0.0),
         italic: lookup(chain, "italic", number).map(|v| v != 0.0),
         color: lookup(chain, "fontColor", color),
+        effects: crate::apxl_char_effects::effects(chain),
     }
 }
 
