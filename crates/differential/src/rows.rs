@@ -1,29 +1,67 @@
-//! Every comparison's rows, collected per corpus file, then written and gated.
+//! Every comparison's rows, collected per corpus file; `write.rs` writes and gates them.
+//! Besides each report's own rows, every fact keeps per-file results with a pin for the
+//! parity counts (ADR 0036).
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use crate::corpus::oracle_slide_count;
-use crate::report::{self, Outcome, Row};
+use crate::parity::FileResult;
+use crate::report::{Outcome, Row};
 use crate::{comment_compare, geometry_compare, master_compare, oracle_geometry, oracle_tables, oracle_text};
 use crate::{table_compare, table_report, text_compare, text_report};
 
+pub(crate) type Named = (String, PathBuf, bool, Option<String>);
+type Compared = Option<(bool, Option<String>, String)>;
+
 #[derive(Default)]
 pub(crate) struct Rows {
-    slides: Vec<Row>,
-    text: Vec<text_report::TextRow>,
-    tables: Vec<table_report::TableRow>,
-    comments: Vec<comment_compare::CommentRow>,
-    masters: Vec<(String, PathBuf, bool, Option<String>)>,
-    geometry: Vec<(String, PathBuf, geometry_compare::Verdict, Option<String>)>,
-    styles: Vec<(String, PathBuf, bool, Option<String>)>,
-    media: Vec<crate::media_compare::MediaRow>,
-    backgrounds: Vec<crate::media_compare::MediaRow>,
-    lists: Vec<crate::media_compare::MediaRow>,
-    shapes: Vec<crate::media_compare::MediaRow>,
-    cell_styles: Vec<crate::table_style_compare::CellStyleRow>,
+    pub slides: Vec<Row>,
+    pub text: Vec<text_report::TextRow>,
+    pub tables: Vec<table_report::TableRow>,
+    pub comments: Vec<comment_compare::CommentRow>,
+    pub masters: Vec<Named>,
+    pub geometry: Vec<(String, PathBuf, geometry_compare::Verdict, Option<String>)>,
+    pub styles: Vec<Named>,
+    pub media: Vec<Named>,
+    pub backgrounds: Vec<Named>,
+    pub lists: Vec<Named>,
+    pub shapes: Vec<Named>,
+    pub cell_styles: Vec<crate::table_style_compare::CellStyleRow>,
+    /// Per fact (report name), per file: the parity result.
+    pub results: BTreeMap<&'static str, Vec<FileResult>>,
 }
 
 impl Rows {
+    fn result(
+        &mut self,
+        fact: &'static str,
+        at: (&str, &Path),
+        same: bool,
+        pin: String,
+        example: Option<&str>,
+    ) {
+        let result = FileResult::file(at.0, at.1, same, pin, example);
+        self.results.entry(fact).or_default().push(result);
+    }
+
+    /// A same/different fact: its report row and its parity result.
+    fn named(&mut self, fact: &'static str, folder: &str, path: &Path, compared: Compared) {
+        let Some((same, example, pin)) = compared else {
+            return;
+        };
+        self.result(fact, (folder, path), same, pin, example.as_deref());
+        let row = (folder.to_owned(), path.to_path_buf(), same, example);
+        match fact {
+            "media" => self.media.push(row),
+            "shapes" => self.shapes.push(row),
+            "lists" => self.lists.push(row),
+            "backgrounds" => self.backgrounds.push(row),
+            "masters" => self.masters.push(row),
+            _ => self.styles.push(row),
+        }
+    }
+
     pub(crate) fn add(&mut self, folder: String, path: PathBuf) {
         let oracle = oracle_slide_count(&path);
         let mut opened = keynote::open(&path);
@@ -37,45 +75,57 @@ impl Rows {
         if let Ok(deck) = &mut opened {
             self.compare(&folder, &path, deck);
             let theirs = crate::oracle_media::oracle_media(&path);
-            let row = |r: Option<(bool, Option<String>)>| {
-                r.map(|(same, ex)| (folder.clone(), path.clone(), same, ex))
-            };
-            self.media.extend(row(
-                theirs.and_then(|t| crate::media_compare::compare_deck(deck, &t))
-            ));
-            self.shapes
-                .extend(row(crate::shape_compare::compare_deck(deck, &path)));
-            self.lists
-                .extend(row(crate::list_compare::compare_deck(deck, &path)));
-            self.backgrounds
-                .extend(row(crate::background_compare::compare_deck(deck, &path)));
+            let media = theirs.and_then(|t| crate::media_compare::compare_deck(deck, &t));
+            self.named("media", &folder, &path, media);
+            let shapes = crate::shape_compare::compare_deck(deck, &path);
+            self.named("shapes", &folder, &path, shapes);
+            let lists = crate::list_compare::compare_deck(deck, &path);
+            self.named("lists", &folder, &path, lists);
+            let backgrounds = crate::background_compare::compare_deck(deck, &path);
+            self.named("backgrounds", &folder, &path, backgrounds);
         }
-        self.slides.push(Row {
+        let row = Row {
             folder,
             path,
             oracle,
             outcome,
-        });
+        };
+        if row.oracle.is_some() {
+            let ours = match &row.outcome {
+                Outcome::Read { slides, .. } => slides.to_string(),
+                Outcome::Failed(error) => error.clone(),
+            };
+            let pin = crate::pin::pin(&ours, &row.oracle);
+            let (folder, path, same) = (row.folder.clone(), row.path.clone(), row.matches());
+            self.result("slides", (&folder, &path), same, pin, None);
+        }
+        self.slides.push(row);
     }
 
     fn compare(&mut self, folder: &str, path: &Path, deck: &keynote::Presentation) {
+        let at = (folder, path);
         let (folder, file) = (folder.to_owned(), path.to_path_buf());
         if let Some(theirs) = oracle_text::oracle_slides(path) {
-            let (same, example) = master_compare::compare_deck(deck, &theirs);
-            self.masters.push((folder.clone(), file.clone(), same, example));
-            if let Some((verdict, example)) = comment_compare::compare_deck(deck.slides(), &theirs) {
-                let row = comment_compare::CommentRow {
-                    folder: folder.clone(),
-                    path: file.clone(),
+            let masters = master_compare::compare_deck(deck, &theirs);
+            self.named("masters", &folder, path, Some(masters));
+            if let Some((verdict, example, pin)) = comment_compare::compare_deck(deck.slides(), &theirs) {
+                let same = verdict == comment_compare::Verdict::Same;
+                self.result("comments", at, same, pin, Some(&example));
+                let (folder, path) = (folder.clone(), file.clone());
+                self.comments.push(comment_compare::CommentRow {
+                    folder,
+                    path,
                     verdict,
                     example,
-                };
-                self.comments.push(row);
+                });
             }
-            let (verdict, example) = text_compare::compare_deck(deck.slides(), &theirs);
+            let (verdict, example, pin) = text_compare::compare_deck(deck.slides(), &theirs);
+            let same = verdict == text_compare::Verdict::Match;
+            self.result("text", at, same, pin, example.as_deref());
+            let (folder, path) = (folder.clone(), file.clone());
             self.text.push(text_report::TextRow {
-                folder: folder.clone(),
-                path: file.clone(),
+                folder,
+                path,
                 verdict,
                 example,
             });
@@ -87,109 +137,39 @@ impl Rows {
                 theirs.iter().any(|t| !t.is_empty()) || deck.slides().iter().any(|s| !s.tables.is_empty());
             if any && !keynote_1 {
                 let (verdict, example) = table_compare::compare_deck(deck.slides(), &theirs);
+                let same = verdict == crate::table_values::CellVerdict::Same;
+                self.result("tables", at, same, String::new(), example.as_deref());
+                let (folder, path) = (folder.clone(), file.clone());
                 self.tables.push(table_report::TableRow {
-                    folder: folder.clone(),
-                    path: file.clone(),
+                    folder,
+                    path,
                     verdict,
                     example,
                 });
             }
         }
-        let cells = crate::table_style_compare::compare_deck(deck.slides(), &folder, path);
-        self.cell_styles.extend(cells);
+        if let Some(row) = crate::table_style_compare::compare_deck(deck.slides(), &folder, path) {
+            let file = FileResult::file(&folder, path, true, String::new(), None).file;
+            let (same, total, pin, example) = (row.2, row.3, row.5.clone(), row.4.join("; "));
+            let result = FileResult {
+                file,
+                same,
+                total,
+                pin,
+                example,
+            };
+            self.results.entry("cell-styles").or_default().push(result);
+            self.cell_styles.push(row);
+        }
         if let Some(theirs) = crate::oracle_styles::oracle_styles(path) {
             let (same, example) = crate::style_compare::compare_deck(deck.slides(), &theirs);
-            self.styles.push((folder.clone(), file.clone(), same, example));
+            self.named("styles", &folder, path, Some((same, example, String::new())));
         }
         if let Some(theirs) = oracle_geometry::oracle_geometry(path) {
-            let (verdict, example) = geometry_compare::compare_deck(deck, &theirs);
+            let (verdict, example, pin) = geometry_compare::compare_deck(deck, &theirs);
+            let same = verdict == geometry_compare::Verdict::Same;
+            self.result("geometry", at, same, pin, example.as_deref());
             self.geometry.push((folder, file, verdict, example));
         }
     }
-
-    /// Writes every report; `false` if any count is below its baseline.
-    pub(crate) fn write_and_gate(&self) -> bool {
-        let same_geometry = self
-            .geometry
-            .iter()
-            .filter(|r| r.2 == geometry_compare::Verdict::Same)
-            .count();
-        let gates = [
-            (
-                "slide-count",
-                report::write(Path::new("reports/slides.md"), &self.slides),
-                self.slides.iter().filter(|r| r.matches()).count(),
-                "slides",
-            ),
-            (
-                "slide-text",
-                text_report::write(Path::new("reports/text.md"), &self.text),
-                text_report::matches(&self.text),
-                "text",
-            ),
-            (
-                "table",
-                table_report::write(Path::new("reports/tables.md"), &self.tables),
-                table_report::matches(&self.tables),
-                "tables",
-            ),
-            (
-                "comment",
-                comment_compare::write(Path::new("reports/comments.md"), &self.comments),
-                comment_compare::matches(&self.comments),
-                "comments",
-            ),
-            (
-                "master",
-                report::write_masters(Path::new("reports/masters.md"), &self.masters),
-                self.masters.iter().filter(|r| r.2).count(),
-                "masters",
-            ),
-            (
-                "geometry",
-                report::write_geometry(Path::new("reports/geometry.md"), &self.geometry),
-                same_geometry,
-                "geometry",
-            ),
-            (
-                "style",
-                report::write_styles(Path::new("reports/styles.md"), &self.styles),
-                self.styles.iter().filter(|r| r.2).count(),
-                "styles",
-            ),
-            (
-                "media",
-                crate::media_compare::write(Path::new("reports/media.md"), &self.media),
-                self.media.iter().filter(|r| r.2).count(),
-                "media",
-            ),
-        ];
-        let titled = [
-            ("shapes", "Shape paths vs libetonyek", SHAPES, &self.shapes),
-            ("lists", "List items vs libetonyek", LISTS, &self.lists),
-            (
-                "backgrounds",
-                "Slide backgrounds vs libetonyek",
-                BACKGROUNDS,
-                &self.backgrounds,
-            ),
-        ]
-        .map(|(name, title, about, rows)| {
-            let path = format!("reports/{name}.md");
-            let summary = crate::media_compare::write_titled(Path::new(&path), title, about, name, rows);
-            (name, summary, rows.iter().filter(|r| r.2).count(), name)
-        });
-        let (cells, same_cells) =
-            crate::table_style_compare::write(Path::new("reports/cell-styles.md"), &self.cell_styles);
-        let cells = ("cell-style", cells, same_cells, "cell-styles");
-        let mut ok = true;
-        for (what, summary, matches, name) in gates.into_iter().chain(titled).chain([cells]) {
-            ok &= crate::gate::gate(what, &summary, matches, &format!("reports/{name}-baseline.txt"));
-        }
-        ok
-    }
 }
-
-const SHAPES: &str = "Per Keynote 6+ file (masters excluded) every shape's path in whole points, in order.";
-const LISTS: &str = "Per file (masters excluded) every list item with a visible label: level and label kind. For Keynote 2-5 files the label of the level above is compared: libetonyek reads the bullet one level off (ADR 0026).";
-const BACKGROUNDS: &str = "Keynote 2+ files; per slide the fill kind and its colours (or picture hash).";

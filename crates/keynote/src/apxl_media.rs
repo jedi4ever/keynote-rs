@@ -1,7 +1,8 @@
 //! Pictures and movies of Keynote 1-5 slides (facts: `docs/format/apxl.md`, "Media"):
 //! Keynote 2-3 `sf:image` (`sf:binary/sf:data`), Keynote 4-5 `sf:media` holding
-//! `sf:image-media` or `sf:movie-media`; movies name their file in `sf:main-movie` and
-//! their still in `sf:poster-image`. Data elements may be `sf:data-ref`s.
+//! `sf:image-media` or `sf:movie-media`; movies name their file in `sf:main-movie` (or
+//! `sf:main-movie-ref`) and their still in `sf:poster-image`. Data elements may be
+//! `sf:data-ref`s.
 
 use crate::apxl_drawables::Context;
 use crate::apxl_geometry::{geometry_frame, own_frame, Ids};
@@ -56,7 +57,12 @@ fn read<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Media> {
             y: c.y - f.y,
             ..c
         });
-    if let Some(movie) = element.find("main-movie") {
+    // A second use of the same movie names it with `sf:main-movie-ref` (Keynote 2-4).
+    let main_movie = element.find("main-movie").or_else(|| {
+        let reference = element.find("main-movie-ref")?;
+        ids.get(reference.attribute("IDREF")?)
+    });
+    if let Some(movie) = main_movie {
         let poster = element.find("poster-image").and_then(|p| data_path(p, ids));
         let entry = movie.attribute("path").map(str::to_owned);
         return Some(Media {

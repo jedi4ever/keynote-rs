@@ -93,16 +93,17 @@ fn theirs(path: &Path, keynote_1: bool) -> Option<Vec<String>> {
     Some(out)
 }
 
-/// `(same, example)`; `None` for decks without shapes on either side or without a trace.
-pub(crate) fn compare_deck(deck: &Presentation, path: &Path) -> Option<(bool, Option<String>)> {
+/// `(same, example, pin)`; `None` for decks without shapes on either side or without a trace.
+pub(crate) fn compare_deck(deck: &Presentation, path: &Path) -> Option<(bool, Option<String>, String)> {
     let theirs = theirs(path, matches!(deck.generation(), keynote::Generation::Apxl1))?;
     let ours = ours(deck);
     if theirs.is_empty() && ours.is_empty() {
         return None;
     }
+    let pin = crate::pin::pin(&ours, &theirs);
     let same = |a: &String, b: &String| close(a.split(" [").next().unwrap_or(""), b);
     if ours.len() == theirs.len() && ours.iter().zip(&theirs).all(|(a, b)| same(a, b)) {
-        return Some((true, None));
+        return Some((true, None, pin));
     }
     let index = ours
         .iter()
@@ -118,7 +119,7 @@ pub(crate) fn compare_deck(deck: &Presentation, path: &Path) -> Option<(bool, Op
         ours.len(),
         theirs.len()
     );
-    Some((false, Some(example)))
+    Some((false, Some(example), pin))
 }
 
 /// Same operations and points within 1.5 pt (rounding on both sides).
