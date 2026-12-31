@@ -33,10 +33,12 @@ these faults, largest first:
   which collapse to the larger of the two between neighbours (and are dropped at the top
   and bottom of a box, as the padding was). Evidence: downloaded decks of both
   generations whose paragraphs store unequal values: Keynote's line pitch is smaller than
-  the sum by the smaller value on several pairs, and an A/B of the two rules on the 23
-  decks holding such slides scores 49 slides better and 5 worse with the larger value. It
-  is not exact: one of the worse pairs shows a gap close to the sum, so the real rule may
-  depend on something not yet read (open).
+  the sum by the smaller value on several pairs, and an A/B of the two rules (nothing
+  else changed) on the 23 decks holding unequal values scores 49 slides better and 5
+  worse with the larger value; split by slide: equal before and after (Keynote 2-5) 32
+  better, 0 worse; equal (6+) 5 better, 1 worse; unequal (6+) 12 better, 3 worse. Over
+  all downloaded decks the slides with equal values went 206 better, 10 worse with the
+  whole change. It is not exact: one worse pair shows a gap close to the sum (open).
 - **Label colour and font**: Keynote 6+ list style field 21 is one colour for every
   level's label, field 23 one label font; Keynote 2-5 `labelCharacterStyle{N + 1}` is the
   character style of level N's label (its `fontColor` and `fontName` are read). Without a
