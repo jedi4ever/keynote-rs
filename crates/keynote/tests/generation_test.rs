@@ -47,5 +47,8 @@ fn refuses_other_iwork_documents() {
 #[test]
 fn refuses_password_protected_packages() {
     let locked = zip_package(&[("Index/Document.iwa", b"x"), (".iwph", b"x")], false);
-    assert!(matches!(open_bytes(locked), Err(KeynoteError::PasswordProtected)));
+    assert!(matches!(
+        open_bytes(locked),
+        Err(KeynoteError::PasswordProtected { .. })
+    ));
 }

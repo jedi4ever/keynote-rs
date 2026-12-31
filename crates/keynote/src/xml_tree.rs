@@ -27,6 +27,11 @@ impl Element {
             .map(|(_, value)| value.as_str())
     }
 
+    /// Every attribute, `(local name, value)`, in stored order.
+    pub(crate) fn attributes(&self) -> &[(String, String)] {
+        &self.attributes
+    }
+
     pub(crate) fn elements(&self) -> impl Iterator<Item = &Element> {
         self.children.iter().filter_map(|node| match node {
             Node::Element(element) => Some(element),

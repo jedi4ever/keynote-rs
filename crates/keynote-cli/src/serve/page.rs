@@ -144,7 +144,11 @@ pub(crate) fn page(
         names.len()
     );
     tree_html(&tree(names), current, &mut out);
-    out.push_str("</aside><main class=\"deck\">");
+    out.push_str("</aside><main class=\"deck\"");
+    if let (Some((_, deck)), View::Slides) = (deck, view) {
+        out.push_str(&keynote_render::deck_attributes(deck));
+    }
+    out.push('>');
     match deck {
         Some((path, deck)) => {
             let encoded = encode(path);

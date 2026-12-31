@@ -221,24 +221,66 @@
     for (let i = clamp(index); i >= 0 && i < frames.length; i -= step) if (!hidden(i)) return i;
     return clamp(index);
   };
-  const go = (index, step = index >= current ? 1 : -1) => {
+  const go = (index, step = index >= current ? 1 : -1, fresh = false) => {
     if (!frames.length) return;
     const from = current;
     current = shown(index, step);
     show();
     /* Present mode: transitions and builds (viewer_builds.js). */
-    if (window.KnAnim) window.KnAnim.arrive(frames, from, current, presenting(), () => go(current + 1));
+    if (window.KnAnim) window.KnAnim.arrive(frames, from, current, presenting(), () => nextSlide(), fresh);
     if (!presenting()) {
       following = false;
       frames[current].scrollIntoView({ block: 'center' });
       setTimeout(() => { following = true; }, 600);
     }
+    selfPlay();
   };
 
+  /* Show settings (`data-show` on the deck, ADR 0044), read when used: `loop` starts again
+     after the last slide, `self-playing` moves on by itself after the stored delays,
+     `links-only` ignores clicks and keys, `restart` goes back to the first slide after
+     `idle` seconds without input, `autoplay` presents on open. Stored values only: a
+     self-playing show without a stored delay waits for the viewer. */
+  const settings = () => {
+    try { return JSON.parse((deck && deck.dataset.show) || '{}'); } catch (e) { return {}; }
+  };
+  /* After the last shown slide: the first again when the show loops, else nowhere. */
+  const nextSlide = () => {
+    const last = shown(frames.length - 1, -1);
+    if (presenting() && settings().loop === true && current >= last) go(shown(0, 1), 1, true);
+    else go(current + 1);
+  };
+  let autoTimer = 0;
+  const selfPlay = () => {
+    clearTimeout(autoTimer);
+    const s = settings();
+    if (!presenting() || s.kind !== 'self-playing') return;
+    const builds = window.KnAnim && window.KnAnim.remaining(frames[current]);
+    if (!builds && s.loop !== true && current >= shown(frames.length - 1, -1)) return;
+    const wait = builds ? s.build : s.slide;
+    if (typeof wait !== 'number') return;
+    autoTimer = setTimeout(() => advance(), wait * 1000);
+  };
+  let idleTimer = 0;
+  const idleWatch = () => {
+    clearTimeout(idleTimer);
+    const s = settings();
+    if (!presenting() || s.restart !== true || typeof s.idle !== 'number') return;
+    idleTimer = setTimeout(() => go(shown(0, 1), 1, true), s.idle * 1000);
+  };
+  for (const name of ['keydown', 'pointerdown', 'wheel']) document.addEventListener(name, idleWatch, true);
+
   /* Next: the current slide's next build in present mode, else the next slide. */
+  const advance = () => {
+    if (presenting() && window.KnAnim && window.KnAnim.next(frames[current], () => nextSlide())) {
+      selfPlay();
+      return;
+    }
+    nextSlide();
+  };
   const forward = () => {
-    if (presenting() && window.KnAnim && window.KnAnim.next(frames[current], () => go(current + 1))) return;
-    go(current + 1);
+    if (presenting() && settings().kind === 'links-only') return;
+    advance();
   };
 
   /* Fit the slides to the resized slide area first: the ResizeObserver runs after this
@@ -258,6 +300,7 @@
     }
     if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
     go(current);
+    idleWatch();
   };
   document.addEventListener('fullscreenchange', () => {
     if (!document.fullscreenElement && presenting()) present(false);
@@ -391,5 +434,6 @@
   if (frames.length) {
     show();
     requestAnimationFrame(() => frames[current].scrollIntoView({ block: 'center' }));
+    if (settings().autoplay === true) present(true);
   }
 })();

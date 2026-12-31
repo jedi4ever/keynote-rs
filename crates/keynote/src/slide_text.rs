@@ -70,6 +70,7 @@ mod tests {
             comments: Vec::new(),
             master: None,
             skipped: false,
+            depth: 0,
             thumbnail: None,
             order: Vec::new(),
             charts: Vec::new(),

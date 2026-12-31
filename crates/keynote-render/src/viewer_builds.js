@@ -239,14 +239,21 @@
 
   window.KnAnim = {
     /* After the viewer moved from slide `from` to `to` (indices into `all`). */
-    arrive(all, from, to, presenting, advance) {
+    /* `fresh`: play the slide from its start even when arriving backwards (a loop). */
+    arrive(all, from, to, presenting, advance, fresh) {
       for (const frame of all) if (!presenting || frame !== all[to]) reset(frame);
       if (!presenting || !all[to]) return;
-      if (to === from && states.has(all[to])) return; /* a refit, not a move */
+      if (to === from && !fresh && states.has(all[to])) return; /* a refit, not a move */
       reset(all[to]);
-      if (to === from + 1) enter(all[to], transition(all[from], all[to]), advance);
+      if (to === from + 1 || (fresh && all[from])) enter(all[to], transition(all[from], all[to]), advance);
       else if (to < from) finish(all[to]);
       else enter(all[to], 0, advance);
+    },
+    /* Whether the slide still has a build to play (self-playing shows wait the build
+       delay for it, else the slide delay). */
+    remaining(frame) {
+      const state = states.get(frame);
+      return Boolean(state) && (state.pending.length > 0 || state.next < state.steps.length);
     },
     /* A click: ends the running step at once, else plays the next; false when the slide
        has no step left (the viewer then moves on). */

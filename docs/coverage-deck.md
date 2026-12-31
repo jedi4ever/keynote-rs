@@ -220,6 +220,26 @@ No public Keynote 6+ deck has these; the reading comes from public Numbers files
 - **78.** `Table: formulas` : 2, 3, 4 and below them `=SUM(A1:A3)`; a text formula
   `=UPPER("abc")` next to it.
 
+## R. Show settings, slide groups, password (6 items)
+
+Show settings belong to the whole document, so 85, 87, 88 and 89 are small separate decks
+(two or three slides each, named as given); 86 and 90 go in the coverage deck itself.
+
+- **85.** Deck `show-selfplaying.key`: Document > Presentation Type **Self-Playing**, delay
+  between transitions 7 s, between builds 3 s. Slide 2 has a text box with a Dissolve build
+  in, and its transition set to start **Automatically** after 4 s.
+- **86.** `Slide groups: one collapsed` : in the coverage deck, indent two slides under
+  this one (drag them right in the navigator) and collapse the group (the triangle); indent
+  one more slide under the next slide and leave that group open.
+- **87.** Deck `show-loop.key`: Presentation Type **Normal**, **Loop slideshow** on,
+  **Restart show if idle** after 2 minutes, **Automatically play upon open** on.
+- **88.** Deck `show-links-only.key`: Presentation Type **Links Only**, one shape on slide
+  1 linked to slide 2.
+- **89.** Deck `password.key`: File > Set Password, password `coverage`, hint `the deck`.
+  Two slides with a title each; save it again once after setting the password.
+- **90.** `Document: German (Germany)` : File > Advanced > Language & Region > German,
+  Germany, before saving the coverage deck.
+
 ## What I do with it
 
 - Run it through the comparison and send you a per-slide score.

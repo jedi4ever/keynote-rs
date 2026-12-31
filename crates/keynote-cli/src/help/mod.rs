@@ -65,7 +65,14 @@ Usage: kn <command> [options] FILE\n",
     section(
         &mut out,
         "Options",
-        &[HELP, ("-V, --version", "Print the version")],
+        &[
+            HELP,
+            ("-V, --version", "Print the version"),
+            (
+                "--password PASSWORD",
+                "Open a password-protected presentation (or set KN_PASSWORD)",
+            ),
+        ],
         0,
     );
     let examples = [

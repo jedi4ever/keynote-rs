@@ -54,7 +54,7 @@ impl Decks {
         let path = relative
             .split('/')
             .fold(self.root.clone(), |p, part| p.join(part));
-        let deck = Arc::new(Mutex::new(keynote::open(&path).ok()?));
+        let deck = Arc::new(Mutex::new(crate::password::open_deck(&path).ok()?));
         let mut cache = self.cache.lock().ok()?;
         if cache.len() >= CACHE {
             let evict = cache.keys().next()?.clone();

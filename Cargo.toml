@@ -26,6 +26,12 @@ snap = "1.1"
 zip = { version = "9", default-features = false, features = ["deflate"] }
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 quick-xml = "0.43"
+# Password-protected packages (ADR 0044): AES-128-CBC, PBKDF2-HMAC-SHA1, SHA-256 check.
+aes = "0.9"
+cbc = { version = "0.2", default-features = false, features = ["block-padding", "alloc"] }
+pbkdf2 = { version = "0.13", default-features = false, features = ["hmac"] }
+sha1 = { version = "0.11", default-features = false }
+sha2 = { version = "0.11", default-features = false }
 # Markdown preview in the viewer.
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
 

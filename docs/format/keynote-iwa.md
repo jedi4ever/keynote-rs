@@ -306,3 +306,16 @@ cupertino-files public fixture deck (downloaded for `kn dump` only, never commit
 | Its storage's text is one U+FFFC whose attachment (storage field 9, `{1: index, 2: object}`) is a type 2043 object `{4: "decimal"}`: the slide-number field | 445 type 2043 objects over dirs 6-9 and the fixtures, all `decimal`, one per slide-number placeholder |
 | Skipped slides are not numbered and do not count | Keynote User Guide, "Show or hide slide numbers" ("Skipped slides aren't numbered"); no deck shows both (coverage deck 59-61) |
 | Paragraph properties (paragraph style 12) field 32: a stroke `{1: colour, 2: width, 5: 4, 6: pattern {1: 2 none}}`; field 6: a colour with alpha 0. *Probably* the paragraph border and background fill; every stored one draws nothing: not read (coverage deck 63-64) | census of 19,254 paragraph styles (32 in 165, 6 in 489) |
+
+## Show settings, slide groups, language (ADR 0044)
+
+| Fact | Source |
+| --- | --- |
+| Show fields 10 and 11 (doubles) are the self-playing slide and build delays in seconds | corpus: 122 IWA decks and 19 cupertino fixtures, all 5 and 2, Keynote 2-5's `kiosk-slide-delay` / `kiosk-build-delay` values; *inferred* from that match |
+| Show field 16 (double) is the idle time before a restart, in seconds | same: 900 everywhere (15 minutes, Keynote's default); *inferred* |
+| Show fields 8, 9, 15 and 18 (varints) are 0 everywhere: the presentation type, loop, restart when idle and play on open are probably among them, which is which is unknown; not decoded, listed by `kn info` when set | no sample (coverage deck 85, 87, 88) |
+| Slide node field 21 is the outline level plus 1 (1 at the top) | corpus: dirs 7-9 `slide-hierarchy.key` (1, 2, 3, 3, 2, 1 for the deck whose Keynote 2-5 versions store depths 0, 1, 2, 2, 1, 0); master nodes 1 |
+| Keynote 6 nests the slide nodes instead (node field 1): a child is one level deeper | corpus: dir 6 `slide-hierarchy.key` (same four indented slides) |
+| Slide node field 20 is 0 on slide nodes only; whether it is the collapsed flag is unknown | no sample (coverage deck 86) |
+| Document field 3 -> 3 is the document's language tag (`en-GB`, `fr`, `cs`, `da`, `de`, `id`, `en`); 3 -> 1 -> 4 a locale (`en_FR`, `fr_FR`, `cs_CZ`, `da_DK`); 3 -> 1 -> 9 another locale (`fr_FR`, `en_CZ`, `en_US`; not read) | census: 122 corpus decks and 19 fixtures; which one Keynote's Language & Region setting writes: coverage deck 90 |
+| `Metadata/BuildVersionHistory.plist` is an XML property list of the builds that saved the file (`M6.0-1473-1`, `M7.3.1-5249-2`, `M9.0-6194-2`) | corpus: dirs 6-9 |

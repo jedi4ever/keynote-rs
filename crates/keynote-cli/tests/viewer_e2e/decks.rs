@@ -109,4 +109,21 @@ pub fn write_decks(dir: &Path) {
         zip_package(&[("index.apxl", &xml)], false),
     )
     .unwrap();
+    // `show.key`: three slides, the second indented under the first, played once.
+    let show = String::from_utf8(presentation(&[
+        slide("Top", "", None),
+        slide("Inside", "", None).replacen("<key:slide>", "<key:slide key:depth=\"1\">", 1),
+        slide("Top again", "", None),
+    ]))
+    .unwrap()
+    .replacen(
+        "<key:presentation ",
+        "<key:presentation key:play-mode=\"interactive\" key:mode=\"once\" key:kiosk-slide-delay=\"5\" ",
+        1,
+    );
+    std::fs::write(
+        dir.join("show.key"),
+        zip_package(&[("index.apxl", show.as_bytes())], false),
+    )
+    .unwrap();
 }

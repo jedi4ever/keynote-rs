@@ -34,8 +34,9 @@ Other:
   help     Help for one command
 
 Options:
-  -h, --help     Print this help
-  -V, --version  Print the version
+  -h, --help           Print this help
+  -V, --version        Print the version
+  --password PASSWORD  Open a password-protected presentation (or set KN_PASSWORD)
 
 Examples:
   kn text --notes talk.key        Slide text and speaker notes
@@ -233,8 +234,11 @@ Usage: kn info FILE
 Prints the generation (apxl1 = Keynote 1, apxl2 = Keynote 2-5, iwa = Keynote 6+),
 how it is stored, the number of package entries, slides (hidden ones included) and
 masters, the document's title, authors, keywords and comment when it stores them
-(Keynote 2-5), and for Keynote 6+ the number of objects and any component that could
-not be decoded.
+(Keynote 2-5), the slide size, format version, the builds that saved it, language,
+the show settings (type, loop, self-playing delays, restart when idle) and how many
+slides are indented in slide groups, whether it is password protected, and for
+Keynote 6+ the number of objects and any component that could not be decoded.
+A password-protected file needs --password PASSWORD (or KN_PASSWORD).
 
 Arguments:
   FILE  A .key file or .key bundle folder (Keynote 1 to today)

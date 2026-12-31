@@ -16,6 +16,7 @@ Keynote) without Keynote, LibreOffice or a Mac, as a Rust library and the `kn` c
 | A Keynote 1 deck (`presentation.apxl`) | slides laid out and styled: text, bullets, shapes and lines, pictures, tables, master backgrounds, speaker notes; rendered as HTML |
 | A Keynote 2-5 / iWork '05-'09 deck (`index.apxl`) | text, notes, comments, tables, pictures and movies, shapes, charts (2D and 3D), masters and themes, builds and transitions; rendered as HTML |
 | A Keynote 6+ deck (`Index/*.iwa`) | the same (3D charts excepted), plus connection lines, Display P3 colours, slide numbers, pictures' and shapes' accessibility descriptions (as alt text) and every stored object with decoded protobuf fields |
+| A password-protected deck | opened with `--password` (or `KN_PASSWORD`); without it, `kn` says the deck is locked and shows the stored hint |
 
 Out of it: an HTML page per deck (folder or one file), Markdown, a print page to save as
 PDF, the pictures and movies, a viewer (`kn serve`), a
@@ -25,7 +26,9 @@ desktop app. The [capability table](#capabilities) shows what is done and what i
 Not yet: 3D charts in Keynote 6+; donut, radar, bubble and interactive charts, log axes,
 trendlines and error bars (no sample deck); corner connection lines, hyphenation, custom
 cell formats and table names or captions on the slide, build directions in Keynote 6+,
-object titles and captions, paragraph borders and backgrounds, slide numbers in Keynote 1-5
+object titles and captions, paragraph borders and backgrounds, slide numbers in Keynote 1-5,
+self-playing, links-only and looping shows as stored (present mode plays them, the reader
+knows only the default), collapsed slide groups, passwords in the web player
 (no public deck shows them), writing or editing decks,
 a native PDF writer. Several stored values are read on a guess where no public deck shows
 them (marked "inferred" in the [format notes](docs/format/README.md)); a
