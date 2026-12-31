@@ -7,6 +7,7 @@ mod comment_compare;
 mod corpus;
 mod gate;
 mod geometry_compare;
+mod known;
 mod list_compare;
 mod master_compare;
 mod media_compare;
@@ -15,6 +16,9 @@ mod oracle_media;
 mod oracle_styles;
 mod oracle_tables;
 mod oracle_text;
+mod parity;
+mod parity_report;
+mod pin;
 mod report;
 mod rows;
 mod shape_compare;
@@ -25,6 +29,7 @@ mod table_style_compare;
 mod table_values;
 mod text_compare;
 mod text_report;
+mod write;
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -43,7 +48,7 @@ fn main() -> ExitCode {
     for (folder, path) in corpus_files(root) {
         rows.add(folder, path);
     }
-    if rows.write_and_gate() {
+    if write::write_and_gate(&rows) {
         ExitCode::SUCCESS
     } else {
         ExitCode::FAILURE

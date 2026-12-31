@@ -91,22 +91,22 @@ fn oracle(path: &Path, keynote_1: bool) -> Option<Vec<String>> {
     Some(out)
 }
 
-/// `None` without a trace.
-pub(crate) fn compare_deck(deck: &mut Presentation, path: &Path) -> Option<(bool, Option<String>)> {
+/// `None` without a trace; else `(same, every differing slide, pin)`.
+pub(crate) fn compare_deck(deck: &mut Presentation, path: &Path) -> Option<(bool, Option<String>, String)> {
     let theirs = oracle(path, deck.generation() == keynote::Generation::Apxl1)?;
     let fills: Vec<Option<Fill>> = deck.slides().iter().map(|s| s.background.clone()).collect();
     let ours: Vec<String> = fills.iter().map(|f| key(f.as_ref(), deck)).collect();
+    let pin = crate::pin::pin(&ours, &theirs);
     if ours == theirs {
-        return Some((true, None));
+        return Some((true, None, pin));
     }
-    let index = ours.iter().zip(&theirs).position(|(a, b)| a != b).unwrap_or(0);
-    let example = format!(
-        "slide {}: ours {:?} libetonyek {:?} ({} vs {} slides)",
-        index + 1,
-        ours.get(index),
-        theirs.get(index),
-        ours.len(),
-        theirs.len()
-    );
-    Some((false, Some(example)))
+    let mut differences: Vec<String> = ours
+        .iter()
+        .zip(&theirs)
+        .enumerate()
+        .filter(|(_, (a, b))| a != b)
+        .map(|(index, (a, b))| format!("slide {}: ours {a:?} libetonyek {b:?}", index + 1))
+        .collect();
+    differences.push(format!("({} vs {} slides)", ours.len(), theirs.len()));
+    Some((false, Some(differences.join("; ")), pin))
 }

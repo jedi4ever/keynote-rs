@@ -108,28 +108,33 @@ target/release/kn dump --fields talk.key
   every byte.
 - Corpus: all 286 Keynote files of the libetonyek test set (Keynote 1 to 9) open and every
   IWA component decodes.
-- `make differential` against libetonyek's output, gated by `reports/*-baseline.txt`:
-  - slide count equal for **286/286** files ([report](reports/slides.md));
-  - slide text and notes equal for **282/286** files ([report](reports/text.md)); the other 4
-    are hand-indented test files where libetonyek drops whitespace (a reference quirk);
-  - tables equal (size, covered cells, spans, values) for **34/34** files with tables
-    ([report](reports/tables.md));
-  - comments equal for **21/25** files with comments ([report](reports/comments.md)); the other
-    4 are Keynote 3 comments and an old trace, which libetonyek does not print;
-  - each slide's master equal for **284/286** files ([report](reports/masters.md)); the other 2
-    are an old trace and a libetonyek slide-order bug on nested Keynote 6 slides;
-  - slide size and the frames of text objects and tables equal for **283/286** files
-    ([report](reports/geometry.md)): 1 libetonyek integer-size quirk, 2 auto-sizing text boxes
-    whose size libetonyek estimates from the text;
-  - text styles of every run equal for **284/286** files ([report](reports/styles.md));
-    Keynote 1 styles are not read yet;
-  - pictures and movies equal for **24/29** files with media ([report](reports/media.md));
-  - slide backgrounds equal for **279/284** files ([report](reports/backgrounds.md));
-  - list items (level and label) equal for **25/30** files with lists
-    ([report](reports/lists.md)); Keynote 2-5 is compared one level apart, because libetonyek
-    picks the bullet one level off ([ADR 0026](docs/adrs/0026-lists-compared-one-level-apart.md));
-  - shape paths equal for **104/111** files with shapes ([report](reports/shapes.md));
-  - table cell fills and borders equal for **148/224** cells ([report](reports/cell-styles.md)).
+- `make differential` against libetonyek's output, gated by `reports/*-baseline.txt`
+  (`min_matches` for plain matches, `min_corrected` for the corrected total). Per fact:
+  files (or cells) matching libetonyek, those where libetonyek is proven wrong (Keynote's
+  own thumbnail or preview inside the deck shows what we read; each case has its evidence
+  and is pinned to both sides' output in
+  [reports/known-differences.toml](reports/known-differences.toml),
+  [ADR 0036](docs/adrs/0036-proven-libetonyek-differences.md)), the corrected total, and
+  what is still open; each report lists every open case and why. Keynote 2-5 lists are
+  compared one level apart ([ADR 0026](docs/adrs/0026-lists-compared-one-level-apart.md)).
+
+<!-- parity:start -->
+| Fact | Matches libetonyek | libetonyek proven wrong | Corrected | Still open |
+| --- | --- | --- | --- | --- |
+| [Slide count](reports/slides.md) | 286 | 0 | 286 of 286 files | 0 |
+| [Slide text and notes](reports/text.md) | 282 | 0 | 282 of 286 files | 4 |
+| [Tables](reports/tables.md) | 34 | 0 | 34 of 34 files | 0 |
+| [Comments](reports/comments.md) | 21 | 0 | 21 of 25 files | 4 |
+| [Masters](reports/masters.md) | 284 | 0 | 284 of 286 files | 2 |
+| [Geometry](reports/geometry.md) | 283 | 0 | 283 of 286 files | 3 |
+| [Text styles](reports/styles.md) | 286 | 0 | 286 of 286 files | 0 |
+| [Pictures and movies](reports/media.md) | 24 | 1 | 25 of 29 files | 4 |
+| [Backgrounds](reports/backgrounds.md) | 281 | 4 | 285 of 286 files | 1 |
+| [Lists](reports/lists.md) | 25 | 5 | 30 of 30 files | 0 |
+| [Shapes](reports/shapes.md) | 106 | 4 | 110 of 112 files | 2 |
+| [Cell fills and borders](reports/cell-styles.md) | 158 | 57 | 215 of 224 cells | 9 |
+<!-- parity:end -->
+
 - Rendered slides against Keynote's own thumbnails (`make thumbs`): **633 of 689** public
   slides close ([report](reports/thumbnails.md)); on a private set of 65 decks (14,449
   slides, counts only) 10,596 close, 3,201 partial, 652 different, median difference 2.1 %.

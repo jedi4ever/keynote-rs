@@ -96,9 +96,9 @@ fn theirs(path: &Path) -> Option<Vec<String>> {
     Some(out)
 }
 
-/// `(same, example)`; `None` when neither side has list items or there is no trace, and for
+/// `(same, example, pin)`; `None` when neither side has list items or there is no trace, and for
 /// Keynote 1, whose bullets libetonyek prints as plain paragraphs (ADR 0030).
-pub(crate) fn compare_deck(deck: &Presentation, path: &Path) -> Option<(bool, Option<String>)> {
+pub(crate) fn compare_deck(deck: &Presentation, path: &Path) -> Option<(bool, Option<String>, String)> {
     if deck.generation() == keynote::Generation::Apxl1 {
         return None;
     }
@@ -107,6 +107,7 @@ pub(crate) fn compare_deck(deck: &Presentation, path: &Path) -> Option<(bool, Op
     if theirs.is_empty() && ours.is_empty() {
         return None;
     }
+    let pin = crate::pin::pin(&ours, &theirs);
     // A picture bullet that libetonyek could not load is printed as a plain bullet.
     let same_item = |a: &String, b: &String| {
         a == b
@@ -115,7 +116,7 @@ pub(crate) fn compare_deck(deck: &Presentation, path: &Path) -> Option<(bool, Op
                 && b.contains("bullet"))
     };
     if ours.len() == theirs.len() && ours.iter().zip(&theirs).all(|(a, b)| same_item(a, b)) {
-        return Some((true, None));
+        return Some((true, None, pin));
     }
     let index = ours
         .iter()
@@ -130,5 +131,5 @@ pub(crate) fn compare_deck(deck: &Presentation, path: &Path) -> Option<(bool, Op
         ours.len(),
         theirs.len()
     );
-    Some((false, Some(example)))
+    Some((false, Some(example), pin))
 }

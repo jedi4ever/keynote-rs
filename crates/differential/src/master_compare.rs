@@ -8,11 +8,12 @@ use keynote::{Generation, Presentation};
 
 use crate::oracle_text::OracleSlide;
 
-/// `(matches, example of the first difference)`.
-pub(crate) fn compare_deck(deck: &Presentation, theirs: &[OracleSlide]) -> (bool, Option<String>) {
+/// `(matches, example of the first difference, pin)`.
+pub(crate) fn compare_deck(deck: &Presentation, theirs: &[OracleSlide]) -> (bool, Option<String>, String) {
     let ours = deck.slides();
     if ours.len() != theirs.len() {
-        return (false, Some("slide count differs".into()));
+        let pin = crate::pin::pin(&ours.len(), &theirs.len());
+        return (false, Some("slide count differs".into()), pin);
     }
     let our_names: Vec<Option<String>> = ours
         .iter()
@@ -34,7 +35,8 @@ pub(crate) fn compare_deck(deck: &Presentation, theirs: &[OracleSlide]) -> (bool
     };
     let same = partition && (deck.generation() == Generation::Iwa || named());
     let example = (!same).then(|| format!("ours {our_names:?}, libetonyek {their_names:?}"));
-    (same, example)
+    let pin = crate::pin::pin(&(&our_names, &indices), &their_names);
+    (same, example, pin)
 }
 
 /// Each slide's master renumbered by first use, so two labellings can be compared.

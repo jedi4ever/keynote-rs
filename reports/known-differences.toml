@@ -1,0 +1,343 @@
+# Known differences from libetonyek's output (ADR 0036). Reviewed by hand; read by
+# `make differential`.
+#
+# verdict = "proven": libetonyek is wrong, and Keynote's own thumbnail or preview INSIDE the
+#   deck shows what we read. Counted as corrected only while the file's `pin` (a hash of both
+#   sides' compared output for that file, printed in the report) is unchanged: if our output
+#   or the trace changes, the file is a plain difference again and the gate fails until the
+#   entry is reviewed. `cells` (cell-styles only) says how many of the file's differing
+#   cells the entry covers.
+# verdict = "open": not settled; `why` says what is missing and what would settle it.
+#
+# Thumbnails: `kn html --thumbnails` (Keynote 5: thumbs/st*.jpg, Keynote 6+: Data/st-*.jpg);
+# previews: preview.jpg (Keynote 6+) or QuickLook/Thumbnail.* (first slide only).
+
+# ---- text -------------------------------------------------------------------------------
+
+[[difference]]
+fact = "text"
+file = "2/styles.key"
+verdict = "open"
+why = "Hand-indented XML: whitespace between two spans (`another` newline `text`); we keep it as a space, libetonyek drops it. Keynote 2 decks hold no slide thumbnails, so nothing in the deck shows how Keynote reads it. Settles by opening the file in Keynote."
+
+[[difference]]
+fact = "text"
+file = "3/styles.key"
+verdict = "open"
+why = "Same hand-indented whitespace between spans as 2/styles.key; Keynote 3 decks hold no slide thumbnails. Settles by opening the file in Keynote."
+
+[[difference]]
+fact = "text"
+file = "3/text-long.key"
+verdict = "open"
+why = "Hand-indented whitespace between a link and the following span (`enhancements` newline `.`); we keep a space, libetonyek none. No slide thumbnails in Keynote 3 decks. Settles by opening the file in Keynote."
+
+[[difference]]
+fact = "text"
+file = "5/styles.key"
+verdict = "open"
+why = "Same hand-indented whitespace between spans; the deck's thumbnail of slide 1 is 60 x 45 px, too small to show a space (and Keynote writes no such whitespace itself, so the thumbnail may predate the hand edit). Settles by opening the file in Keynote."
+
+# ---- comments ---------------------------------------------------------------------------
+
+[[difference]]
+fact = "comments"
+file = "3/comment.key"
+verdict = "open"
+why = "We read the comment `A comment`; libetonyek prints no Keynote 3 comments (its Keynote 4 save prints it). Keynote's thumbnails never draw comments and Keynote 3 decks have none, so no picture in the deck can settle it."
+
+[[difference]]
+fact = "comments"
+file = "3/media.key"
+verdict = "open"
+why = "An empty comment on slide 4; libetonyek prints no Keynote 3 comments (the Keynote 4 save prints the same empty comment). Thumbnails never show comments."
+
+[[difference]]
+fact = "comments"
+file = "3/table-extra-content.key"
+verdict = "open"
+why = "An empty comment on slide 1; libetonyek prints no Keynote 3 comments. Thumbnails never show comments."
+
+[[difference]]
+fact = "comments"
+file = "5/media.key"
+verdict = "open"
+why = "An empty comment on slide 4; the 2013 trace of this deck prints no comments at all. Thumbnails never show comments; settles with a current libetonyek trace of the deck."
+
+# ---- masters ----------------------------------------------------------------------------
+
+[[difference]]
+fact = "masters"
+file = "5/media.key"
+verdict = "open"
+why = "The 2013 trace prints no master names (`startSlide` carries only the size); we read `Blank` for every slide. A thumbnail cannot show a master's name. Settles with a current libetonyek trace."
+
+[[difference]]
+fact = "masters"
+file = "6/slide-hierarchy.key"
+verdict = "open"
+why = "libetonyek prints the title slide 5th (slides nested under it first); the Keynote 5, 7 and 9 saves agree with our order. All six slides and both masters are blank in Keynote's thumbnails, so the deck itself cannot show the order."
+
+# ---- geometry ---------------------------------------------------------------------------
+
+[[difference]]
+fact = "geometry"
+file = "1/test2.key"
+verdict = "open"
+why = "The file stores `size=\"199.5 35\"`; libetonyek prints 199 pt. Half a point of an invisible text frame does not show in Keynote's 1 thumbnails."
+
+[[difference]]
+fact = "geometry"
+file = "7/macwrite.key"
+verdict = "open"
+why = "A growing text box stores a point and size 0 x 0 (we keep that); libetonyek prints a box measured from the text and placed on the point by alignment. Not a libetonyek error: Keynote's thumbnail draws the text where libetonyek's box is. Closing it needs text measurement in the reader, which rule 4 (only data from the file) rules out (ADR 0036)."
+
+[[difference]]
+fact = "geometry"
+file = "8/test_alignement.key"
+verdict = "open"
+why = "Six growing text boxes stored as points (size 0 x 0); libetonyek prints measured boxes. preview.jpg puts the left, centred and right texts where libetonyek's boxes are (the point is the left edge, centre or right edge and the vertical centre), so libetonyek is not wrong; the representations differ (ADR 0036)."
+
+# ---- media ------------------------------------------------------------------------------
+
+[[difference]]
+fact = "media"
+file = "2/media.key"
+verdict = "open"
+why = "Slide 3: a picture turned 37.4 degrees (`sf:angle`). We compare its stored frame (182 x 192 pt); libetonyek prints an unturned box 261 x 42 pt (the turned picture's width, a wrong height, no turn). Keynote 2 decks hold no slide thumbnails. The Keynote 5 save's thumbnail (5/media.key slide 3) shows the picture turned about its centre, which supports the stored frame but is another file. Note: we do not draw the turn either (a rendering gap, not part of this fact)."
+
+[[difference]]
+fact = "media"
+file = "3/media.key"
+verdict = "open"
+why = "Same turned picture as 2/media.key slide 3; Keynote 3 decks hold no slide thumbnails."
+
+[[difference]]
+fact = "media"
+file = "4/media.key"
+verdict = "open"
+why = "Same turned picture as 2/media.key slide 3 (a PNG, 175 x 175 pt, libetonyek 245 x 33 pt); Keynote 4 decks hold no slide thumbnails."
+
+[[difference]]
+fact = "media"
+file = "5/media.key"
+verdict = "open"
+why = "The 2013 trace prints no picture data (every hash differs) and no movies (slides 5-13). Settles with a current libetonyek trace of the deck."
+
+[[difference]]
+fact = "media"
+file = "5/masters.key"
+verdict = "proven"
+pin = "7d8ed5afd9973e60"
+ours = "slides 8-12: a JPEG theme picture (not stored in the file) at [192, 129, 640, 359] pt on slides 8-9, [561, 155, 332, 443] on 10-11, [565, 227, 323, 431] on 12"
+theirs = "no picture on slides 8-12"
+evidence = "Keynote's thumbnails of slides 8 to 12 (thumbs, 60 x 45 px) each show a photo, at 19-80 % x 18-64 % y on slides 8-9, 55-87 % x 20-79 % y on 10-11 and 55-86 % x 29-86 % y on 12: where our frames are."
+
+# ---- backgrounds ------------------------------------------------------------------------
+
+[[difference]]
+fact = "backgrounds"
+file = "5/media.key"
+verdict = "open"
+why = "The 2013 trace prints no slide fill at all (read as none); we read white. Keynote's thumbnails are white, but `none` is not visibly different from white. Settles with a current libetonyek trace."
+
+[[difference]]
+fact = "backgrounds"
+file = "6/slide-bg.key"
+verdict = "proven"
+pin = "703eb50ed3c31ee7"
+ours = "slide 5: a picture fill whose picture is not stored in the file (a Keynote texture)"
+theirs = "slide 5: no fill"
+evidence = "Keynote's thumbnail of slide 5 (266 x 200 px) is a grey texture with a visible grain over the whole slide, a picture fill, not an empty slide."
+
+[[difference]]
+fact = "backgrounds"
+file = "7/slide-bg.key"
+verdict = "proven"
+pin = "600a3450f7ff474a"
+ours = "slide 5: a picture fill whose picture is not stored in the file (a Keynote texture)"
+theirs = "slide 5: solid #a8a8a8"
+evidence = "Keynote's thumbnail of slide 5 (266 x 200 px) is a grey texture with a visible grain, not a flat colour."
+
+[[difference]]
+fact = "backgrounds"
+file = "8/slide-bg.key"
+verdict = "proven"
+pin = "600a3450f7ff474a"
+ours = "slide 5: a picture fill whose picture is not stored in the file (a Keynote texture)"
+theirs = "slide 5: solid #a8a8a8"
+evidence = "Keynote's thumbnail of slide 5 (266 x 200 px) is a grey texture with a visible grain, not a flat colour."
+
+[[difference]]
+fact = "backgrounds"
+file = "9/slide-bg.key"
+verdict = "proven"
+pin = "600a3450f7ff474a"
+ours = "slide 5: a picture fill whose picture is not stored in the file (a Keynote texture)"
+theirs = "slide 5: solid #a8a8a8"
+evidence = "Keynote's thumbnail of slide 5 (266 x 200 px) is a grey texture with a visible grain, not a flat colour."
+
+# ---- lists ------------------------------------------------------------------------------
+
+[[difference]]
+fact = "lists"
+file = "6/list.key"
+verdict = "proven"
+pin = "008c5af286ea48b8"
+ours = "item 1: level 1, bullet ★"
+theirs = "item 1: level 1, bullet •"
+evidence = "preview.jpg (1028 x 772, the deck's only slide) shows a ★ before `1`."
+
+[[difference]]
+fact = "lists"
+file = "7/list.key"
+verdict = "proven"
+pin = "008c5af286ea48b8"
+ours = "item 1: level 1, bullet ★"
+theirs = "item 1: level 1, bullet •"
+evidence = "Keynote's thumbnail of slide 1 (266 x 200 px) shows a ★ before `1`."
+
+[[difference]]
+fact = "lists"
+file = "8/list.key"
+verdict = "proven"
+pin = "008c5af286ea48b8"
+ours = "item 1: level 1, bullet ★"
+theirs = "item 1: level 1, bullet •"
+evidence = "Keynote's thumbnail of slide 1 (266 x 200 px) shows a ★ before `1`."
+
+[[difference]]
+fact = "lists"
+file = "9/list.key"
+verdict = "proven"
+pin = "008c5af286ea48b8"
+ours = "item 1: level 1, bullet ★"
+theirs = "item 1: level 1, bullet •"
+evidence = "Keynote's thumbnail of slide 1 (266 x 200 px) shows a ★ before `1`."
+
+[[difference]]
+fact = "lists"
+file = "7/macwrite.key"
+verdict = "proven"
+pin = "072854c87a3f6eee"
+ours = "36 items: slide 4 the URL line is a bulleted item; slide 6 a ➡ bullet; slides 7-8 `-` bullets; slide 8 a picture bullet before `a text can be stored normally`"
+theirs = "34 items: slide 4 the URL line is a plain paragraph; every bullet printed as •; slide 8 that item has no bullet"
+evidence = "Keynote's thumbnails (266 x 200 px): slide 4 shows a bullet before the sourceforge URL; slide 6 an arrow before `to decode surely...`; slide 7 dashes before the third-level items and `MacWrite II and MacWrite Pro`; slide 8 a dash before `7(i)a(l)...` and a small mark before `a text can be stored normally`."
+
+# ---- shapes -----------------------------------------------------------------------------
+
+[[difference]]
+fact = "shapes"
+file = "5/callout-shapes.key"
+verdict = "open"
+why = "Callout tail on slide 5: ours runs from the tip into a notch at (477, 422), libetonyek straight to (512, 434). The deck's thumbnails are 60 x 45 px: the notch is about 2 pixels there, too small to be certain. The 7-9 saves show the notch."
+
+[[difference]]
+fact = "shapes"
+file = "6/callout-shapes.key"
+verdict = "open"
+why = "Same callout tail as 5/callout-shapes.key; this deck's thumbnails are 60 x 45 px, too small to see the notch."
+
+[[difference]]
+fact = "shapes"
+file = "7/callout-shapes.key"
+verdict = "proven"
+pin = "816431986ac9574b"
+ours = "shape 5 (rounded callout): tail edge from the tip (444, 442) to a notch at (477, 422), then round the corner"
+theirs = "shape 5: tail edge straight from the tip (444, 442) to (512, 434)"
+evidence = "Keynote's thumbnail of slide 5 (266 x 200 px), enlarged: a white concave notch between the tail and the round bottom of the bubble; libetonyek's straight edge runs below it through white pixels that its outline would fill, ours follows the tail's edge."
+
+[[difference]]
+fact = "shapes"
+file = "8/callout-shapes.key"
+verdict = "proven"
+pin = "816431986ac9574b"
+ours = "shape 5 (rounded callout): tail edge from the tip (444, 442) to a notch at (477, 422), then round the corner"
+theirs = "shape 5: tail edge straight from the tip (444, 442) to (512, 434)"
+evidence = "Keynote's thumbnail of slide 5 (266 x 200 px), enlarged: a white concave notch between the tail and the round bottom of the bubble, which libetonyek's straight edge would fill."
+
+[[difference]]
+fact = "shapes"
+file = "9/callout-shapes.key"
+verdict = "proven"
+pin = "816431986ac9574b"
+ours = "shape 5 (rounded callout): tail edge from the tip (444, 442) to a notch at (477, 422), then round the corner"
+theirs = "shape 5: tail edge straight from the tip (444, 442) to (512, 434)"
+evidence = "Keynote's thumbnail of slide 5 (266 x 200 px), enlarged: a white concave notch between the tail and the round bottom of the bubble, which libetonyek's straight edge would fill."
+
+[[difference]]
+fact = "shapes"
+file = "5/styles2.key"
+verdict = "proven"
+pin = "d5402f5728dae6f5"
+ours = "a filled 100 x 100 pt square at (245, 200) on slide 7 (its picture fill comes from the theme's shape style)"
+theirs = "no shape: a text object with no fill"
+evidence = "Keynote's thumbnail of slide 7 (60 x 45 px) shows a dark filled square at pixels 14-20 x 12-18, i.e. about 240-341 x 205-307 pt: our square."
+
+# ---- cell styles ------------------------------------------------------------------------
+
+[[difference]]
+fact = "cell-styles"
+file = "4/tables.key"
+verdict = "open"
+why = "6 picture-filled cells (slides 2, 3; libetonyek prints no picture fills) and 3 banded cells on slide 6 (libetonyek prints no banding for Keynote 4). Keynote 4 decks hold only a preview of slide 1, so nothing in the deck shows these slides."
+
+[[difference]]
+fact = "cell-styles"
+file = "5/table-borders-colors.key"
+verdict = "proven"
+pin = "b941fc0a663a21f5"
+cells = 5
+ours = "banded fill (#dcdfe2, a calibrated-RGB grey) on body rows 2 and 4, cells (2,1) (2,3) (4,1) (4,3); a picture fill in (3,3)"
+theirs = "#ffffff in those four cells; no fill in (3,3)"
+evidence = "QuickLook/Thumbnail.png (512 x 384, the only slide): rows 2 and 4 are grey (228, 229, 233 after Keynote's colour management), not white, and (3,3) is a dark texture."
+
+[[difference]]
+fact = "cell-styles"
+file = "6/table-borders-colors.key"
+verdict = "proven"
+pin = "204643a3c6bd7ca5"
+cells = 10
+ours = "banding #e3e5e8 on body rows 2 and 4, rows 1 and 3 white; a picture fill in (3,3)"
+theirs = "banding on rows 1 and 3, rows 2 and 4 white; no fill in (3,3)"
+evidence = "preview.jpg (the only slide): body row 1 white (brown own cell at the end), row 2 grey, row 3 white with a dark texture in its last cell, row 4 grey."
+
+[[difference]]
+fact = "cell-styles"
+file = "7/table-borders-colors.key"
+verdict = "proven"
+pin = "204643a3c6bd7ca5"
+cells = 10
+ours = "banding #e3e5e8 on body rows 2 and 4, rows 1 and 3 white; a picture fill in (3,3)"
+theirs = "banding on rows 1 and 3, rows 2 and 4 white; no fill in (3,3)"
+evidence = "preview.jpg (the only slide): rows 2 and 4 grey, rows 1 and 3 white, dark texture in (3,3)."
+
+[[difference]]
+fact = "cell-styles"
+file = "8/table-borders-colors.key"
+verdict = "proven"
+pin = "204643a3c6bd7ca5"
+cells = 10
+ours = "banding #e3e5e8 on body rows 2 and 4, rows 1 and 3 white; a picture fill in (3,3)"
+theirs = "banding on rows 1 and 3, rows 2 and 4 white; no fill in (3,3)"
+evidence = "preview.jpg (the only slide): rows 2 and 4 grey, rows 1 and 3 white, dark texture in (3,3)."
+
+[[difference]]
+fact = "cell-styles"
+file = "9/table-borders-colors.key"
+verdict = "proven"
+pin = "204643a3c6bd7ca5"
+cells = 10
+ours = "banding #e3e5e8 on body rows 2 and 4, rows 1 and 3 white; a picture fill in (3,3)"
+theirs = "banding on rows 1 and 3, rows 2 and 4 white; no fill in (3,3)"
+evidence = "preview.jpg (the only slide): rows 2 and 4 grey (228, 229, 233), rows 1 and 3 white (255), dark texture in (3,3)."
+
+[[difference]]
+fact = "cell-styles"
+file = "8/group_complex.key"
+verdict = "proven"
+pin = "9a126511bdf96de9"
+cells = 12
+ours = "banding #efefef on body rows 2 and 4 (columns 1-3), rows 1 and 3 unfilled"
+theirs = "banding on rows 1 and 3, rows 2 and 4 unfilled"
+evidence = "preview.jpg (the only slide): the table's body row 1 (A2) is white, row 2 light grey, row 3 white, row 4 light grey."

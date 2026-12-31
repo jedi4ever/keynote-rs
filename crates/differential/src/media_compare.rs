@@ -35,36 +35,38 @@ fn ours(deck: &mut Presentation) -> Vec<Vec<MediaKey>> {
     slides
 }
 
-/// `None` when neither side has media.
+/// `None` when neither side has media; else `(same, every differing slide, pin)`.
 pub(crate) fn compare_deck(
     deck: &mut Presentation,
     theirs: &[Vec<MediaKey>],
-) -> Option<(bool, Option<String>)> {
+) -> Option<(bool, Option<String>, String)> {
     let ours = ours(deck);
     if ours.iter().all(Vec::is_empty) && theirs.iter().all(Vec::is_empty) {
         return None;
     }
+    let pin = crate::pin::pin(&ours, &theirs);
     if ours.len() != theirs.len() {
-        return Some((false, Some("slide count differs".into())));
+        return Some((false, Some("slide count differs".into()), pin));
     }
+    let mut differences = Vec::new();
     for (index, (a, b)) in ours.iter().zip(theirs).enumerate() {
         let (mut a, mut b) = (a.clone(), b.clone());
         a.sort();
         b.sort();
         if a != b {
             let only = |x: &[MediaKey], y: &[MediaKey]| x.iter().find(|k| !y.contains(k)).cloned();
-            let example = format!(
+            differences.push(format!(
                 "slide {}: ours {:?} libetonyek {:?} (counts {} vs {})",
                 index + 1,
                 only(&a, &b),
                 only(&b, &a),
                 a.len(),
                 b.len()
-            );
-            return Some((false, Some(example)));
+            ));
         }
     }
-    Some((true, None))
+    let example = (!differences.is_empty()).then(|| differences.join("; "));
+    Some((differences.is_empty(), example, pin))
 }
 
 /// Writes `reports/media.md`.

@@ -50,7 +50,11 @@ pub(crate) fn base64(text: &str) -> Vec<u8> {
 pub(crate) fn oracle_media(path: &Path) -> Option<Vec<Vec<MediaKey>>> {
     let mut raw = path.as_os_str().to_owned();
     raw.push(".raw");
-    let trace = std::fs::read_to_string(raw).ok()?;
+    parse(&std::fs::read_to_string(raw).ok()?)
+}
+
+/// Media per slide (outside masters) of one trace.
+fn parse(trace: &str) -> Option<Vec<Vec<MediaKey>>> {
     let mut slides: Vec<Vec<MediaKey>> = Vec::new();
     let mut in_master = false;
     for line in trace.lines() {
@@ -63,7 +67,11 @@ pub(crate) fn oracle_media(path: &Path) -> Option<Vec<Vec<MediaKey>>> {
         } else if call.starts_with("startSlide") {
             slides.push(Vec::new());
         } else if call.starts_with("drawGraphicObject") && !in_master {
-            let mime = attribute(call, "librevenge:mime-type").unwrap_or("").to_owned();
+            // The 2013 trace format writes the key as `libwpg:mime-type`.
+            let mime = attribute(call, "librevenge:mime-type")
+                .or_else(|| attribute(call, "libwpg:mime-type"))
+                .unwrap_or("")
+                .to_owned();
             let data = attribute(call, "office:binary-data")
                 .map(base64)
                 .unwrap_or_default();
@@ -77,4 +85,27 @@ pub(crate) fn oracle_media(path: &Path) -> Option<Vec<Vec<MediaKey>>> {
         }
     }
     Some(slides)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse;
+
+    #[test]
+    fn reads_the_mime_type_of_old_traces() {
+        // The 2013 trace format (corpus 5/media.key.raw) names the key `libwpg:mime-type`.
+        let trace = "RawPainter::startSlide(svg:height: 10.6667in, svg:width: 14.2222in)\n\
+RawPainter::drawGraphicObject (libwpg:mime-type: image/png, svg:height: 2.4306in, svg:width: 2.4306in, \
+svg:x: 6.0091in, svg:y: 4.2314in)\nRawPainter::endSlide\n";
+        let slides = parse(trace).expect("a trace");
+        assert_eq!(slides[0][0].0, "image/png");
+        assert_eq!(slides[0][0].1, [60091, 42314, 24306, 24306]);
+    }
+
+    #[test]
+    fn reads_the_mime_type_of_current_traces() {
+        let trace = "startSlide(svg:height: 10.6667in)\ndrawGraphicObject(librevenge:mime-type: \
+application/pdf, svg:height: 0.5806in, svg:width: 3.6282in, svg:x: 4.8641in, svg:y: 4.6205in)\nendSlide()\n";
+        assert_eq!(parse(trace).expect("a trace")[0][0].0, "application/pdf");
+    }
 }

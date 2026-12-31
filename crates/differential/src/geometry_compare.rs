@@ -44,18 +44,29 @@ fn compare(ours: &[Rounded], theirs: &[Rounded]) -> Verdict {
     }
 }
 
-pub(crate) fn compare_deck(deck: &Presentation, theirs: &OracleGeometry) -> (Verdict, Option<String>) {
+/// The worst verdict, an example of it and the file's pin.
+pub(crate) fn compare_deck(
+    deck: &Presentation,
+    theirs: &OracleGeometry,
+) -> (Verdict, Option<String>, String) {
     let slides = deck.slides();
-    if slides.len() != theirs.sizes.len() {
-        return (Verdict::Different, Some("slide count differs".into()));
-    }
     let size = deck
         .slide_size()
         .map(|s| [round_points(s.width), round_points(s.height), 0, 0]);
+    let mut pin = crate::pin::Pin::default();
+    pin.add(&(slides.len(), size, &theirs.sizes));
+    if slides.len() != theirs.sizes.len() {
+        return (
+            Verdict::Different,
+            Some("slide count differs".into()),
+            pin.finish(),
+        );
+    }
     if let Some(wrong) = theirs.sizes.iter().find(|s| Some(**s) != size) {
         return (
             Verdict::Different,
             Some(format!("slide size: ours {size:?}, libetonyek {wrong:?}")),
+            pin.finish(),
         );
     }
     let mut worst = (Verdict::Same, None);
@@ -76,6 +87,7 @@ pub(crate) fn compare_deck(deck: &Presentation, theirs: &OracleGeometry) -> (Ver
             .filter_map(|t| t.frame.as_ref())
             .map(rounded)
             .collect();
+        pin.add(&(&text, &theirs.text[index], &tables, &theirs.tables[index]));
         let verdict = compare(&text, &theirs.text[index]).max(compare(&tables, &theirs.tables[index]));
         if verdict > worst.0 {
             let example = format!(
@@ -87,5 +99,5 @@ pub(crate) fn compare_deck(deck: &Presentation, theirs: &OracleGeometry) -> (Ver
             worst = (verdict, Some(example));
         }
     }
-    worst
+    (worst.0, worst.1, pin.finish())
 }

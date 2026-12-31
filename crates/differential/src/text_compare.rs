@@ -44,21 +44,24 @@ fn compare(ours: &[String], theirs: &[String]) -> Verdict {
 }
 
 /// The worst verdict over all slides (text and notes); differing slide counts differ.
-/// Also returns the first slide that is not a match, for the report.
-pub(crate) fn compare_deck(ours: &[Slide], theirs: &[OracleSlide]) -> (Verdict, Option<String>) {
+/// Also returns the first slide that is not a match, for the report, and the file's pin.
+pub(crate) fn compare_deck(ours: &[Slide], theirs: &[OracleSlide]) -> (Verdict, Option<String>, String) {
     if ours.len() != theirs.len() {
         return (
             Verdict::Differ,
             Some(format!("{} slides vs {}", ours.len(), theirs.len())),
+            crate::pin::pin(&ours.len(), &theirs.len()),
         );
     }
     let mut worst = Verdict::Match;
     let mut example = None;
+    let mut pin = crate::pin::Pin::default();
     for (index, (slide, oracle)) in ours.iter().zip(theirs).enumerate() {
         let our_text = normalised(slide.text.iter().flat_map(|b| b.paragraphs.iter().cloned()));
         let their_text = normalised(oracle.text.iter().cloned());
         let our_notes = normalised(slide.notes.iter().cloned());
         let their_notes = normalised(oracle.notes.iter().cloned());
+        pin.add(&(&our_text, &their_text, &our_notes, &their_notes));
         let verdict = compare(&our_text, &their_text).max(compare(&our_notes, &their_notes));
         if verdict > Verdict::Match && example.is_none() {
             let (ours_only, theirs_only) = difference(&our_text, &their_text);
@@ -70,7 +73,7 @@ pub(crate) fn compare_deck(ours: &[Slide], theirs: &[OracleSlide]) -> (Verdict, 
         }
         worst = worst.max(verdict);
     }
-    (worst, example)
+    (worst, example, pin.finish())
 }
 
 /// Paragraphs only in `ours` and only in `theirs` (multiset difference both ways).

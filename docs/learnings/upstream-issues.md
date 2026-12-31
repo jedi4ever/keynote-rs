@@ -26,7 +26,8 @@ set, so its maintainers have every file).
 - **Proposed fix**: walk the Keynote 6 slide tree parent first, then its children (depth
   first, pre-order), as for Keynote 7+.
 - **Impact**: slide order wrong for every Keynote 6 deck with indented slides.
-- **Status**: ready (`reports/masters.md`).
+- **Status**: ready (`reports/masters.md`); open in `reports/known-differences.toml`: the
+  deck's own thumbnails are blank, so only the other saves show the order.
 
 ### 2. Keynote 1: fractional object sizes are truncated to whole points
 
@@ -35,7 +36,8 @@ set, so its maintainers have every file).
 - **Expected**: 2.7708 in, the stored size.
 - **Proposed fix**: read Keynote 1 sizes and positions as decimal numbers.
 - **Impact**: frames off by up to 1 pt.
-- **Status**: ready (`reports/geometry.md`).
+- **Status**: ready (`reports/geometry.md`); open in `reports/known-differences.toml`: half a
+  point of a text frame does not show in Keynote's thumbnails.
 
 ### 3. Keynote 6+: custom bullet characters and picture bullets print as `•`
 
@@ -120,11 +122,45 @@ set, so its maintainers have every file).
 - **Impact**: banded Keynote 4-5 tables come out unstriped.
 - **Status**: ready (`reports/cell-styles.md`: 7 cells).
 
+### 9. Keynote 6+: some list items lose their bullet
+
+- **Reproduction**: `7/macwrite.key`. Slide 4: the first body paragraph (a URL) is printed
+  as a plain paragraph before the list, outside any `openListElement`. Slide 8: the item
+  `a text can be stored normally, ...` opens a list level without `text:bullet-char`.
+- **Expected**: what Keynote's thumbnails of slides 4 and 8 (266 x 200 px) show: a bullet
+  before the URL, and a small mark before `a text can be stored normally`.
+- **Impact**: bullets missing on some Keynote 6+ list items (with finding 3, all of
+  `reports/lists.md`'s differences in this deck).
+- **Status**: ready (`reports/known-differences.toml`, lists, proven).
+
+### 10. Keynote 5-9: a theme picture that is not in the package is dropped or flattened
+
+- **Reproduction**: `5/masters.key` slides 8-12: photo placeholders whose picture lives in
+  Keynote's theme (`Shared/...`, not in the file); libetonyek prints no picture. `6/slide-bg.key`
+  slide 5: a texture background not in the file; libetonyek prints no fill; `7-9/slide-bg.key`
+  slide 5: it prints solid `#a8a8a8`.
+- **Expected**: what Keynote's thumbnails show: a photo at the placeholder's frame on slides
+  8-12, a grey grained texture on slide 5. Without the picture, at least a picture fill (or
+  a placeholder), not "nothing" or a flat colour.
+- **Status**: ready (`reports/known-differences.toml`, media and backgrounds, proven).
+
+### 11. Keynote 2-5: a turned picture prints as an unturned box with a wrong height
+
+- **Reproduction**: `2/media.key` slide 3 (also 3, 4): a picture 182 x 192 pt turned by
+  37.4 degrees (`sf:angle`). libetonyek prints `svg:width: 3.6282in, svg:height: 0.5806in`
+  (261 x 42 pt) and no rotation: the width is the turned picture's width
+  (182 cos + 192 sin), the height `|182 sin - 192 cos|` instead of `182 sin + 192 cos`.
+  The Keynote 5 save prints width and height swapped (`5/media.key`, 2013 trace).
+- **Expected**: the stored frame with a rotation (or at least the turned picture's full
+  bounding box, 261 x 263 pt).
+- **Status**: draft: Keynote 2-4 decks hold no slide thumbnails; the Keynote 5 save's
+  thumbnail shows the picture turned about its centre.
+
 ## libetonyek: drafts
 
 | Finding | Evidence | Still to check | Status |
 | --- | --- | --- | --- |
-| Text boxes that grow with their text store a zero size; libetonyek invents a size from the text and centres the box on the stored point | `8/test_alignement.key` slide 1 (six boxes), `7/macwrite.key` slide 2 (`reports/geometry.md`) | where Keynote's thumbnail puts the text relative to the stored point | draft |
+| Text boxes that grow with their text store a zero size; libetonyek invents a size from the text and places the box on the stored point by alignment | `8/test_alignement.key` slide 1 (six boxes), `7/macwrite.key` slide 2 (`reports/geometry.md`); `preview.jpg` of `8/test_alignement.key` draws each text where libetonyek's box is (left edge, centre or right edge on the point, vertically centred) | nothing | not a bug: a different representation; open in `reports/geometry.md` (ADR 0036) |
 | Keynote 1 tables (plug-in data) are not printed at all | `1/*.key`; libetonyek prints no table | a feature request, not a bug | draft |
 
 ## libetonyek: checked, not bugs
@@ -137,12 +173,12 @@ set, so its maintainers have every file).
 | Table grid lines from the table style (header separators, outer frame, body lines) and picture cell fills are not printed; only a cell's own borders and colour fills are | 6-9 `table-borders-colors.key`: the dashed purple frame and blue body lines of Keynote's preview are missing | note: a gap, not wrong output |
 | Older traces prefix calls with `RawPainter::` | `5/media.key.raw` | not a bug (old trace format) |
 | Radial gradients look swapped (`start-color #00397a`, `end-color #0065c0`) | 6-9 `slide-bg.key` slide 4; Keynote's thumbnail is lighter in the centre | not a bug: an ODF radial gradient runs from the edge (start) to the centre (end) |
-| A picture fill whose picture is not in the file prints as solid `#a8a8a8` | 7-9 `slide-bg.key` slide 5; Keynote's thumbnail shows a grey texture | note: a fair fallback |
+| A picture fill whose picture is not in the file prints as solid `#a8a8a8` | 7-9 `slide-bg.key` slide 5; Keynote's thumbnail shows a grey grained texture | wrong kind of fill: see finding 10 (proven in `reports/known-differences.toml`) |
 | Callouts: libetonyek draws a path with a tail where we draw a box | 5-9 `callout-shapes.key`, `shapes.key` shape 12; Keynote's thumbnail shows the tail | not a bug; fixed on our side (`iwa_shape_callout.rs`) |
 | A flipped Keynote 2-5 square: libetonyek at y 308-408 pt, ours at 220-320 | 3-5 `shape-transformations.key` slide 4; Keynote's 60 × 45 px thumbnail has it on rows 18-23 (307-410 pt) | not a bug; fixed on our side (group flips) |
-| A callout tail whose base runs round a rounded corner continues on the next side from the end of that corner by the distance it ran past the corner on the square box (`L 512 434` = radius 45.9 + 3.9), so the tail is a straight wedge to the middle of the bottom | 5-9 `callout-shapes.key` slide 5 (radius 45.9, tail 11.5); Keynote's thumbnail (dir 9, 266 x 200 px) shows a concave notch between tail and body where ours has it: the 19 px that only libetonyek's outline covers average grey 183 (fill 96, white 255), and no pixel is covered by ours only. Keynote 4's stored bezier (`4/callout-shapes.key`) is no reference: it differs from both readers on the other callouts too (square callout base 19 pt apart) | draft: the tail base is 35 pt too wide |
+| A callout tail whose base runs round a rounded corner continues on the next side from the end of that corner by the distance it ran past the corner on the square box (`L 512 434` = radius 45.9 + 3.9), so the tail is a straight wedge to the middle of the bottom | 5-9 `callout-shapes.key` slide 5 (radius 45.9, tail 11.5); Keynote's thumbnail (dir 9, 266 x 200 px) shows a concave notch between tail and body where ours has it: the 19 px that only libetonyek's outline covers average grey 183 (fill 96, white 255), and no pixel is covered by ours only. Keynote 4's stored bezier (`4/callout-shapes.key`) is no reference: it differs from both readers on the other callouts too (square callout base 19 pt apart). Checked again by eye on the enlarged dir 7, 8 and 9 thumbnails with both tail edges drawn on them: libetonyek's straight edge runs through the white notch | ready for dirs 7-9 (proven in `reports/known-differences.toml`); dirs 5-6 open (60 x 45 px thumbnails) |
 | A Keynote 5 graphic style with `sf:fill` = `sf:null` is drawn with its parent's picture fill | `5/shape-style.key` slide 1 (`draw:fill: bitmap`); the same slide saved by Keynote 6-9 prints `draw:fill: none`, and Keynote's own thumbnail of it (dir 6) is an empty slide | draft: explicit none ignored |
-| A Keynote 5 shape with text whose fill comes from the theme's shape style (a picture fill) prints as a text object with `draw:fill: none` | `5/styles2.key` slide 7 (white text on a 100 x 100 square at 245, 200); Keynote's thumbnail shows a dark filled square there | draft: theme picture fill dropped, so the shape is missing in `reports/shapes.md` |
+| A Keynote 5 shape with text whose fill comes from the theme's shape style (a picture fill) prints as a text object with `draw:fill: none` | `5/styles2.key` slide 7 (white text on a 100 x 100 square at 245, 200); Keynote's thumbnail (60 x 45 px) shows a dark filled square at pixels 14-20 x 12-18 | ready (proven in `reports/known-differences.toml`, shapes) |
 | A Keynote 2-4 shape with text and a fill prints as a filled text object, not a path | 2-4 `styles2.key` slide 9, `4/shape-text.key` | not a bug (same picture); `make differential` counts such text objects as rectangles |
 | Shadow direction: offset x = offset × cos(angle), y = offset × sin(angle), y down | 9 `shape-style.key` slide 8: (14.9, 10.0) pt falls down-right in Keynote's thumbnail | agrees with Keynote for drop shadows; a 315° shadow is in the public set only switched off (`9/images.key`), so that case is unchecked |
 

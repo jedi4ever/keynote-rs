@@ -1,1 +1,2 @@
 min_matches 24
+min_corrected 25

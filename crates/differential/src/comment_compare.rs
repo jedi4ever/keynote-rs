@@ -28,16 +28,18 @@ fn comment_text(paragraphs: &[String]) -> String {
     normalise(&paragraphs.join(" "))
 }
 
-/// `None` when neither side has a comment.
-pub(crate) fn compare_deck(ours: &[Slide], theirs: &[OracleSlide]) -> Option<(Verdict, String)> {
+/// `None` when neither side has a comment; else the verdict, the worst slide and the pin.
+pub(crate) fn compare_deck(ours: &[Slide], theirs: &[OracleSlide]) -> Option<(Verdict, String, String)> {
     let any = ours.iter().any(|s| !s.comments.is_empty()) || theirs.iter().any(|s| !s.comments.is_empty());
     if !any {
         return None;
     }
     if ours.len() != theirs.len() {
-        return Some((Verdict::Different, "slide count differs".into()));
+        let pin = crate::pin::pin(&ours.len(), &theirs.len());
+        return Some((Verdict::Different, "slide count differs".into(), pin));
     }
     let mut worst = (Verdict::Same, String::new());
+    let mut pin = crate::pin::Pin::default();
     for (index, (slide, oracle)) in ours.iter().zip(theirs).enumerate() {
         let mut mine: Vec<String> = slide
             .comments
@@ -47,6 +49,7 @@ pub(crate) fn compare_deck(ours: &[Slide], theirs: &[OracleSlide]) -> Option<(Ve
         let mut other: Vec<String> = oracle.comments.iter().map(|c| comment_text(c)).collect();
         mine.sort();
         other.sort();
+        pin.add(&(&mine, &other));
         let verdict = match (mine == other, other.is_empty()) {
             (true, _) => Verdict::Same,
             (false, true) => Verdict::OursOnly,
@@ -59,7 +62,7 @@ pub(crate) fn compare_deck(ours: &[Slide], theirs: &[OracleSlide]) -> Option<(Ve
             );
         }
     }
-    Some(worst)
+    Some((worst.0, worst.1, pin.finish()))
 }
 
 pub(crate) fn matches(rows: &[CommentRow]) -> usize {
