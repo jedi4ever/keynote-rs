@@ -78,6 +78,7 @@ mod html_shape;
 mod html_show;
 mod html_table;
 mod html_table_controls;
+mod html_table_edges;
 mod html_table_lines;
 mod html_table_text;
 mod html_text_box;

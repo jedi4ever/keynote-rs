@@ -15,7 +15,6 @@ use crate::{Fill, Table};
 pub(crate) const CELL_STYLE_TYPE: u32 = 6004;
 pub(crate) const TABLE_STYLE_TYPE: u32 = 6003;
 const HEADER_BUCKET_TYPE: u32 = 6006;
-const DATA_LIST_TYPE: u32 = 6005;
 const MAX_PARENTS: usize = 16;
 
 /// The property messages (field 11) of style `id` of `type_id` and its parents
@@ -87,6 +86,8 @@ pub(crate) fn apply(
         let columns = reference(data_store, 2);
         table.style.row_heights = sizes(store, rows, table.rows, default_size(16));
         table.style.column_widths = sizes(store, columns, table.columns, default_size(17));
+        table.style.natural_size =
+            !table.style.row_heights.is_empty() && !table.style.column_widths.is_empty();
     }
     let area_fill = |field: u32| {
         let props = style_properties(store, reference(model, field), CELL_STYLE_TYPE);
@@ -110,6 +111,7 @@ pub(crate) fn apply(
     let banded = table_style.iter().find_map(|p| p.varint(1)) == Some(1);
     let band_fill = banded.then(|| first_fill(&table_style, 2, data)).flatten();
     let own = own_styles(store, store_message.as_ref(), styled);
+    let own_fills = crate::iwa_cell_text_style::own_fills(store, store_message.as_ref(), styled);
     let (rows, columns, header_rows) = (table.rows, table.columns, table.style.header_rows);
     for row in 0..rows {
         for column in 0..columns {
@@ -122,8 +124,14 @@ pub(crate) fn apply(
                 fill.clone_from(&band_fill);
             }
             if let Some(props) = own.get(&(row, column)) {
-                if props.iter().any(|p| p.message(1).is_some()) {
-                    fill = first_fill(props, 1, data);
+                // A fill the cell's style only inherits covers the band unless it is
+                // the area's own fill.
+                let own_fill = first_fill(props, 1, data);
+                let area_fill = area.and_then(|a| a.0.as_ref());
+                if own_fills.contains(&(row, column))
+                    || (own_fill.is_some() && own_fill.as_ref() != area_fill)
+                {
+                    fill = own_fill;
                 }
                 let own = cell_layout(props);
                 layout = (own.0.or(layout.0), own.1.or(layout.1));
@@ -148,16 +156,9 @@ fn own_styles<'s>(
     data_store: Option<&Message<'_>>,
     styled: &[(usize, usize, u32)],
 ) -> HashMap<(usize, usize), Vec<Message<'s>>> {
-    let list = data_store
-        .and_then(|d| reference(d, 5))
-        .and_then(|id| store.get(id))
-        .filter(|o| o.type_id() == Some(DATA_LIST_TYPE))
-        .and_then(|o| o.message(0));
-    let keys: HashMap<u64, u64> = list
-        .iter()
-        .flat_map(|l| l.repeated_messages(3).collect::<Vec<_>>())
-        .filter_map(|e| Some((e.varint(1)?, reference(&e, 4)?)))
-        .collect();
+    let keys = data_store
+        .map(|d| crate::iwa_cell_text_style::style_table(store, d))
+        .unwrap_or_default();
     styled
         .iter()
         .filter_map(|&(row, column, key)| {

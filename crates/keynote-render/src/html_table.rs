@@ -8,9 +8,14 @@ use crate::html_fill::fill_css;
 /// with `rowspan` / `colspan`), sized by its stored column widths and row heights, cells
 /// painted with their fills; read grid lines are drawn over it as SVG.
 pub(crate) fn table_html(table: &Table, url: &dyn Fn(&str) -> String) -> String {
-    let edges = Edges::of(table);
+    let frame = crate::html_table_edges::drawn_frame(table);
+    let edges = crate::html_table_edges::Edges::of(table, frame.as_ref());
+    let grows = table
+        .frame
+        .zip(frame)
+        .is_some_and(|(stored, drawn)| stored.height > drawn.height + 2.0);
     let mut out = String::from("<table class=\"kn\"");
-    if let Some(f) = &table.frame {
+    if let Some(f) = &frame {
         let _ = write!(
             out,
             " style=\"left:{}px;top:{}px;width:{}px;height:{}px\"",
@@ -54,9 +59,11 @@ pub(crate) fn table_html(table: &Table, url: &dyn Fn(&str) -> String) -> String 
                 let _ = write!(out, " style=\"{fill}{border}{text}\"");
             }
             let content = crate::html_table_controls::content(cell);
-            // Text never grows a row past its stored height (inside the cell's padding).
+            // Text never grows a row past its stored height (inside the cell's padding),
+            // unless the drawable is taller than the stored rows: Keynote grew them.
             let span = edges
                 .as_ref()
+                .filter(|_| !grows)
                 .and_then(|e| e.rows.get(r + cell.row_span as usize).zip(e.rows.get(r)));
             match span {
                 Some((bottom, top)) => {
@@ -74,45 +81,10 @@ pub(crate) fn table_html(table: &Table, url: &dyn Fn(&str) -> String) -> String 
         out.push_str("</tr>");
     }
     out.push_str("</table>");
-    if let (Some(edges), Some(frame)) = (&edges, &table.frame) {
+    if let (Some(edges), Some(frame)) = (&edges, &frame) {
         crate::html_table_lines::lines_svg(table, &edges.columns, &edges.rows, frame, &mut out);
     }
     out
-}
-
-/// Column and row edges in points from the table's top left, scaled to its frame.
-struct Edges {
-    columns: Vec<f64>,
-    rows: Vec<f64>,
-}
-
-impl Edges {
-    /// Stored sizes, else equal shares of the frame; `None` without either.
-    fn of(table: &Table) -> Option<Self> {
-        let frame = table.frame.as_ref();
-        let edges = |sizes: &[f64], count: usize, total: Option<f64>| -> Option<Vec<f64>> {
-            let sizes = if sizes.len() == count && count > 0 {
-                sizes.to_vec()
-            } else {
-                #[allow(clippy::cast_precision_loss)] // a cell count
-                let share = total? / count.max(1) as f64;
-                vec![share; count]
-            };
-            let sum: f64 = sizes.iter().sum();
-            let scale = total.filter(|_| sum > 0.0).map_or(1.0, |t| t / sum);
-            let mut at = 0.0;
-            let mut out = vec![0.0];
-            for size in sizes {
-                at += size * scale;
-                out.push(at);
-            }
-            Some(out)
-        };
-        Some(Self {
-            columns: edges(&table.style.column_widths, table.columns, frame.map(|f| f.width))?,
-            rows: edges(&table.style.row_heights, table.rows, frame.map(|f| f.height))?,
-        })
-    }
 }
 
 #[cfg(test)]
@@ -166,5 +138,43 @@ mod tests {
             "{html}"
         );
         assert!(!html.contains("<svg"), "no lines read: the default grid");
+    }
+
+    #[test]
+    fn natural_size_tables_keep_their_stored_sizes() {
+        let table = Table {
+            rows: 1,
+            columns: 2,
+            cells: vec![Cell::new(CellValue::Empty); 2],
+            frame: Some(Frame {
+                x: 5.0,
+                y: 6.0,
+                width: 200.0,
+                height: 50.0,
+            }),
+            style: TableStyle {
+                column_widths: vec![30.0, 70.0],
+                row_heights: vec![25.0],
+                natural_size: true,
+                ..TableStyle::default()
+            },
+            name: None,
+            name_shown: None,
+        };
+        let html = table_html(&table, &|s| s.to_owned());
+        assert!(
+            html.contains("left:5px;top:6px;width:100px;height:25px"),
+            "{html}"
+        );
+        assert!(html.contains("<col style=\"width:30.00px\">"), "{html}");
+        assert!(html.contains("<tr style=\"height:25.00px\">"), "{html}");
+        assert!(
+            !html.contains("max-height"),
+            "taller drawable: rows grow with text"
+        );
+        let mut fits = table.clone();
+        fits.frame = fits.frame.map(|f| Frame { height: 25.0, ..f });
+        let html = table_html(&fits, &|s| s.to_owned());
+        assert!(html.contains("max-height:21.00px"), "{html}");
     }
 }

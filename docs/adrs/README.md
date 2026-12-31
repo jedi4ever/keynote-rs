@@ -45,4 +45,5 @@
 | 0043 | [Comments: place, time, colour and what they are on](0043-comments.md) | accepted |
 | 0044 | [Show settings, slide groups, password-protected decks](0044-show-settings-groups-passwords.md) | accepted |
 | 0045 | [Text direction, text box layout in Keynote 2-5, columns, ligatures, script fonts](0045-text-direction-and-text-box-layout.md) | accepted |
+| 0046 | [Keynote 6+ tables as current Keynote draws them: old cell records, own text styles, line switches, stored sizes](0046-current-keynote-tables.md) | accepted |
 | 0048 | [What a slide takes from its layout, grown text shapes, PDF art boxes, font kinds](0048-layout-objects-grown-shapes-pdf-art-font-kinds.md) | accepted |

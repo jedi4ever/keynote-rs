@@ -23,23 +23,33 @@ fn slot(properties: &[Message<'_>], field: u32) -> Option<Stroke> {
         .and_then(|s| stroke(&s))
 }
 
+/// Whether visibility switch `field` (a varint) is on: only a stored 0 turns lines off.
+fn shown(properties: &[Message<'_>], field: u32) -> bool {
+    properties.iter().find_map(|p| p.varint(field)) != Some(0)
+}
+
 /// The roles read from table style properties (46 header row separator, 47 header row
 /// border, 50 header column border, 51 header column separator, 53 lines between header
 /// column cells, 55 footer border, 58 / 59 body horizontal / vertical border, 60 / 61 body
-/// horizontal / vertical lines). Other slots are not identified and draw nothing.
+/// horizontal / vertical lines). Other slots are not identified and draw nothing. Switches
+/// (0 = hidden): 33 body vertical lines, 34 body horizontal lines, 38 the outline (every
+/// border), 43 / 44 lines between header column cells.
 fn table_strokes(properties: &[Message<'_>]) -> TableStrokes {
     let s = |field| slot(properties, field);
+    let outline = shown(properties, 38);
+    let edge = |field| if outline { s(field) } else { None };
     let border = |field| AreaStrokes {
-        border_horizontal: s(field),
-        border_vertical: s(field),
+        border_horizontal: edge(field),
+        border_vertical: edge(field),
         ..AreaStrokes::default()
     };
+    let when = |switch, field| if shown(properties, switch) { s(field) } else { None };
     TableStrokes {
         body: AreaStrokes {
-            inner_horizontal: s(60),
-            inner_vertical: s(61),
-            border_horizontal: s(58),
-            border_vertical: s(59),
+            inner_horizontal: when(34, 60),
+            inner_vertical: when(33, 61),
+            border_horizontal: edge(58),
+            border_vertical: edge(59),
             separator: None,
         },
         header_row: AreaStrokes {
@@ -48,7 +58,7 @@ fn table_strokes(properties: &[Message<'_>]) -> TableStrokes {
         },
         header_column: AreaStrokes {
             separator: s(51),
-            inner_horizontal: s(53),
+            inner_horizontal: when(43, 53).and(when(44, 53)),
             ..border(50)
         },
         footer: border(55),

@@ -19,6 +19,10 @@ pub struct TableStyle {
     pub row_heights: Vec<f64>,
     /// The grid lines, when the table's strokes were read.
     pub lines: Option<GridLines>,
+    /// Whether the table is drawn at its stored column widths and row heights from its
+    /// frame's top left, not stretched to the frame (Keynote 6+: the drawable's size can be
+    /// stale, see `docs/format/keynote-iwa.md`).
+    pub natural_size: bool,
 }
 
 /// The segments of a table's grid lines, each one cell long; `None` draws no line.

@@ -137,4 +137,18 @@ mod tests {
         assert!(html.contains("font-weight:700;\">Big </span>"), "{html}");
         assert!(!html.contains("white-space:nowrap"), "text wraps: {html}");
     }
+
+    #[test]
+    fn cells_keep_line_breaks_and_break_long_words() {
+        let cell = Cell::new(CellValue::Text("one\ntwo".to_owned()));
+        assert_eq!(super::content_html(&cell, "one\ntwo"), "one\ntwo");
+        let rule = crate::STYLE.split("table.kn td{").nth(1).unwrap();
+        let rule = &rule[..rule.find('}').unwrap()];
+        assert!(rule.contains("white-space:pre-wrap"), "{rule}");
+        assert!(rule.contains("overflow-wrap:break-word"), "{rule}");
+        assert!(
+            crate::STYLE.contains("table.kn .label{display:inline-block"),
+            "list labels hang in cells as in text boxes"
+        );
+    }
 }

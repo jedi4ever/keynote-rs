@@ -32,6 +32,7 @@ const SECONDS: u32 = 0x4;
 const STRING_ID: u32 = 0x8;
 const RICH_ID: u32 = 0x10;
 const CELL_STYLE_ID: u32 = 0x20;
+const TEXT_STYLE_ID: u32 = 0x40;
 const HEADER: usize = 12;
 
 /// A decoded record: the value, or the key a text cell refers to.
@@ -85,16 +86,11 @@ pub(crate) fn cell_style_key(record: &[u8]) -> Option<u32> {
     ))
 }
 
-/// The cell style key of a pre-BNC (version 4) record: a 12-byte header with flags at 4-7;
-/// only records whose flags are exactly `0x2` (a cell style key at 12-15) are read.
-pub(crate) fn v4_cell_style_key(record: &[u8]) -> Option<u32> {
-    let header = record.get(..HEADER)?;
-    let flags = u32::from_le_bytes(header[4..8].try_into().ok()?);
-    if header[0] != 4 || flags != 0x2 {
-        return None;
-    }
+/// The text style key (flag `0x40`, a paragraph style in the same style table), if any.
+pub(crate) fn text_style_key(record: &[u8]) -> Option<u32> {
+    let flags = checked_flags(record)?;
     Some(u32::from_le_bytes(
-        record.get(HEADER..HEADER + 4)?.try_into().ok()?,
+        field(record, flags, TEXT_STYLE_ID)?.try_into().ok()?,
     ))
 }
 
@@ -136,7 +132,7 @@ fn decimal128(bytes: &[u8]) -> Option<f64> {
 
 #[cfg(test)]
 mod tests {
-    use super::{cell_style_key, decimal128, decode, v4_cell_style_key, Record};
+    use super::{cell_style_key, decimal128, decode, text_style_key, Record};
     use crate::CellValue;
 
     fn record(kind: u8, flags: u32, payload: &[u8]) -> Vec<u8> {
@@ -168,11 +164,10 @@ mod tests {
         let styled = record(0, 0x20, &[2, 0, 0, 0]);
         assert_eq!(cell_style_key(&styled), Some(2));
         assert_eq!(cell_style_key(&text), None);
-        // corpus: dir 6 table-borders-colors.key, a pre-BNC record with cell style key 2
-        let old = [4, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0];
-        assert_eq!(v4_cell_style_key(&old), Some(2));
-        assert_eq!(v4_cell_style_key(&old[..12]), None, "key cut off");
-        assert_eq!(v4_cell_style_key(&[4; 16]), None, "other flags");
+        // downloaded decks: cell style key 3, then text style key 7 (a paragraph style)
+        let both = record(3, 0x60, &[3, 0, 0, 0, 7, 0, 0, 0]);
+        assert_eq!((cell_style_key(&both), text_style_key(&both)), (Some(3), Some(7)));
+        assert_eq!(text_style_key(&styled), None);
     }
 
     #[test]
