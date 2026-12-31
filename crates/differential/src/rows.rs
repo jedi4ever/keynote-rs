@@ -63,7 +63,7 @@ impl Rows {
             "masters" => self.masters.push(row),
             "characters" => self.characters.push(row),
             _ if crate::paragraph_compare::FACTS.contains(&fact)
-                || matches!(fact, "metadata" | "header-rows") =>
+                || matches!(fact, "metadata" | "header-rows" | "locks") =>
             {
                 self.paragraphs.entry(fact).or_default().push(row);
             }
@@ -96,6 +96,8 @@ impl Rows {
             self.named("metadata", &folder, &path, metadata);
             let header_rows = crate::header_rows_compare::compare_deck(deck, &path);
             self.named("header-rows", &folder, &path, header_rows);
+            let locks = crate::lock_compare::compare_deck(deck, &path);
+            self.named("locks", &folder, &path, locks);
         }
         let row = Row {
             folder,

@@ -137,6 +137,11 @@ pub(crate) fn read(
     });
     let path = place(&natural, size, &frame, flip, degrees);
     let shadow = crate::iwa_shadow::shadow(store, shape.message(2).and_then(|r| r.varint(1)));
+    // Reflection: properties field 5 (an empty message is none).
+    let reflection = props
+        .iter()
+        .find_map(|p| p.message(5))
+        .and_then(|r| crate::iwa_object_info::from_message(&r));
     Some(Shape {
         frame,
         path,
@@ -144,6 +149,8 @@ pub(crate) fn read(
         stroke,
         opacity,
         shadow,
+        reflection,
+        info: crate::iwa_object_info::info(shape.message(1).as_ref()),
         kind,
     })
 }

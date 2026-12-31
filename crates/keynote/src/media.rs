@@ -36,6 +36,10 @@ pub struct Media {
     /// The file that holds a movie's data when [`Media::entry`] only points at it (Keynote 2-5
     /// keep a small `QuickTime` reference movie next to the file as inserted).
     pub source: Option<String>,
+    /// Reflection below the object, when shown.
+    pub reflection: Option<crate::Reflection>,
+    /// Accessibility description and locking.
+    pub info: crate::ObjectInfo,
 }
 
 /// What happens when a movie reaches its end.

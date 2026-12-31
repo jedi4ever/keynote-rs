@@ -74,6 +74,8 @@ mod tests {
             }),
             opacity: None,
             shadow: None,
+            reflection: None,
+            info: keynote::ObjectInfo::default(),
             kind: "bezier",
         };
         let mut html = String::new();

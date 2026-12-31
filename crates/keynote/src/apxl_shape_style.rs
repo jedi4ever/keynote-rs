@@ -13,6 +13,8 @@ pub(crate) struct Paint {
     pub fill: Option<Fill>,
     pub stroke: Option<Stroke>,
     pub shadow: Option<crate::Shadow>,
+    /// Reflection (`reflection` -> `sf:reflect sf:opacity`; `sf:null` = none).
+    pub reflection: Option<crate::Reflection>,
 }
 
 /// `sf:shadow` (`sf:angle` degrees, `sf:offset`, `sf:radius`, `sf:opacity`, `sf:disabled`,
@@ -126,6 +128,7 @@ pub(crate) fn paint(context: &Context<'_, '_>, drawable: &Element) -> Paint {
             fill: None,
             stroke: None,
             shadow: None,
+            reflection: None,
         };
     };
     let chain = context.styles.chain(style.attribute("ID"), None);
@@ -145,5 +148,23 @@ pub(crate) fn paint(context: &Context<'_, '_>, drawable: &Element) -> Paint {
                 line
             }),
         shadow: lookup(&chain, "shadow", |v| Some(shadow(context.styles.resolve(v)))).flatten(),
+        reflection: lookup(&chain, "reflection", |v| {
+            Some(reflection(context.styles.resolve(v)))
+        })
+        .flatten(),
     }
+}
+
+/// `sf:reflect sf:opacity` (Keynote 4-5 theme picture styles store 0.5); `sf:null` is none.
+fn reflection(value: &Element) -> Option<crate::Reflection> {
+    let opacity: f64 = (value.name == "reflect")
+        .then(|| value.attribute("opacity")?.parse().ok())
+        .flatten()?;
+    let opacity = opacity.clamp(0.0, 1.0);
+    (opacity > 0.0).then_some(crate::Reflection { opacity })
+}
+
+/// A drawable's `sf:locked="true"` (Arrange > Lock).
+pub(crate) fn locked(drawable: &Element) -> bool {
+    drawable.attribute("locked") == Some("true")
 }

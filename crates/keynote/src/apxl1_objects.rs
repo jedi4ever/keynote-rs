@@ -65,8 +65,18 @@ fn painted<'a>(
         stroke,
         opacity: chain.opacity(),
         shadow: chain.shadow(),
+        reflection: None,
+        info: locked_info(element),
         kind,
     })
+}
+
+/// Keynote 1 `locked="true"` (e.g. the full-slide picture of the `Photo` masters).
+fn locked_info(element: &Element) -> crate::ObjectInfo {
+    crate::ObjectInfo {
+        locked: element.attribute("locked") == Some("true"),
+        ..crate::ObjectInfo::default()
+    }
 }
 
 /// A `shape`: its `path` (SVG-like `M L C Z`) placed on the slide.
@@ -111,6 +121,8 @@ pub(crate) fn image<'a>(k1: &Keynote1<'a, '_>, element: &'a Element) -> Media {
         shadow: chain.shadow(),
         cutout: None,
         source: None,
+        reflection: None,
+        info: locked_info(element),
     }
 }
 

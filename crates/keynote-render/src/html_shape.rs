@@ -73,9 +73,19 @@ pub(crate) fn shape_html(shape: &Shape, url: &dyn Fn(&str) -> String, out: &mut 
     crate::html_shadow::contact_html(&shape.frame, shape.shadow.as_ref(), out);
     let shadow = crate::html_shadow::shadow_css(shape.shadow.as_ref());
     let shadow = shadow.trim_start_matches(';');
+    // The canvas reaches `gap` below the frame: the mirror line is the frame's bottom edge.
+    let gap = top + height - (shape.frame.y + shape.frame.height);
+    let reflection =
+        crate::html_reflection::reflection_css(shape.reflection.as_ref(), gap, height, shape.frame.height);
+    let label = shape
+        .info
+        .description
+        .as_deref()
+        .map(|d| format!(" role=\"img\" aria-label=\"{}\"", crate::escape::escape(d)))
+        .unwrap_or_default();
     let _ = write!(
         out,
-        "<div class=\"shape\" style=\"left:{left:.2}px;top:{top:.2}px;width:{width:.2}px;height:{height:.2}px;{opacity}{shadow}\">"
+        "<div class=\"shape\"{label} style=\"left:{left:.2}px;top:{top:.2}px;width:{width:.2}px;height:{height:.2}px;{opacity}{shadow}{reflection}\">"
     );
     if let Some(fill) = &shape.fill {
         let _ = write!(

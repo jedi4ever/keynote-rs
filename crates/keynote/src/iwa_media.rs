@@ -76,6 +76,8 @@ pub(crate) fn image(store: &ObjectStore, message: &Message<'_>, data: &DataMap, 
         shadow: crate::iwa_shadow::shadow(store, crate::iwa_opacity::style_ref(message, false)),
         cutout: cutout(message, frame),
         source: None,
+        reflection: crate::iwa_object_info::reflection(store, crate::iwa_opacity::style_ref(message, false)),
+        info: crate::iwa_object_info::info(message.message(1).as_ref()),
     }
 }
 
@@ -127,6 +129,8 @@ pub(crate) fn movie(store: &ObjectStore, message: &Message<'_>, data: &DataMap, 
         shadow: crate::iwa_shadow::shadow(store, movie_style(message)),
         cutout: None,
         source: None,
+        reflection: crate::iwa_object_info::reflection(store, movie_style(message)),
+        info: crate::iwa_object_info::info(message.message(1).as_ref()),
     }
 }
 

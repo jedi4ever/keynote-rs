@@ -62,6 +62,10 @@ pub struct Shape {
     pub opacity: Option<f64>,
     /// Shadow, when shown.
     pub shadow: Option<crate::Shadow>,
+    /// Reflection below the shape, when shown.
+    pub reflection: Option<crate::Reflection>,
+    /// Accessibility description and locking.
+    pub info: crate::ObjectInfo,
     /// Kind of path as stored (e.g. `bezier`, `rectangle`), for diagnostics.
     pub kind: &'static str,
 }

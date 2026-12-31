@@ -14,13 +14,19 @@ pub(crate) fn media_html(media: &Media, url: &dyn Fn(&str) -> String, out: &mut 
     crate::html_shadow::contact_html(&visible, media.shadow.as_ref(), out);
     let _ = write!(
         out,
-        "<div class=\"media\" style=\"left:{}px;top:{}px;width:{}px;height:{}px{}{}\">",
+        "<div class=\"media\" style=\"left:{}px;top:{}px;width:{}px;height:{}px{}{}{}\">",
         visible.x,
         visible.y,
         visible.width,
         visible.height,
         opacity_css(media.opacity),
-        crate::html_shadow::shadow_css(media.shadow.as_ref())
+        crate::html_shadow::shadow_css(media.shadow.as_ref()),
+        crate::html_reflection::reflection_css(
+            media.reflection.as_ref(),
+            0.0,
+            visible.height,
+            visible.height
+        )
     );
     let inner = format!(
         "style=\"left:{}px;top:{}px;width:{}px;height:{}px\"",
@@ -39,22 +45,30 @@ pub(crate) fn media_html(media: &Media, url: &dyn Fn(&str) -> String, out: &mut 
         None => inner,
     };
     let src = |entry: Option<&str>| entry.map(|e| escape(&url(e)));
+    // The accessibility description (ADR 0041): alt text of pictures, a movie's label.
+    let described = media.info.description.as_deref().map(escape);
+    let alt = described.clone().unwrap_or_default();
+    let label = described
+        .as_ref()
+        .map(|d| format!("aria-label=\"{d}\" "))
+        .unwrap_or_default();
     match (media.kind, src(media.playable()), src(media.poster.as_deref())) {
         (MediaKind::Image, Some(src), _) => {
-            let _ = write!(out, "<img alt=\"\" loading=\"lazy\" src=\"{src}\" {inner}>");
+            let _ = write!(out, "<img alt=\"{alt}\" loading=\"lazy\" src=\"{src}\" {inner}>");
         }
         (MediaKind::Movie, Some(src), poster) => {
             let poster = poster.map(|p| format!(" poster=\"{p}\"")).unwrap_or_default();
             let _ = write!(
                 out,
-                "<video controls preload=\"none\" src=\"{src}\"{poster}{} {inner}></video>",
+                "<video {label}controls preload=\"none\" src=\"{src}\"{poster}{} {inner}></video>",
                 playback_attributes(media)
             );
         }
         (MediaKind::Movie, None, Some(poster)) => {
             let _ = write!(
                 out,
-                "<img alt=\"movie not stored in the file\" loading=\"lazy\" src=\"{poster}\" {inner}>"
+                "<img alt=\"{}\" loading=\"lazy\" src=\"{poster}\" {inner}>",
+                described.as_deref().unwrap_or("movie not stored in the file")
             );
         }
         _ => {}

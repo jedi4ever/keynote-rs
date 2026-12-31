@@ -268,3 +268,20 @@ no transition and no build (all 2,115 slides `none`).
 | `By Paragraph`, `By Bullet`, `By Bullet Group`, `By Highlighted Bullet`: Keynote's other delivery names, read as such but not seen (and their `Paragraph Group` / `Highlighted Paragraph` spellings); each chunk (153) of such a build is one paragraph step, numbered by its place among the build's chunks; other names play all at once | inferred from Keynote's build inspector; no public Keynote 6+ deck has a build |
 | Build direction: no field for it identified in the build (8) or effect (18) messages; Keynote 6+ builds play the viewer's default way | not looked for in the census yet |
 | Object hyperlinks: no link-like string is stored on any drawable (shapes, pictures, movies, groups, placeholders); links sit only in text (storage 2001 field 11 -> 2032) | private census (10,436 text links, 0 on drawables) |
+
+## Object facts
+
+Read by `iwa_object_info.rs` and `iwa_text_style.rs` (ADR 0041). "Fixture" = a
+cupertino-files public fixture deck (downloaded for `kn dump` only, never committed).
+
+| Fact | Source |
+| --- | --- |
+| Drawable field 8 (picture/movie field 1 -> 8, shape and placeholder 1 -> 1 -> 8) is the accessibility description, a string | fixtures `olekristensen-v26.0-mac-authored.key` and others: the theme's sample pictures carry "Avocados and limes", "Bowl with salmon cakes, salad, and hummus" (118 pictures); `zenodo-v26.1-pptx-lineage.key`: shapes imported from PowerPoint carry "Text 2", "Shape 0" (82 shapes); none in the dir 6-9 corpus |
+| Drawable field 5 = 1: locked (Arrange > Lock). *Inferred*: 1 only on the 9 master pictures of fixture `tika-testKeynote2018.key` (the theme's backgrounds, as Keynote 2-5 themes lock theirs), 0 on 1,879 other drawables | census of 926 pictures and 962 shapes in dirs 6-9 and the fixtures |
+| Drawable field 7 = 1 on 914 of 926 pictures and 4 of 962 shapes: the proportions lock (pictures keep their proportions by default); not read | same census |
+| Drawable fields 10 and 11 reference type 3097 objects, fields 12 and 13 are 0: *probably* the object's title and caption and whether they show; every 3097 object in every available deck is empty (0 bytes), so which is which is unknown: not read (coverage deck 57-58) | census: 284 shapes, 130 pictures in the fixtures |
+| Reflection: media style (3016) properties 11 -> 4, shape style (2025) graphic properties 1 -> 11 -> 5: `{1: opacity}`; an empty message (821 media styles) is no reflection; nearest set value along the parents wins | dirs 6-9 `shape-style.key` slide 9: two squares with 0.5 and 0.856, both reflected in Keynote's thumbnail, starting at about that opacity and fading out linearly about 37 pt (0.37 of their height) below them; `shape-transformations.key` slide 7 |
+| Slide field 20 is the slide-number placeholder (type 7, placeholder field 2 = 1; title 2, body 3); shown when it is also in slide field 7 | fixture `tika-testKeynote2018.key` slide 1 (shown, number at (960.9, 1048), a 0 x 0 auto-growing box); 385 other slides hide it |
+| Its storage's text is one U+FFFC whose attachment (storage field 9, `{1: index, 2: object}`) is a type 2043 object `{4: "decimal"}`: the slide-number field | 445 type 2043 objects over dirs 6-9 and the fixtures, all `decimal`, one per slide-number placeholder |
+| Skipped slides are not numbered and do not count | Keynote User Guide, "Show or hide slide numbers" ("Skipped slides aren't numbered"); no deck shows both (coverage deck 59-61) |
+| Paragraph properties (paragraph style 12) field 32: a stroke `{1: colour, 2: width, 5: 4, 6: pattern {1: 2 none}}`; field 6: a colour with alpha 0. *Probably* the paragraph border and background fill; every stored one draws nothing: not read (coverage deck 63-64) | census of 19,254 paragraph styles (32 in 165, 6 in 489) |
