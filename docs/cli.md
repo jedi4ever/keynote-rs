@@ -126,8 +126,9 @@ Arguments:
 Options:
   -o, --output DIR   Write the files into DIR, created if missing (default: list only)
       --slides LIST  Only these slides, e.g. `1-3,7` (default: all)
-      --png          With `-o`: write TIFF pictures (pasted screenshots) as PNG, which
-                     browsers can show (default: off, files as stored)
+      --png          With `-o`: write TIFF pictures (pasted screenshots) and PDF pictures
+                     (vector art, first page) as PNG, which browsers can show (default:
+                     off, files as stored)
   -h, --help         Print this help
 
 Output:
@@ -136,7 +137,7 @@ Output:
 Examples:
   kn media talk.key                              What pictures and movies the slides hold
   kn media -o talk-media talk.key                Extract them all
-  kn media -o shots --slides 3-5 --png talk.key  Pictures of slides 3 to 5, TIFFs as PNG
+  kn media -o shots --slides 3-5 --png talk.key  Pictures of slides 3 to 5, TIFFs and PDFs as PNG
 ```
 
 ## `kn html`
