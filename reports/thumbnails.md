@@ -9,30 +9,29 @@ Chrome, scaled to the thumbnail and compared; the score is the mean pixel differ
 | 2 | 0 | 0 | 0 | 0 |
 | 3 | 0 | 0 | 0 | 0 |
 | 4 | 0 | 0 | 0 | 0 |
-| 5 | 33 | 125 | 22 | 12 |
-| 6 | 30 | 126 | 3 | 0 |
-| 7 | 31 | 131 | 10 | 0 |
-| 8 | 32 | 128 | 3 | 0 |
-| 9 | 30 | 126 | 3 | 0 |
+| 5 | 33 | 128 | 19 | 12 |
+| 6 | 30 | 127 | 2 | 0 |
+| 7 | 31 | 132 | 9 | 0 |
+| 8 | 32 | 129 | 2 | 0 |
+| 9 | 30 | 127 | 2 | 0 |
 
 ## Worst slides
 
 - 5/styles2.key slide 7: 15.8%
-- 5/styles2.key slide 2: 15.7%
-- 5/styles2.key slide 4: 15.7%
 - 5/styles2.key slide 6: 15.6%
-- 5/styles2.key slide 1: 15.6%
-- 5/styles2.key slide 5: 15.6%
-- 5/styles2.key slide 3: 15.6%
+- 5/styles2.key slide 4: 15.6%
+- 5/styles2.key slide 1: 15.5%
+- 5/styles2.key slide 5: 15.5%
+- 5/styles2.key slide 3: 15.5%
+- 5/styles2.key slide 2: 15.4%
 - 5/masters.key slide 9: 13.5%
 - 5/masters.key slide 8: 12.8%
 - 5/masters.key slide 11: 9.8%
 - 5/masters.key slide 10: 9.4%
 - 5/masters.key slide 12: 9.0%
 - 7/macwrite.key slide 6: 7.4%
-- 5/charts.key slide 19: 6.5%
-- 7/macwrite.key slide 5: 6.4%
-- 7/macwrite.key slide 9: 6.0%
+- 7/macwrite.key slide 5: 6.3%
+- 7/macwrite.key slide 9: 5.9%
 - 9/shape-style.key slide 5: 5.8%
 - 8/shape-style.key slide 5: 5.8%
 - 7/shape-style.key slide 5: 5.8%
@@ -40,9 +39,8 @@ Chrome, scaled to the thumbnail and compared; the score is the mean pixel differ
 - 5/charts.key slide 11: 5.3%
 - 6/shape-style.key slide 5: 5.2%
 - 5/charts.key slide 13: 5.1%
-- 5/text-format.key slide 2: 5.0%
 - 5/charts.key slide 6: 4.8%
-- 7/macwrite.key slide 4: 4.6%
+- 7/macwrite.key slide 4: 4.5%
 - 9/slide-bg.key slide 6: 4.5%
 - 8/slide-bg.key slide 6: 4.5%
 - 7/slide-bg.key slide 6: 4.5%
@@ -54,6 +52,8 @@ Chrome, scaled to the thumbnail and compared; the score is the mean pixel differ
 - 5/tables.key slide 2: 4.2%
 - 5/tables.key slide 3: 4.1%
 - 7/macwrite.key slide 3: 3.9%
-- 5/table-dates.key slide 1: 3.8%
 - 5/media.key slide 11: 3.8%
 - 1/test1.key slide 2: 3.6%
+- 5/charts.key slide 3: 3.6%
+- 5/charts.key slide 16: 3.6%
+- 5/charts.key slide 14: 3.5%

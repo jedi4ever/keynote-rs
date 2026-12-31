@@ -49,7 +49,7 @@ kn version --check     # installed version, and whether a newer release exists
 kn update              # replace kn with the latest release
 ```
 
-It installs to `~/.local/bin` (`KN_INSTALL_DIR` changes that, `KN_VERSION=v0.1.0` picks a
+It installs to `~/.local/bin` (`KN_INSTALL_DIR` changes that, `KN_VERSION=v1.0.0` picks a
 release) and checks the download against the release's `SHA256SUMS`. While the repository
 is private, the plain download needs the GitHub CLI logged in (`gh auth login`); the
 script then uses it. Release builds come from `.github/workflows/release.yml` on a `v*`

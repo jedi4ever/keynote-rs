@@ -40,7 +40,10 @@ def shipped_packages(meta: dict, roots: set[str]) -> list[dict]:
 def main() -> None:
     meta = json.loads(
         subprocess.run(
-            ["cargo", "metadata", "--format-version", "1", "--locked"], capture_output=True, text=True, check=True
+            ["cargo", "metadata", "--format-version", "1", "--locked"],
+            capture_output=True,
+            encoding="utf-8",
+            check=True,
         ).stdout
     )
     packages = shipped_packages(meta, set(sys.argv[2:]) or ROOTS)

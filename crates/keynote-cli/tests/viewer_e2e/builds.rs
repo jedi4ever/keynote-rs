@@ -57,11 +57,17 @@ fn a_by_bullet_build_reveals_one_paragraph_per_key_press() {
     });
 }
 
-/// Pauses the arriving slide's transition a tenth of the way in and reports where the slide
-/// sits against its frame: `left`, `right` or `still`.
+/// From now on every animation the page starts is held a fifth of a second in (`knHeld`),
+/// so a slow machine cannot miss a transition and a fast one cannot see it finished.
+const HOLD_ANIMATIONS: &str = "(() => { const start = Element.prototype.animate; \
+window.knHeld = []; Element.prototype.animate = function (...args) { \
+const run = start.apply(this, args); run.pause(); run.currentTime = 200; \
+window.knHeld.push(run); return run; }; return 'held'; })()";
+
+/// Where the arriving slide sits against its frame in its held transition: `left`, `right`
+/// or `still`.
 const TRANSITION_SIDE: &str = "(() => { const frame = document.querySelectorAll('.frame')[1]; \
-const slide = frame.querySelector('.slide'); const running = slide.getAnimations(); \
-if (!running.length) return 'still'; running[0].pause(); running[0].currentTime = 200; \
+const slide = frame.querySelector('.slide'); \
 const dx = slide.getBoundingClientRect().left - frame.getBoundingClientRect().left; \
 return Math.abs(dx) < 1 ? 'still' : dx < 0 ? 'left' : 'right'; })()";
 
@@ -76,8 +82,9 @@ fn a_push_from_the_left_brings_the_next_slide_in_from_the_left() {
             press(&client, Key::Right).await;
             wait_shown(&client, 1, want).await;
         }
+        assert_eq!(eval(&client, HOLD_ANIMATIONS).await, "held");
         press(&client, Key::Right).await;
-        wait_for(&client, "location.hash === '#2'").await;
+        wait_for(&client, "location.hash === '#2' && window.knHeld.length > 0").await;
         assert_eq!(eval(&client, TRANSITION_SIDE).await, "left");
     });
 }
