@@ -48,9 +48,49 @@ fn builds_deck() -> Vec<u8> {
     presentation(&[first.to_owned(), slide("After the build", "", None)])
 }
 
+/// A text box (`box`) of four bullets, two levels (`A`, `A.1`, `B`, `B.1`), with a dissolve
+/// build-in delivered as `chunking` (1 by bullet, 2 by bullet group) and `chunks` (Keynote
+/// 4-5 build chunks); `transition` goes in the slide style.
+fn bullets_slide(chunking: &str, chunks: &str, transition: &str) -> String {
+    let p = |level: u32, text: &str| format!("<sf:p sf:list-level=\"{level}\">{text}</sf:p>");
+    let body = [p(1, "A"), p(2, "A.1"), p(1, "B"), p(2, "B.1")].concat();
+    format!(
+        "<key:slide><key:stylesheet><sf:styles><sf:slide-style><sf:property-map>{transition}\
+</sf:property-map></sf:slide-style></sf:styles></key:stylesheet><key:page><sf:layers><sf:layer>\
+<sf:drawables><sf:shape sfa:ID=\"box\"><sf:geometry><sf:size sfa:w=\"400\" sfa:h=\"300\"/>\
+<sf:position sfa:x=\"100\" sfa:y=\"100\"/></sf:geometry><sf:text><sf:text-storage><sf:text-body>{body}\
+</sf:text-body></sf:text-storage></sf:text></sf:shape></sf:drawables></sf:layer></sf:layers></key:page>\
+<key:events><key:build sfa:ID=\"b\" key:chunking=\"{chunking}\" key:duration=\"0.1\"><key:info-ref sfa:IDREF=\"box\"/>\
+<key:style key:type=\"apple:dissolve\"><key:animationType><key:number sfa:number=\"1\"/></key:animationType>\
+</key:style></key:build></key:events><key:build-chunks>{chunks}</key:build-chunks></key:slide>"
+    )
+}
+
+/// `bullets.key`: slide 1 builds its bullets one by one (Keynote 2-3: no chunks) and leaves
+/// with a 2 s push from the left (direction 10); slide 2 builds them by bullet group (two
+/// Keynote 4-5 chunks); slide 3 is a headline.
+fn bullets_deck() -> Vec<u8> {
+    let push = "<sf:transition><sf:transition-attributes key:type=\"apple:push\"><key:direction>\
+<key:number sfa:number=\"10\"/></key:direction><key:animationDuration><key:number sfa:number=\"2\"/>\
+</key:animationDuration></sf:transition-attributes></sf:transition>";
+    let chunk = "<key:build-chunk key:duration=\"-1\" key:delay=\"-1\" key:auto-defers-to-parent=\"true\" \
+key:referent-defers-to-parent=\"true\"><key:parent-build-ref sfa:IDREF=\"b\"/></key:build-chunk>";
+    presentation(&[
+        bullets_slide("1", "", push),
+        bullets_slide("2", &chunk.repeat(2), ""),
+        slide("After the bullets", "", None),
+    ])
+}
+
 /// `five.key`: five slides titled `Slide N title` with notes `Note N`, no thumbnails.
 /// `thumbs.key`: slide 1 has Keynote's thumbnail (`thumb.gif`), slide 2 has none.
 pub fn write_decks(dir: &Path) {
+    let xml = bullets_deck();
+    std::fs::write(
+        dir.join("bullets.key"),
+        zip_package(&[("index.apxl", &xml)], false),
+    )
+    .unwrap();
     let five: Vec<String> = (1..=5)
         .map(|n| slide(&format!("Slide {n} title"), &format!("Note {n}"), None))
         .collect();

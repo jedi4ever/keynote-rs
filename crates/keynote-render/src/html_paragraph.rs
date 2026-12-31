@@ -10,6 +10,12 @@ use crate::fonts::font_css;
 use crate::html_fill::rgba;
 
 pub(crate) fn paragraph_html(paragraph: &Paragraph, out: &mut String) {
+    paragraph_html_marked(paragraph, None, out);
+}
+
+/// A paragraph, marked `data-p` (its index in the text) and `data-lv` (its list level)
+/// when `mark` is given: the steps of a by-paragraph build (ADR 0034).
+pub(crate) fn paragraph_html_marked(paragraph: &Paragraph, mark: Option<usize>, out: &mut String) {
     let mut css = match paragraph.alignment {
         Some(Alignment::Right) => "text-align:right;".to_owned(),
         Some(Alignment::Center) => "text-align:center;".to_owned(),
@@ -48,7 +54,10 @@ pub(crate) fn paragraph_html(paragraph: &Paragraph, out: &mut String) {
         let _ = write!(css, "padding-left:{text:.1}px;");
         label_html(paragraph, label, first, text - indent)
     });
-    let _ = write!(out, "<p style=\"{css}\">{}", label.unwrap_or_default());
+    let marks = mark
+        .map(|index| format!("data-p=\"{index}\" data-lv=\"{}\" ", paragraph.level))
+        .unwrap_or_default();
+    let _ = write!(out, "<p {marks}style=\"{css}\">{}", label.unwrap_or_default());
     for run in &paragraph.runs {
         let style = run_css(&run.style);
         let text = escape(&run.text);

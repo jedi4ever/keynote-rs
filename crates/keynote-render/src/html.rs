@@ -143,7 +143,7 @@ fn layers(
                 .iter()
                 .for_each(|s| crate::html_shape::shape_html(s, url, out)),
             Layer::Media(i) => media.get(i).iter().for_each(|m| media_html(m, url, out)),
-            Layer::Text(i) => text.get(i).iter().for_each(|b| block_html(b, out)),
+            Layer::Text(i) => text.get(i).iter().for_each(|b| block_html(b, wrap, out)),
             Layer::Table(i) => tables
                 .get(i)
                 .iter()
@@ -159,15 +159,17 @@ fn layers(
     }
 }
 
-fn block_html(block: &TextBlock, out: &mut String) {
+/// A text box; a built one marks its paragraphs for paragraph-by-paragraph builds.
+fn block_html(block: &TextBlock, built: bool, out: &mut String) {
     let opacity = crate::html_media::opacity_css(block.opacity);
     let (css, class) = crate::html_text_box::box_css(block);
     let _ = write!(
         out,
         "<div class=\"{class}\" style=\"{css}{opacity}\"><div class=\"flow\">"
     );
-    for paragraph in &block.styled {
-        crate::html_paragraph::paragraph_html(paragraph, out);
+    for (index, paragraph) in block.styled.iter().enumerate() {
+        let mark = built.then_some(index);
+        crate::html_paragraph::paragraph_html_marked(paragraph, mark, out);
     }
     out.push_str("</div></div>");
 }

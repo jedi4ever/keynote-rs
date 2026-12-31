@@ -1,6 +1,8 @@
 //! Slide transitions and object builds (animations), for every generation that stores them
-//! (facts: `docs/format/apxl-animation.md`, `docs/format/keynote-iwa.md`; ADR 0025).
+//! (facts: `docs/format/apxl-animation.md`, `docs/format/keynote-iwa.md`; ADR 0025, 0034).
 
+pub use crate::animation_direction::Direction;
+pub use crate::animation_effect::Effect;
 use crate::Layer;
 
 /// How a slide hands over to the next one in a show.
@@ -16,8 +18,10 @@ pub struct Transition {
     pub delay: Option<f64>,
     /// Starts by itself (after `delay`) instead of on a click. Keynote 2-5 so far.
     pub automatic: bool,
-    /// The stored direction code (meaning per effect, not decoded). Keynote 2-5 so far.
+    /// The stored direction code. Keynote 2-5 so far.
     pub direction: Option<i64>,
+    /// The direction code decoded for the effect, when its table holds it.
+    pub heading: Option<Direction>,
 }
 
 /// One build: an object appearing, leaving or moving on the slide.
@@ -40,6 +44,25 @@ pub struct Build {
     pub delay: f64,
     /// What starts it.
     pub trigger: Trigger,
+    /// The stored direction code.
+    pub direction: Option<i64>,
+    /// The direction code decoded for the effect, when its table holds it.
+    pub heading: Option<Direction>,
+    /// Which chunk of its build this entry plays, when the slide lists chunks (one per
+    /// paragraph step of a text delivery); `None` plays every step of the build.
+    pub chunk: Option<Chunk>,
+    /// For an entry playing every step (`chunk` is `None`): the later steps start by
+    /// themselves this many seconds after the previous one; `None`: each on a click.
+    pub interchunk: Option<f64>,
+}
+
+/// The position of a build chunk among the chunks of the same build, in play order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Chunk {
+    /// From 0.
+    pub index: usize,
+    /// How many chunks the build has on the slide.
+    pub count: usize,
 }
 
 /// Whether a build brings an object in, takes it out or animates it in place.
@@ -73,7 +96,11 @@ pub enum Delivery {
     ByParagraph,
     /// One bullet after another.
     ByBullet,
-    /// Another stored value, kept as stored.
+    /// One top-level bullet with its sub-bullets after another.
+    ByBulletGroup,
+    /// One bullet after another, the newest highlighted and the earlier ones dimmed.
+    ByHighlightedBullet,
+    /// Another stored value, kept as stored (plays as all at once).
     Other(String),
 }
 
@@ -84,63 +111,19 @@ impl Delivery {
             "All at Once" => Self::AllAtOnce,
             "By Paragraph" => Self::ByParagraph,
             "By Bullet" => Self::ByBullet,
+            "By Bullet Group" | "By Paragraph Group" => Self::ByBulletGroup,
+            "By Highlighted Bullet" | "By Highlighted Paragraph" => Self::ByHighlightedBullet,
             other => Self::Other(other.to_owned()),
         }
     }
-}
 
-/// A small set of effect families the many stored effect names fall into.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Effect {
-    /// Shows or hides at once.
-    Appear,
-    /// Fades (dissolve, fade through colour).
-    Dissolve,
-    /// Moves in from (or out to) a side.
-    MoveIn,
-    /// Pushes the previous content away.
-    Push,
-    /// Uncovers by moving the previous content away.
-    Reveal,
-    /// Wipes across.
-    Wipe,
-    /// Grows or shrinks (scale, zoom).
-    Scale,
-    /// Starts a movie or web video.
-    MediaStart,
-    /// An action in place (pulse, ...).
-    Emphasis,
-    /// Any other effect (3D, particles, ...).
-    Other,
-}
-
-impl Effect {
-    /// The family of a stored effect name.
-    #[must_use]
-    pub fn of(name: &str) -> Self {
-        let name = name.to_ascii_lowercase();
-        let short = name.rsplit([':', '.']).next().unwrap_or(&name);
-        let has = |word: &str| short.contains(word);
-        if has("movie-start") || has("video-start") {
-            Self::MediaStart
-        } else if short.starts_with("action-") {
-            Self::Emphasis
-        } else if has("appear") {
-            Self::Appear
-        } else if has("dissolve") || has("fade") {
-            Self::Dissolve
-        } else if has("movein") || has("move-in") {
-            Self::MoveIn
-        } else if has("push") {
-            Self::Push
-        } else if has("reveal") {
-            Self::Reveal
-        } else if has("wipe") {
-            Self::Wipe
-        } else if has("scale") || has("zoom") {
-            Self::Scale
-        } else {
-            Self::Other
+    /// From Keynote 2-5's `key:chunking` code (0 all at once, 1 by bullet, 2 by group).
+    pub(crate) fn from_chunking(code: &str) -> Self {
+        match code {
+            "0" => Self::AllAtOnce,
+            "1" => Self::ByBullet,
+            "2" => Self::ByBulletGroup,
+            other => Self::Other(other.to_owned()),
         }
     }
 }
@@ -154,6 +137,7 @@ pub(crate) fn transition(kind: &str) -> Option<Transition> {
         delay: None,
         automatic: false,
         direction: None,
+        heading: None,
     })
 }
 
@@ -164,4 +148,16 @@ pub(crate) fn trigger(automatic: bool, after: bool) -> Trigger {
         (true, true) => Trigger::AfterPrevious,
         (true, false) => Trigger::WithPrevious,
     }
+}
+
+/// Numbers each build's chunks: `owners[i]` names the build entry `i` plays (any key).
+pub(crate) fn chunk_positions<T: PartialEq>(owners: &[T]) -> Vec<Chunk> {
+    owners
+        .iter()
+        .enumerate()
+        .map(|(i, owner)| Chunk {
+            index: owners[..i].iter().filter(|o| *o == owner).count(),
+            count: owners.iter().filter(|o| *o == owner).count(),
+        })
+        .collect()
 }
