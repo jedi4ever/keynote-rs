@@ -68,6 +68,21 @@ the same chain as the other character properties (an empty element unsets it).
 | `capitalization` 1 all caps (`fo:text-transform: uppercase`), 2 small caps (`fo:font-variant: small-caps`), 3 title caps (`capitalize`), 0 none | corpus: dir 2-5 `styles2.key` "all caps", "small caps", "title caps"; dir 4-5 `text-format.key` |
 | `textBackground` (`sf:color`) is the colour behind the letters (`fo:background-color`) | corpus: dir 4 `text-long.key` (`#f7f7f7` behind code) |
 | `language` holds only `sf:null` in the corpus, and no paragraph or character style has a `shadow`: not read | corpus census of dirs 2-5 (4 704 null languages) |
+| `ligatures` 0 = none (`font-variant-ligatures: none`); 1 default and 2 all are inferred. libetonyek prints nothing for it | corpus: dir 3-4 `text-long.key` body paragraph style (`SFWPParagraphStyle-477`) |
+| `writingDirection` (paragraph styles) is in the property maps but always empty: right-to-left text has no sample (ADR 0045) | corpus census of dirs 2-5 (570 empty) |
+
+## Text box layout
+
+Read by `apxl_text_layout.rs` (ADR 0045).
+
+| Fact | Source |
+| --- | --- |
+| A text frame (`sf:text` / `key:text`, the parent of the `text-storage`) names its layout style in `sf:layoutstyle` (an `ID`; Keynote 4-5); in Keynote 2-3 files the text body holds `sf:layout sf:style` (an ident such as `layout-style-default`). Its parents (`sf:parent-ident`) follow, then the drawable style's own properties, then the style its `layoutStyle` property names | corpus: dir 5 `text-box.key` (`sf:text sf:layoutstyle="SFWPLayoutStyle-263"`, parent `textboxLayoutStyleID`); dir 2 `text-box.key` (`sf:layout sf:style`) |
+| Layout style properties: `verticalAlignment` (0 top, 1 middle, 2 bottom), `padding` (`sf:padding sf:top sf:left sf:bottom sf:right`, points), `shrinkTextToFit` (1 on), `columns`, `verticalText`, `layoutMargins`, `minimumHorizontalInset`, `layoutParagraphStyle`, `followingLayoutStyle`, `layoutContinuous` | corpus: dir 5 `text-box.key` default layout style (the full list); middle and bottom match libetonyek's `draw:textarea-vertical-align` on the 29 Keynote 2-5 files where it prints one (`reports/text-boxes.md`) |
+| Keynote 2 placeholder styles hold `verticalAlignment` themselves, with `layoutStyle` null; the slide's placeholders have no style, the master's count (bullet outlines) | corpus: dir 2 `bullets.key`, `text-content.key` (middle and bottom as libetonyek prints) |
+| `columns` holds `sf:columns sf:equal-columns="true"` with `sf:column sf:index sf:width sf:spacing` as fractions of the width (two columns: 0.475, spacing 0.05); `equal-columns="false"` with one column of width 1 = no columns. Only master placeholders hold two columns, no slide uses them | corpus: dirs 3-4 `themes.key` (76 two-column styles), dir 4-5 `tables.key` |
+| `verticalText` is in every layout style's property map but always empty: vertical text has no sample | corpus census of dirs 2-5 |
+| libetonyek's `fo:padding-*` on text objects (4, 1, 4, 4 pt) matches no stored `sf:padding` (all 4 or 20 on all sides): not compared | corpus: dir 2 `text-box.key` |
 
 ## Media
 

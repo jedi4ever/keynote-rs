@@ -361,3 +361,35 @@ fact = "paragraph-spacing"
 file = "7/macwrite.key"
 verdict = "open"
 why = "Slide 4's first paragraph (the sourceforge link): its storage's paragraph style entry at 0 (Body, 42 pt before) applies to it as to the bullets after it, and the lists fact proves it is a bulleted item like them (thumbnail); libetonyek prints it with no paragraph properties. The space before a box's first paragraph is not drawn, so no thumbnail can show the value itself."
+
+# ---- text-boxes (ADR 0045) -------------------------------------------------------------
+
+[[difference]]
+fact = "text-boxes"
+file = "6/list.key"
+verdict = "open"
+why = "Shrink-to-fit of the body box: its shape style chain stores no shrink value at all; we read that as off, libetonyek prints `style:shrink-to-fit: true` (it prints true for every box that does not grow, so it may be its own default). The five short lines fit the box, so the deck's thumbnail cannot show which is right. Settles with a coverage-deck slide or the file opened in Keynote (Format > Text > Shrink text to fit)."
+
+[[difference]]
+fact = "text-boxes"
+file = "7/list.key"
+verdict = "open"
+why = "Same body box as 6/list.key (no stored shrink value; libetonyek prints true, we read off); the text fits, the thumbnail cannot settle it."
+
+[[difference]]
+fact = "text-boxes"
+file = "8/list.key"
+verdict = "open"
+why = "Same body box as 6/list.key (no stored shrink value; libetonyek prints true, we read off); the text fits, the thumbnail cannot settle it."
+
+[[difference]]
+fact = "text-boxes"
+file = "9/list.key"
+verdict = "open"
+why = "Same body box as 6/list.key (no stored shrink value; libetonyek prints true, we read off); the text fits, the thumbnail cannot settle it."
+
+[[difference]]
+fact = "text-boxes"
+file = "8/group_complex.key"
+verdict = "open"
+why = "A text box inside a group whose style chain stores no shrink value; libetonyek prints `style:shrink-to-fit: true`, we read off. Its one line fits, so the thumbnail cannot settle it."

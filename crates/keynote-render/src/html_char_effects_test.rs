@@ -102,3 +102,25 @@ fn shadow_highlight_and_language() {
     assert!(out.contains("background-color:rgba(255,255,0,1);"), "{out}");
     assert_eq!(lang_attribute(&style), " lang=\"en-US\"");
 }
+
+#[test]
+fn ligatures_off_and_all() {
+    let off = TextEffects {
+        ligatures: Some(keynote::Ligatures::None),
+        ..TextEffects::default()
+    };
+    assert_eq!(css(off), "font-variant-ligatures:none;");
+    let all = TextEffects {
+        ligatures: Some(keynote::Ligatures::All),
+        ..TextEffects::default()
+    };
+    assert_eq!(
+        css(all),
+        "font-variant-ligatures:common-ligatures discretionary-ligatures;"
+    );
+    let default = TextEffects {
+        ligatures: Some(keynote::Ligatures::Default),
+        ..TextEffects::default()
+    };
+    assert_eq!(css(default), "");
+}

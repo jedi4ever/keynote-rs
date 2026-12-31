@@ -2,12 +2,14 @@
 //! PostScript name tried first (installed fonts match it on macOS), then free fonts of the
 //! same widths; and the line height Keynote uses for the family.
 
-/// `font-family` for a PostScript name (weight and slant: [`crate::font_face`]).
+/// `font-family` for a PostScript name (weight and slant: [`crate::font_face`]). Before the
+/// generic family comes `kn Scripts` (`script_fonts.css`): system fonts for Arabic, Hebrew,
+/// Devanagari, Hangul and CJK characters the deck's font lacks.
 pub(crate) fn font_css(postscript: &str) -> String {
     let (base, _) = postscript.split_once('-').unwrap_or((postscript, ""));
     let family = spaced(base);
     format!(
-        "font-family:'{}','{}',{}{}{};",
+        "font-family:'{}','{}',{}{}'kn Scripts',{};",
         clean(postscript),
         clean(&family),
         fallback_face(&family, postscript),
@@ -95,27 +97,27 @@ mod tests {
     fn splits_postscript_names() {
         assert_eq!(
             font_css("GillSans-BoldItalic"),
-            "font-family:'GillSans-BoldItalic','Gill Sans','Gill Sans MT','Lato',sans-serif;"
+            "font-family:'GillSans-BoldItalic','Gill Sans','Gill Sans MT','Lato','kn Scripts',sans-serif;"
         );
         assert_eq!(
             font_css("HelveticaNeue"),
-            "font-family:'HelveticaNeue','Helvetica Neue','kn Helvetica Neue','Arial','Liberation Sans','Arimo',sans-serif;"
+            "font-family:'HelveticaNeue','Helvetica Neue','kn Helvetica Neue','Arial','Liberation Sans','Arimo','kn Scripts',sans-serif;"
         );
         assert_eq!(
             font_css("HelveticaNeue-Medium"),
-            "font-family:'HelveticaNeue-Medium','Helvetica Neue','kn Helvetica Neue Medium','Arial','Liberation Sans','Arimo',sans-serif;"
+            "font-family:'HelveticaNeue-Medium','Helvetica Neue','kn Helvetica Neue Medium','Arial','Liberation Sans','Arimo','kn Scripts',sans-serif;"
         );
         assert_eq!(
             font_css("HelveticaNeue-BoldItalic"),
-            "font-family:'HelveticaNeue-BoldItalic','Helvetica Neue','kn Helvetica Neue','Arial','Liberation Sans','Arimo',sans-serif;"
+            "font-family:'HelveticaNeue-BoldItalic','Helvetica Neue','kn Helvetica Neue','Arial','Liberation Sans','Arimo','kn Scripts',sans-serif;"
         );
         assert_eq!(
             font_css("TimesNewRomanPSMT"),
-            "font-family:'TimesNewRomanPSMT','Times New Roman','Liberation Serif','Tinos',serif;"
+            "font-family:'TimesNewRomanPSMT','Times New Roman','Liberation Serif','Tinos','kn Scripts',serif;"
         );
         assert_eq!(
             font_css("Helvetica-Light"),
-            "font-family:'Helvetica-Light','Helvetica','Arial','Liberation Sans','Arimo',sans-serif;"
+            "font-family:'Helvetica-Light','Helvetica','Arial','Liberation Sans','Arimo','kn Scripts',sans-serif;"
         );
     }
 }

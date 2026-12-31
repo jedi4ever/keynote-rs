@@ -128,6 +128,9 @@ pub struct Paragraph {
     /// How many empty paragraphs sit right before this one in the text (they are not
     /// kept as paragraphs, but Keynote shows their lines).
     pub blank_before: u32,
+    /// The writing direction, when stored; `None` = 'natural' (see
+    /// [`Paragraph::writing_direction`]).
+    pub direction: Option<crate::WritingDirection>,
 }
 
 impl Paragraph {
@@ -172,4 +175,6 @@ pub struct TextLayout {
     pub shrink_to_fit: bool,
     /// Space between box edge and text, in points: left, top, right, bottom.
     pub insets: Option<[f64; 4]>,
+    /// Equal columns, when the box has two or more.
+    pub columns: Option<crate::Columns>,
 }

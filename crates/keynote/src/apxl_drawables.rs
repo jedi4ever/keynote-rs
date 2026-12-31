@@ -20,7 +20,7 @@ pub(crate) struct Context<'a, 'i> {
     pub limits: &'i Limits,
 }
 
-impl Context<'_, '_> {
+impl<'a> Context<'a, '_> {
     /// The frame of a placeholder kind (`title-placeholder`, ...): placeholder styles
     /// first (slide, then master), then own geometry (slide, then master). Keynote 2-4
     /// slides store a dummy 100 x 100 geometry at the origin on their placeholders.
@@ -33,6 +33,15 @@ impl Context<'_, '_> {
             .or_else(|| style(master))
             .or_else(|| own(slide))
             .or_else(|| own(master))
+    }
+
+    /// The text box layout of a placeholder kind (Keynote 2-3 bullet outlines): the
+    /// slide's placeholder, else the master's, from its style's `layoutStyle`.
+    pub(crate) fn placeholder_layout(&self, kind: &str) -> Option<crate::TextLayout> {
+        let slide = placeholder(self.slide, kind);
+        let master = self.master.and_then(|m| placeholder(m, kind));
+        let layout = |p: Option<&'a Element>| crate::apxl_text_layout::layout(self.styles, None, Some(p?));
+        layout(slide).or_else(|| layout(master))
     }
 
     /// A drawable in a page layer: a reference to one of the slide's placeholders
@@ -99,11 +108,27 @@ fn framed_storages<'a>(
     frame: Option<Frame>,
     out: &mut Vec<TextBlock>,
 ) {
+    let styled = element.child("style").map(|_| element);
+    framed_storages_in(element, context, (frame, styled), out);
+}
+
+/// `framed_storages` below `element`, `around` = the nearest frame and styled drawable.
+fn framed_storages_in<'a>(
+    element: &'a Element,
+    context: &Context<'a, '_>,
+    around: (Option<Frame>, Option<&'a Element>),
+    out: &mut Vec<TextBlock>,
+) {
+    let (frame, styled) = around;
     for child in element.elements() {
         if child.name == "text-storage" {
-            out.push(storage_block(child, Some(context.styles)).at(frame));
+            let mut block = storage_block(child, Some(context.styles)).at(frame);
+            block.layout = crate::apxl_text_layout::layout(context.styles, Some((element, child)), styled);
+            out.push(block);
         } else if !NOT_SLIDE_TEXT.contains(&child.name.as_str()) {
-            framed_storages(child, context, own_frame(child, context.ids).or(frame), out);
+            let frame = own_frame(child, context.ids).or(frame);
+            let styled = child.child("style").map(|_| child).or(styled);
+            framed_storages_in(child, context, (frame, styled), out);
         }
     }
 }

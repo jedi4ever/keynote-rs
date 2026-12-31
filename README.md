@@ -23,7 +23,9 @@ PDF, the pictures and movies, a viewer (`kn serve`), a
 desktop app. The [capability table](#capabilities) shows what is done and what is partial.
 
 Not yet: 3D charts in Keynote 6+; donut, radar, bubble and interactive charts, log axes,
-trendlines and error bars (no sample deck); corner connection lines, hyphenation, custom
+trendlines and error bars (no sample deck); corner connection lines, hyphenation, vertical
+text, a stored right-to-left direction (right-to-left text is drawn by its letters),
+Keynote 6+ ligatures and columns of unequal widths, custom
 cell formats and table names or captions on the slide, build directions in Keynote 6+,
 object titles and captions, paragraph borders and backgrounds, slide numbers in Keynote 1-5
 (no public deck shows them), writing or editing decks,
@@ -149,6 +151,7 @@ target/release/kn dump --fields talk.key
 | [Document facts](reports/metadata.md) | 286 | 0 | 286 of 286 files | 0 |
 | [Table header rows](reports/header-rows.md) | 34 | 0 | 34 of 34 files | 0 |
 | [Locked objects](reports/locks.md) | 3 | 0 | 3 of 3 files | 0 |
+| [Text box layout](reports/text-boxes.md) | 63 | 0 | 63 of 68 files | 5 |
 <!-- parity:end -->
 
 - Rendered slides against Keynote's own thumbnails: **645 of 699** public slides close, 42

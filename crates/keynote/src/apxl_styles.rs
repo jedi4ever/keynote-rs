@@ -97,6 +97,18 @@ impl<'a> Styles<'a> {
         self.sheets.get(id).copied()
     }
 
+    /// A style named by `name`, an `ID` or else an ident looked up in `sheet` and its
+    /// parents, with its ancestors (nearest first); empty when neither is found.
+    pub(crate) fn named(&self, name: &str, sheet: Option<&'a Element>) -> Vec<&'a Element> {
+        if self.by_id.contains_key(name) {
+            return self.chain(Some(name), sheet);
+        }
+        match self.ident(sheet, name) {
+            Some((style, found_in)) => self.chain(style.attribute("ID"), found_in),
+            None => Vec::new(),
+        }
+    }
+
     /// The style with `id` and its ancestors, nearest first. A style stored outside any
     /// stylesheet resolves its parent in `fallback` (the text storage's stylesheet).
     pub(crate) fn chain(&self, id: Option<&str>, fallback: Option<&'a Element>) -> Vec<&'a Element> {

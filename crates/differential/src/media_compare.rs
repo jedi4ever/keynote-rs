@@ -35,6 +35,14 @@ fn ours(deck: &mut Presentation) -> Vec<Vec<MediaKey>> {
     slides
 }
 
+/// [`compare_deck`] against the media libetonyek printed for the file at `path`.
+pub(crate) fn compare_file(
+    deck: &mut Presentation,
+    path: &std::path::Path,
+) -> Option<(bool, Option<String>, String)> {
+    crate::oracle_media::oracle_media(path).and_then(|theirs| compare_deck(deck, &theirs))
+}
+
 /// `None` when neither side has media; else `(same, every differing slide, pin)`.
 pub(crate) fn compare_deck(
     deck: &mut Presentation,

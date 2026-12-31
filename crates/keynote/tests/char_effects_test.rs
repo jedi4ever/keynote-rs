@@ -4,7 +4,7 @@
 use std::fmt::Write as _;
 
 use iwork_testkit::zip_package;
-use keynote::{open_bytes, Capitals, Run, Script, TextEffects, TextLine};
+use keynote::{open_bytes, Capitals, Ligatures, Run, Script, TextEffects, TextLine};
 
 fn style(id: &str, properties: &str) -> String {
     format!(
@@ -96,4 +96,18 @@ fn keynote_2_5_tracking_baseline_and_highlight_are_read() {
         format!("{:.1} {:.1} {:.1}", marked.red, marked.green, marked.blue),
         "1.0 1.0 0.0"
     );
+}
+
+/// Ligatures (ADR 0045): dir 3 `text-long.key` stores 0 on its body paragraph style.
+#[test]
+fn keynote_2_5_ligatures_are_read_and_inherit() {
+    let spans = [
+        ("plain", String::new()),
+        ("all", number("ligatures", "2")),
+        ("default", number("ligatures", "1")),
+    ];
+    let runs = runs(&number("ligatures", "0"), &spans);
+    assert_eq!(effects_of(&runs, "plain").ligatures, Some(Ligatures::None));
+    assert_eq!(effects_of(&runs, "all").ligatures, Some(Ligatures::All));
+    assert_eq!(effects_of(&runs, "default").ligatures, Some(Ligatures::Default));
 }
