@@ -42,6 +42,7 @@ pub(crate) fn meta_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) ->
     if let Some(size) = deck.slide_size() {
         let _ = write!(out, "<dt>Size</dt><dd>{} × {} pt</dd>", size.width, size.height);
     }
+    document_html(deck.info(), out);
     let _ = write!(
         out,
         "<dt>Text objects</dt><dd>{}</dd><dt>Tables</dt><dd>{}</dd>",
@@ -86,6 +87,21 @@ pub(crate) fn meta_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) ->
         out.push_str("<li>none</li>");
     }
     out.push_str("</ul></div>");
+}
+
+/// The document's own facts (title, authors, keywords, comment), where stored.
+fn document_html(info: &keynote::DocumentInfo, out: &mut String) {
+    let facts = [
+        ("Document title", &info.title),
+        ("Authors", &info.authors),
+        ("Keywords", &info.keywords),
+        ("Comment", &info.comment),
+    ];
+    for (label, value) in facts {
+        if let Some(value) = value {
+            let _ = write!(out, "<dt>{label}</dt><dd>{}</dd>", escape(value));
+        }
+    }
 }
 
 /// A small picture, or a playable movie with its poster.

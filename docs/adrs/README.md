@@ -37,3 +37,4 @@
 | 0035 | [Colour spaces in the model and in the page](0035-colour-spaces.md) | accepted |
 | 0036 | [Proven libetonyek differences: a pinned, reviewed list and a corrected count](0036-proven-libetonyek-differences.md) | accepted |
 | 0037 | [Other projects as a source of hints](0037-other-projects-as-hints.md) | accepted |
+| 0039 | [Paragraph layout and document facts](0039-paragraph-layout.md) | accepted |

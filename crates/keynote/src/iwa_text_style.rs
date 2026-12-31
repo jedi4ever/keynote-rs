@@ -120,6 +120,7 @@ pub(crate) fn styled_paragraphs(store: &ObjectStore, storage: &Message<'_>, text
                 &mut paragraph,
             );
             crate::iwa_list::apply_spacing(&chain, &mut paragraph);
+            crate::iwa_paragraph_layout::apply(&chain, &mut paragraph);
             (paragraph, chain)
         });
         if c == '\n' || c == '\u{2029}' {

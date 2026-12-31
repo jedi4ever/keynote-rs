@@ -85,6 +85,26 @@
 | `spaceBefore`, `spaceAfter` in points; `lineSpacing` `sf:linespacing sf:mode="relative" sf:amt` | corpus: dir 3-5 (446 `lineSpacing` properties) |
 | libetonyek writes empty list items for skipped levels (2 -> 5); they hold no text | corpus: dir 3-5 `styles2.key` |
 
+## Paragraph layout
+
+Read by `apxl_paragraph_layout.rs` (ADR 0039).
+
+| Fact | Source |
+| --- | --- |
+| Paragraph style properties `firstLineIndent`, `leftIndent`, `rightIndent` in points from the box's inner edges; the first-line indent is where the first line starts (not relative to the left indent) | corpus: dir 2 `bullets.key` (both 19.57544: libetonyek prints `fo:margin-left` and `fo:text-indent` 0.2719in); dir 3 `text-long.key` (left 36, no first-line indent, stops 11 and 36 for `tab • tab text` lines: hanging bullets need the first line at 0) |
+| `rightIndent` is in the property maps but empty in every public deck | corpus census: no value stored |
+| `defaultTabStops` = the interval of the default stops (46 pt in every theme) | corpus: dir 2-5 themes |
+| `tabs` holds `sf:tabs` (or `sf:tabs-ref`) of `sf:tabstop sf:pos sf:align` (`sf:leader` optional); only `left` is stored in the corpus, `center` / `right` / `decimal` are inferred names | corpus: dir 3 `text-long.key` (11 and 36 = libetonyek's 0.1528in, 0.5000in), dir 2 titles (72 = 1.0000in) |
+| `lineSpacing` modes other than `relative` are not in the corpus (not read) | corpus census: 420 `sf:linespacing`, all `relative` |
+| `hyphenate` is in the property maps but empty in every public deck; libetonyek prints no hyphenation for Keynote 2-5 | corpus census |
+| Whitespace holding a line feed between elements of a text body is a hand-edited file's indentation (Keynote writes breaks as `sf:br`/`sf:lnbr`): one space between text, none at a paragraph's ends | dir 5 `styles.key` thumbnail: `another text` on one line; libetonyek drops it |
+
+## Document facts
+
+| Fact | Source |
+| --- | --- |
+| `key:metadata` (after the theme list) holds `key:title`, `key:keywords`, `key:authors`, `key:comment`, each a `key:string sfa:string`; libetonyek prints them as `dc:subject`, `meta:keyword`, `meta:initial-creator`, `librevenge:comments` | corpus: dir 5 `metadata.key` |
+
 ## Opacity
 
 | Fact | Source |

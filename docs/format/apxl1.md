@@ -43,6 +43,8 @@ in [apxl.md](apxl.md).
 | Fact | Source |
 | --- | --- |
 | `content` attributes style its whole text: `font-name` (PostScript), `font-size`, `font-color`, `paragraph-alignment` (`center`, `right`, `justified`; absent = left), `paragraph-head-indent`, `paragraph-first-line-indent`, `tab-stops` | `test2.key` slide 2: libetonyek prints `center`, `right`, `justify` and #343434 for `0.205645` grey |
+| `paragraph-head-indent` (left indent) and `paragraph-first-line-indent` in points; `tab-stops` = pairs `kind position`, kinds `L` left, `C` centre, `R` right, `D` decimal (ADR 0039) | `test1.key`, `test2.key` (`L 75 D 124.5 L 137.5 R 181.5 C 194.5` = libetonyek's left, char `.`, left, right, center stops) |
+| `metadata` holds only `application-name`, `application-version`, `time-stamp`: no title, authors or keywords | `test1.key`, `test2.key` |
 | Line feeds in `content` are paragraph breaks; text in CDATA is surrounded by the file's indentation | `test1.key` table cell `true`, `test2.key` notes |
 | A slide's title and body are its `bullets`: `bullet level` 0 is the title, deeper levels the body; empty ones are dropped | libetonyek: one text object each, the empty title of `test2.key` slide 2 not printed |
 | The title and body frames are `drawables/title` and `body` (`size`, `location`) of the slide, else of its master; `visibility` and `vertical-alignment` `tracks-master` take the master's value | `test1.key`, `test2.key` (libetonyek frames) |
@@ -77,8 +79,7 @@ in [apxl.md](apxl.md).
 ## Not read yet
 
 - Cell `dict`s and segment `dict`s (per-cell and per-line overrides): empty in the corpus.
-- `CPVerticalAlignmentProperty`, `CPCellOpacityProperty`, `tab-stops`,
-  `paragraph-head-indent` / `paragraph-first-line-indent`, bullet label colours and fonts
+- `CPVerticalAlignmentProperty`, `CPCellOpacityProperty`, bullet label colours and fonts
   (`bullet-characters font-color`), the shadow of text boxes, picture borders
   (`stroke-color` / `stroke-width` on `image`), `line-head-style` / `line-tail-style`
   (`is-filled`; no arrow kind is stored in the corpus).
