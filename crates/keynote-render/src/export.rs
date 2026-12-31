@@ -88,10 +88,11 @@ pub fn deck_html_for(
 ) -> String {
     format!(
         "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">\
-<title>{}</title><style>{STYLE}{}</style></head><body><main class=\"deck\">{}</main>\
+<title>{}</title><style>{STYLE}{}</style></head><body><main class=\"deck\"{}>{}</main>\
 <script src=\"viewer.js\" defer></script></body></html>",
         escape(title),
         crate::VIEWER_CSS,
+        crate::deck_attributes(deck),
         slides_html_for(deck, indices, url)
     )
 }

@@ -107,6 +107,7 @@ fn read_slide<'a>(
         comments: crate::apxl_comment::comments(context),
         master,
         skipped: false,
+        depth: slide.attribute("depth").and_then(|d| d.parse().ok()).unwrap_or(0),
         // `key:thumbnails/key:binary/sf:data sf:path` (Keynote 2-5).
         thumbnail: slide
             .child("thumbnails")
@@ -137,6 +138,7 @@ fn keynote_1_slide<'a>(
         comments: Vec::new(),
         master,
         skipped: false,
+        depth: 0,
         // `thumbnails/thumbnail file` (a 60 x 45 TIFF).
         thumbnail: slide
             .child("thumbnails")

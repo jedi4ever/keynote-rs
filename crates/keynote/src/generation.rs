@@ -35,8 +35,13 @@ const XML_ROOTS: [(&str, Generation); 4] = [
 
 /// The generation and, for XML generations, the entry holding the XML.
 pub(crate) fn detect(package: &Package) -> Result<(Generation, Option<&'static str>), KeynoteError> {
-    if package.contains(".iwph") {
-        return Err(KeynoteError::PasswordProtected);
+    if let Some(protection) = package.protection().filter(|_| !package.is_unlocked()) {
+        return Err(KeynoteError::PasswordProtected {
+            hint: protection.hint.clone(),
+        });
+    }
+    if package.protection().is_none() && package.contains(".iwph") {
+        return Err(KeynoteError::PasswordProtected { hint: None });
     }
     if let Some((name, generation)) = XML_ROOTS.iter().find(|(name, _)| package.contains(name)) {
         return Ok((*generation, Some(name)));

@@ -42,6 +42,15 @@ pub enum IworkError {
         /// Offset of the archive in the decompressed stream.
         offset: usize,
     },
+    /// The entry is encrypted and the package has not been unlocked with its password.
+    Locked(String),
+    /// The password does not open the package.
+    WrongPassword,
+    /// An encrypted entry does not decrypt to a whole message (damaged, or not encrypted
+    /// the way the package's lock says).
+    BadEncryptedEntry(String),
+    /// The package is locked in a way no available sample shows; it cannot be opened.
+    UnsupportedProtection(String),
 }
 
 impl fmt::Display for IworkError {
@@ -61,6 +70,10 @@ impl fmt::Display for IworkError {
             Self::BadArchive { component, offset } => {
                 write!(f, "{component}: bad object archive at stream offset {offset}")
             }
+            Self::Locked(name) => write!(f, "{name} is encrypted: the package needs its password"),
+            Self::WrongPassword => f.write_str("the password does not open this document"),
+            Self::BadEncryptedEntry(name) => write!(f, "{name} does not decrypt"),
+            Self::UnsupportedProtection(what) => write!(f, "password protection not supported: {what}"),
         }
     }
 }

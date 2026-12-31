@@ -51,7 +51,8 @@ keynote-render = { git = "https://github.com/jedi4ever/keynote-rs", rev = "<comm
 
 1. **Open**: `open(path)` or `open_bytes(bytes)` read the package and parse it under
    `Limits::default()`; `open_with` / `open_bytes_with` take your own limits. All four
-   return a `Presentation` or a `KeynoteError`.
+   return a `Presentation` or a `KeynoteError`. `open_with_password` /
+   `open_bytes_with_password` open a password-protected deck (ADR 0044).
 2. **Inspect**: `generation()`, `slide_count()`, `slide_size()`, `slides()` (each with
    `title()`, `plain_text()`, `notes_text()`, `tables`, `media`), `masters()`, and
    across slides `tables()` and `media()`.
@@ -114,7 +115,7 @@ let limits = Limits {
 };
 match open_bytes_with(upload, &limits) {
     Ok(deck) => println!("{} slides", deck.slide_count()),
-    Err(KeynoteError::PasswordProtected) => println!("needs a password"),
+    Err(KeynoteError::PasswordProtected { hint }) => println!("needs a password (hint: {hint:?})"),
     Err(error) => println!("not readable: {error}"),
 }
 ```

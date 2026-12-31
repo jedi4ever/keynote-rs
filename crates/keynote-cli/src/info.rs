@@ -15,6 +15,16 @@ pub(crate) fn run(path: &Path, out: &mut dyn Write) -> Result<(), Failure> {
         deck.slides().iter().filter(|s| s.skipped).count()
     )?;
     writeln!(out, "masters: {}", deck.masters().len())?;
+    if let Some(protection) = deck.protection() {
+        let scheme = match protection.scheme {
+            keynote::ProtectionScheme::Iwork09 => "iWork '09 lock",
+            keynote::ProtectionScheme::Iwork13 => "iWork '13+ lock",
+        };
+        match &protection.hint {
+            Some(hint) => writeln!(out, "password protected: yes ({scheme}, hint: {hint})")?,
+            None => writeln!(out, "password protected: yes ({scheme})")?,
+        }
+    }
     let info = deck.info();
     let facts = [
         ("title", &info.title),
@@ -27,6 +37,7 @@ pub(crate) fn run(path: &Path, out: &mut dyn Write) -> Result<(), Failure> {
             writeln!(out, "{label}: {value}")?;
         }
     }
+    crate::info_show::write(&deck, out)?;
     if let Some(xml) = deck.apxl() {
         writeln!(out, "apxl bytes: {}", xml.len())?;
     }

@@ -9,8 +9,11 @@ pub(crate) const INFO: CommandHelp = CommandHelp {
     about: "Prints the generation (apxl1 = Keynote 1, apxl2 = Keynote 2-5, iwa = Keynote 6+),\n\
 how it is stored, the number of package entries, slides (hidden ones included) and\n\
 masters, the document's title, authors, keywords and comment when it stores them\n\
-(Keynote 2-5), and for Keynote 6+ the number of objects and any component that could\n\
-not be decoded.",
+(Keynote 2-5), the slide size, format version, the builds that saved it, language,\n\
+the show settings (type, loop, self-playing delays, restart when idle) and how many\n\
+slides are indented in slide groups, whether it is password protected, and for\n\
+Keynote 6+ the number of objects and any component that could not be decoded.\n\
+A password-protected file needs --password PASSWORD (or KN_PASSWORD).",
     arguments: &[FILE],
     options: &[],
     output: "One `name: value` line per fact on standard output.",

@@ -5,7 +5,9 @@ mod export_zip;
 mod help;
 mod html;
 mod info;
+mod info_show;
 mod media;
+mod password;
 mod serve;
 mod styles;
 mod table;
@@ -52,6 +54,7 @@ impl From<io::Error> for Failure {
 }
 
 fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
+    let args = password::take(args)?;
     let Some(command) = args.first().map(String::as_str) else {
         return Err(Failure::Usage("no command given".to_owned()));
     };
@@ -93,6 +96,5 @@ pub(crate) fn single_path<'a>(command: &str, rest: &'a [String]) -> Result<&'a P
 }
 
 pub(crate) fn open(path: &Path) -> Result<keynote::Presentation, Failure> {
-    keynote::open_with(path, &keynote::Limits::default())
-        .map_err(|e| Failure::Runtime(format!("{}: {e}", path.display())))
+    password::open_deck(path).map_err(|e| Failure::Runtime(password::message(path, &e)))
 }

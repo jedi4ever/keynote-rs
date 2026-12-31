@@ -13,6 +13,8 @@ mod harness;
 mod overlay;
 #[path = "viewer_e2e/page.rs"]
 mod page;
+#[path = "viewer_e2e/show.rs"]
+mod show;
 
 use thirtyfour::{By, Key};
 

@@ -71,6 +71,7 @@ mod html_paragraph_layout;
 mod html_reflection;
 mod html_shadow;
 mod html_shape;
+mod html_show;
 mod html_table;
 mod html_table_controls;
 mod html_table_lines;
@@ -90,6 +91,7 @@ pub use export::{
 pub use export_options::{ExportError, ExportOptions};
 pub use html::{slide_html, STYLE};
 pub use html_folder::{media_path, write_html_dir, HtmlFolder};
+pub use html_show::deck_attributes;
 /// The parser crate, so `keynote-render` is the only dependency a converting program needs.
 pub use keynote;
 pub use markdown::deck_markdown;

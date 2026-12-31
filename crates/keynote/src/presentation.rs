@@ -18,6 +18,8 @@ pub struct Presentation {
     slide_size: Option<Size>,
     name: Option<String>,
     info: crate::DocumentInfo,
+    facts: crate::DocumentFacts,
+    show: crate::ShowSettings,
 }
 
 /// Opens a `.key` file or bundle folder with default [`Limits`].
@@ -34,9 +36,7 @@ pub fn open(path: impl AsRef<Path>) -> Result<Presentation, KeynoteError> {
 /// See [`KeynoteError`].
 pub fn open_with(path: impl AsRef<Path>, limits: &Limits) -> Result<Presentation, KeynoteError> {
     let path = path.as_ref();
-    let mut deck = Presentation::load(Package::open(path, limits)?, limits)?;
-    deck.name = path.file_stem().map(|s| s.to_string_lossy().into_owned());
-    Ok(deck)
+    Ok(Presentation::load(Package::open(path, limits)?, limits)?.named_after(path))
 }
 
 /// Opens a zipped presentation held in memory with default [`Limits`].
@@ -56,7 +56,18 @@ pub fn open_bytes_with(bytes: Vec<u8>, limits: &Limits) -> Result<Presentation, 
 }
 
 impl Presentation {
-    fn load(mut package: Package, limits: &Limits) -> Result<Self, KeynoteError> {
+    /// The package, read-only.
+    pub(crate) fn package_ref(&self) -> &Package {
+        &self.package
+    }
+
+    /// Sets the name from the file the deck was opened from.
+    pub(crate) fn named_after(mut self, path: &Path) -> Self {
+        self.name = path.file_stem().map(|s| s.to_string_lossy().into_owned());
+        self
+    }
+
+    pub(crate) fn load(mut package: Package, limits: &Limits) -> Result<Self, KeynoteError> {
         let (generation, xml_entry) = detect(&package)?;
         let apxl = match xml_entry {
             Some(name) => Some(crate::presentation_load::read_xml(&mut package, name, limits)?),
@@ -74,6 +85,8 @@ impl Presentation {
         crate::presentation_load::movie_seconds(&mut parts, &mut package);
         crate::slide_number::number_slides(&mut parts);
         let info = crate::document_info::read(generation, apxl.as_deref());
+        let (facts, show) =
+            crate::document_facts::read(generation, apxl.as_deref(), objects.as_ref(), &mut package);
         crate::chart_fill::drop_missing_pictures(&mut parts, &|name| package.contains(name));
         Ok(Self {
             generation,
@@ -85,6 +98,8 @@ impl Presentation {
             slide_size: parts.slide_size,
             name: None,
             info,
+            facts,
+            show,
         })
     }
 
@@ -154,6 +169,18 @@ impl Presentation {
     #[must_use]
     pub fn info(&self) -> &crate::DocumentInfo {
         &self.info
+    }
+
+    /// Format version, saving builds, language and other facts the document stores.
+    #[must_use]
+    pub fn facts(&self) -> &crate::DocumentFacts {
+        &self.facts
+    }
+
+    /// How the show plays: type, loop, self-playing delays, restart when idle.
+    #[must_use]
+    pub fn show(&self) -> &crate::ShowSettings {
+        &self.show
     }
 
     /// The protobuf objects, for Keynote 6 onwards.

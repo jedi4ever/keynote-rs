@@ -31,6 +31,9 @@ pub struct Slide {
     pub master: Option<usize>,
     /// Skipped in the show (Keynote's "Skip Slide"); still in the file. Keynote 6+ so far.
     pub skipped: bool,
+    /// Outline level in the slide navigator: 0 at the top, 1 indented under the slide
+    /// before it, and so on (slide groups, ADR 0044).
+    pub depth: u32,
     /// Keynote's own small picture of the slide (a package entry), when stored.
     pub thumbnail: Option<String>,
     /// Drawing order of shapes, pictures, text and tables, back to front; empty when not

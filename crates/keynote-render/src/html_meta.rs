@@ -43,6 +43,7 @@ pub(crate) fn meta_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) ->
         let _ = write!(out, "<dt>Size</dt><dd>{} × {} pt</dd>", size.width, size.height);
     }
     document_html(deck.info(), out);
+    crate::html_show::meta_rows(deck, index, out);
     let _ = write!(
         out,
         "<dt>Text objects</dt><dd>{}</dd><dt>Tables</dt><dd>{}</dd>",

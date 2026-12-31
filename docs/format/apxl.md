@@ -121,6 +121,20 @@ Read by `apxl_paragraph_layout.rs` (ADR 0039).
 | --- | --- |
 | `key:metadata` (after the theme list) holds `key:title`, `key:keywords`, `key:authors`, `key:comment`, each a `key:string sfa:string`; libetonyek prints them as `dc:subject`, `meta:keyword`, `meta:initial-creator`, `librevenge:comments` | corpus: dir 5 `metadata.key` |
 
+## Show settings and slide groups
+
+ADR 0044. Every public deck stores Keynote's defaults, so only those values are decoded;
+any other value of these attributes is kept as stored and listed by `kn info`.
+
+| Fact | Source |
+| --- | --- |
+| `key:presentation` carries `key:play-mode` (`interactive` = the Normal presentation type, the default), `key:mode` (`once` = no loop, the default), `key:kiosk-slide-delay` (5) and `key:kiosk-build-delay` (2), the self-playing delays in seconds | corpus: census of 162 decks in dirs 2-5 (Tika's 5 public decks too), every one with these four values; the iWork Programming Guide shows the same attributes in its example; *inferred*: which values mean the other types and looping (coverage deck 85, 87, 88) |
+| `key:idle-timer-active="false"` = do not restart when idle | corpus: 8 decks; `true` and the idle time never seen |
+| `key:version` is the format version: `2004102100` (dir 2), `2005112100` (dir 3), `72007061400` (dir 4), `92008102400` (dir 5) | corpus census by folder |
+| `key:slide key:depth` is the slide's outline level in the navigator: 0 at the top, 1 indented under the slide before it, 2 under that | corpus: dirs 2-5 `slide-hierarchy.key` (0, 1, 2, 2, 1, 0); 810 other slides 0 |
+| Collapsed groups: no attribute in any deck | no sample (coverage deck 86) |
+| `buildVersionHistory.plist` (dirs 4-5) is an XML property list: an array of the builds that saved the file | corpus: `local build-Oct 16 2012` |
+
 ## Opacity
 
 | Fact | Source |

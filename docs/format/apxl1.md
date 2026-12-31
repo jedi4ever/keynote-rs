@@ -87,3 +87,9 @@ in [apxl.md](apxl.md).
 - Charts (`plugin` with chart data), groups, movies, builds and transitions
   (`transition-style`), rotated objects: none on a slide of the public corpus.
 - The `page-number` placeholder (hidden everywhere in the corpus), `guides`, `ui-state`.
+
+## Document facts
+
+| Fact | Source |
+| --- | --- |
+| `metadata` holds `application-name` and `application-version` (`Keynote`, `92`) and a `time-stamp` (`1970-01-03 02:33:54 +0100`); read as the application and the time stamp, as stored (ADR 0044) | `test1.key`, `test2.key` |

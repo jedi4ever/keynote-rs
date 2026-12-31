@@ -39,9 +39,10 @@ pub fn player_page(deck: &Presentation, title: &str, url: &dyn Fn(&str) -> Strin
 <meta name=\"viewport\" content=\"width=device-width\"><title>{title}</title>\
 <style>{STYLE}{VIEWER_CSS}{PLAYER_CSS}</style></head><body class=\"viewer view-slides player\">\
 <header class=\"bar\"><span class=\"title\">{title}</span>{BUTTONS}</header>\
-<main class=\"deck\">{slides}</main><aside class=\"info-pane\"></aside><footer class=\"notes-pane\"></footer>\
+<main class=\"deck\"{show}>{slides}</main><aside class=\"info-pane\"></aside><footer class=\"notes-pane\"></footer>\
 <script src=\"viewer.js\" defer></script></body></html>",
         title = escape(title),
         slides = slides_html(deck, url),
+        show = keynote_render::deck_attributes(deck),
     )
 }

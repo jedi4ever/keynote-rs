@@ -1,7 +1,11 @@
 //! The document container: a zip file, a zip with a nested `Index.zip`, or a bundle folder
 //! (with or without `Index.zip`). Entry names are normalised to `/`-separated paths
-//! relative to the document root; facts in `docs/format/package.md`.
+//! relative to the document root; facts in `docs/format/package.md`. A password-protected
+//! package opens locked; [`Package::unlock`] decrypts its entries on read (ADR 0044).
 
+mod lock;
+mod lock09;
+mod locked_read;
 mod root_prefix;
 mod zip_entries;
 
@@ -11,6 +15,8 @@ use std::io::Cursor;
 use std::path::{Path, PathBuf};
 
 use crate::{IworkError, Limits};
+pub use lock::{Protection, ProtectionScheme};
+use locked_read::LockState;
 use zip_entries::{index_zip, read_entry, ZipSource};
 
 /// How the document is stored.
@@ -39,6 +45,7 @@ pub struct Package {
     inner: Option<ZipSource>,
     entries: BTreeMap<String, Location>,
     limits: Limits,
+    lock: Option<LockState>,
 }
 
 impl Package {
@@ -62,8 +69,9 @@ impl Package {
         Self::from_zip(Box::new(Cursor::new(bytes)), limits)
     }
 
-    fn from_zip(reader: Box<dyn zip_entries::ReadSeek>, limits: &Limits) -> Result<Self, IworkError> {
-        let (mut outer, names) = index_zip(reader, limits)?;
+    fn from_zip(mut reader: Box<dyn zip_entries::ReadSeek>, limits: &Limits) -> Result<Self, IworkError> {
+        let lock09 = lock09::find(&mut *reader);
+        let (outer, names) = index_zip(reader, limits)?;
         let names = root_prefix::strip(names);
         let entries = names
             .into_iter()
@@ -71,17 +79,18 @@ impl Package {
             .collect();
         let mut package = Self {
             shape: ContainerShape::Zip,
-            outer: None,
+            outer: Some(outer),
             inner: None,
             entries,
             limits: limits.clone(),
+            lock: lock09.map(|(verifier, hint)| LockState::iwork09(verifier, hint)),
         };
-        if let Some(Location::Outer(index)) = package.entries.get("Index.zip") {
-            let bytes = read_entry(&mut outer, *index, limits)?;
+        package.find_lock()?;
+        if package.lock.is_none() && package.entries.contains_key("Index.zip") {
+            let bytes = package.read_stored("Index.zip")?;
             package.attach_index_zip(bytes)?;
             package.shape = ContainerShape::ZipWithIndexZip;
         }
-        package.outer = Some(outer);
         Ok(package)
     }
 
@@ -115,9 +124,11 @@ impl Package {
             inner: None,
             entries,
             limits: limits.clone(),
+            lock: None,
         };
-        if package.entries.contains_key("Index.zip") {
-            let bytes = package.read("Index.zip")?;
+        package.find_lock()?;
+        if package.lock.is_none() && package.entries.contains_key("Index.zip") {
+            let bytes = package.read_stored("Index.zip")?;
             package.attach_index_zip(bytes)?;
             package.shape = ContainerShape::BundleWithIndexZip;
         }
@@ -151,12 +162,18 @@ impl Package {
         self.entries.contains_key(name)
     }
 
-    /// Reads one entry.
+    /// Reads one entry (decrypted, when the package is password protected and unlocked).
     ///
     /// # Errors
     /// [`IworkError::EntryMissing`], [`IworkError::LimitExceeded`] above
-    /// `max_entry_bytes`, or I/O and zip errors.
+    /// `max_entry_bytes`, [`IworkError::Locked`] for an encrypted entry of a package not yet
+    /// unlocked, or I/O, zip and decryption errors.
     pub fn read(&mut self, name: &str) -> Result<Vec<u8>, IworkError> {
+        self.read_through_lock(name)
+    }
+
+    /// Entry `name` as stored in the container.
+    fn read_stored(&mut self, name: &str) -> Result<Vec<u8>, IworkError> {
         let missing = || IworkError::EntryMissing(name.to_owned());
         match self.entries.get(name).ok_or_else(missing)? {
             Location::Outer(index) => {
