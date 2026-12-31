@@ -41,6 +41,8 @@ pub struct CharStyle {
     pub italic: Option<bool>,
     /// Text colour.
     pub color: Option<Color>,
+    /// Letter spacing, underline, baseline, capitals, language... (ADR 0038).
+    pub effects: crate::TextEffects,
 }
 
 /// Paragraph alignment.

@@ -24,6 +24,7 @@ mod apxl_background;
 mod apxl_bullets;
 mod apxl_cell_layout;
 mod apxl_cell_value;
+mod apxl_char_effects;
 mod apxl_chart;
 mod apxl_chart_3d;
 mod apxl_chart_style;
@@ -82,6 +83,7 @@ mod iwa_slide_tree;
 mod iwa_table;
 mod iwa_table_strokes;
 mod iwa_table_style;
+mod iwa_text_effects;
 mod iwa_text_layout;
 mod iwa_text_style;
 mod list_number;
@@ -97,6 +99,7 @@ mod table;
 mod table_strokes;
 mod table_style;
 mod table_tsv;
+mod text_effects;
 mod text_style;
 mod xml_tree;
 
@@ -116,6 +119,7 @@ pub use shape::{LineEnd, PathOp, Shape, Stroke};
 pub use slides::{Comment, Layer, Master, Slide, SlideRef, TextBlock};
 pub use table::{Cell, CellValue, Table};
 pub use table_style::{GridLines, TableStyle};
+pub use text_effects::{Capitals, Script, TextEffects, TextLine};
 pub use text_style::{
     Alignment, CharStyle, Color, ColorSpace, ListLabel, Paragraph, Run, TextLayout, VerticalAlign,
 };

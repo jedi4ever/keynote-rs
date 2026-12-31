@@ -165,6 +165,7 @@ fn merged(own: CharStyle, area: &CharStyle) -> CharStyle {
         bold: own.bold.or(area.bold),
         italic: own.italic.or(area.italic),
         color: own.color.or(area.color),
+        effects: own.effects.or(&area.effects),
     }
 }
 

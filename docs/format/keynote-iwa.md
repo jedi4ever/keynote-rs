@@ -102,6 +102,23 @@ Read by `iwa_table_style.rs` and `iwa_table_strokes.rs`; checked against Keynote
 | Hyperlink 2032: field 2 URL | corpus: dir 7 `macwrite.key` #91224 |
 | Character properties: character style chain first, then the paragraph style chain | libetonyek output: 123/123 IWA decks match |
 
+## Character effects
+
+ADR 0038. Character properties (style field 11 of 2021 and 2022), first stored value along
+the character style chain, then the paragraph style chain. Field numbers marked *hint* come
+from cupertino-files' published notes (ADR 0037): the corpus confirms that every base style
+stores them with the hinted type and the default value, nothing more.
+
+| Fact | Source |
+| --- | --- |
+| 11 underline: 0 none, 1 single (`style:text-underline-type: single`) | corpus: dir 6-9 `text-format2.key` (30 spans) |
+| 13 capitals: 0 none, 3 title caps (`fo:text-transform: capitalize`); 1 all, 2 small caps as in Keynote 2-5 (*hint*) | corpus: dir 6-9 `text-format.key` |
+| 27 letter spacing, a float fraction of the size (*hint*); every base style stores 0, and libetonyek prints `fo:letter-spacing: 100.0000%` on every Keynote 6+ span | corpus: all 122 Keynote 6+ decks (14 977 styles, all 0) |
+| 10 superscript (0, 1 super, 2 sub), 12 strike-through (0, 1, 2 double), 14 baseline shift (float, points), 19 outline width (float; > 0 = outlined), 18 outline colour (*hint*, every base style holds 0) | corpus census: all 0 / no colour |
+| 21 shadow: the shadow message of shapes (1 colour, 2 angle, 3 offset, 4 blur, 5 opacity, 6 shown); every theme text style stores one with 6 = 0 | corpus: dir 8 `group_complex.key` (5 shadows, one shown) |
+| 26 highlight colour, 9 language string (*hint*); not in the corpus decks (`en_US`, `__none` in cupertino-files fixtures) | — |
+| Text storage (2001) field 19 is the language table `{1: {1: UTF-16 index, 2: tag}}*`; an entry without a tag ends the previous language (`fo:language`; libetonyek derives `fo:country` and `fo:script` from it) | corpus: dir 6-9 `text-format2.key` (`en`), dir 7 `macwrite.key` (`fr`, a gap at 65-96), dir 6-9 `text-format-nonascii.key` (`ru`) |
+
 ## Media
 
 | Fact | Source |

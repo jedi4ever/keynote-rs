@@ -92,6 +92,7 @@ pub(crate) fn styled_paragraphs(store: &ObjectStore, storage: &Message<'_>, text
     let mut counters = crate::iwa_list::Counters::default();
     let char_styles = table(storage, 8);
     let links = table(storage, 11);
+    let languages = crate::iwa_text_effects::languages(storage);
     let url = |id: Option<u64>| {
         let link = store
             .get(id?)
@@ -128,16 +129,21 @@ pub(crate) fn styled_paragraphs(store: &ObjectStore, storage: &Message<'_>, text
             cached = None; // the paragraph style (part of every run's style) may change
         } else if c != '\u{fffc}' {
             let char_style = at(&char_styles, index, false);
-            let style = match &cached {
+            let mut style = match &cached {
                 Some((id, style)) if *id == char_style => style.clone(),
                 _ => {
                     let mut style = CharStyle::default();
-                    fill(&mut style, &chain(store, char_style, CHARACTER_STYLE_TYPE));
+                    let char_chain = chain(store, char_style, CHARACTER_STYLE_TYPE);
+                    fill(&mut style, &char_chain);
                     fill(&mut style, para_chain);
+                    style.effects = crate::iwa_text_effects::effects(&[&char_chain, para_chain]);
                     cached = Some((char_style, style.clone()));
                     style
                 }
             };
+            if let Some(language) = crate::iwa_text_effects::language_at(&languages, index) {
+                style.effects.language = Some(language);
+            }
             let link = url(at(&links, index, false));
             paragraph.push(c.encode_utf8(&mut [0; 4]), style, link.as_deref());
         }
@@ -152,5 +158,6 @@ pub(crate) fn paragraph_style(store: &ObjectStore, id: Option<u64>) -> (CharStyl
     let chain = chain(store, id, PARAGRAPH_STYLE_TYPE);
     let mut style = CharStyle::default();
     fill(&mut style, &chain);
+    style.effects = crate::iwa_text_effects::effects(&[&chain]);
     (style, alignment(&chain))
 }

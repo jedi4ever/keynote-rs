@@ -7,6 +7,7 @@ use keynote::{Alignment, CharStyle, ListLabel, Paragraph};
 use crate::escape::escape;
 use crate::font_face::face_css;
 use crate::fonts::font_css;
+use crate::html_char_effects::{effects_css, lang_attribute};
 
 pub(crate) fn paragraph_html(paragraph: &Paragraph, out: &mut String) {
     paragraph_html_marked(paragraph, None, out);
@@ -58,14 +59,19 @@ pub(crate) fn paragraph_html_marked(paragraph: &Paragraph, mark: Option<usize>, 
         .unwrap_or_default();
     let _ = write!(out, "<p {marks}style=\"{css}\">{}", label.unwrap_or_default());
     for run in &paragraph.runs {
-        let style = run_css(&run.style);
+        let style = run_css(&run.style) + &effects_css(&run.style);
+        let lang = lang_attribute(&run.style);
         let text = escape(&run.text);
         match &run.link {
             Some(link) => {
-                let _ = write!(out, "<a href=\"{}\" style=\"{style}\">{text}</a>", escape(link));
+                let _ = write!(
+                    out,
+                    "<a href=\"{}\"{lang} style=\"{style}\">{text}</a>",
+                    escape(link)
+                );
             }
             None => {
-                let _ = write!(out, "<span style=\"{style}\">{text}</span>");
+                let _ = write!(out, "<span{lang} style=\"{style}\">{text}</span>");
             }
         }
     }
@@ -137,6 +143,25 @@ mod tests {
         super::paragraph_html(&paragraph, &mut out);
         assert!(out.contains("padding-top:calc(var(--k,1)*6px);"), "{out}");
         assert!(out.contains("padding-bottom:calc(var(--k,1)*42px);"), "{out}");
+    }
+
+    #[test]
+    fn runs_carry_their_effects_and_language() {
+        let mut paragraph = Paragraph::default();
+        let mut style = CharStyle::default();
+        style.effects.underline = Some(keynote::TextLine::Single);
+        style.effects.language = Some("fr".to_owned());
+        paragraph.runs.push(Run {
+            text: "souligné".to_owned(),
+            style,
+            link: None,
+        });
+        let mut out = String::new();
+        super::paragraph_html(&paragraph, &mut out);
+        assert!(
+            out.contains("<span lang=\"fr\" style=\"text-decoration-line:underline;\">"),
+            "{out}"
+        );
     }
 
     #[test]

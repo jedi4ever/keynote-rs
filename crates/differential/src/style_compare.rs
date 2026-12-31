@@ -9,7 +9,7 @@ use crate::oracle_geometry::round_points;
 use crate::oracle_styles::{link_marker, StyleKey, StyledParagraph};
 use crate::text_compare::normalise;
 
-fn hex(color: &Color) -> String {
+pub(crate) fn hex(color: &Color) -> String {
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     // libetonyek prints each channel as `v * 256 - 0.5` truncated (0.5124 -> 0x82, 0.99999 -> 0xff).
     let byte = |v: f64| (v.clamp(0.0, 1.0) * 256.0 - 0.5).clamp(0.0, 255.0) as u8;

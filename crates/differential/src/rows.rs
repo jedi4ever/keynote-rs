@@ -27,6 +27,7 @@ pub(crate) struct Rows {
     pub backgrounds: Vec<Named>,
     pub lists: Vec<Named>,
     pub shapes: Vec<Named>,
+    pub characters: Vec<Named>,
     pub cell_styles: Vec<crate::table_style_compare::CellStyleRow>,
     /// Per fact (report name), per file: the parity result.
     pub results: BTreeMap<&'static str, Vec<FileResult>>,
@@ -58,6 +59,7 @@ impl Rows {
             "lists" => self.lists.push(row),
             "backgrounds" => self.backgrounds.push(row),
             "masters" => self.masters.push(row),
+            "characters" => self.characters.push(row),
             _ => self.styles.push(row),
         }
     }
@@ -164,6 +166,10 @@ impl Rows {
         if let Some(theirs) = crate::oracle_styles::oracle_styles(path) {
             let (same, example) = crate::style_compare::compare_deck(deck.slides(), &theirs);
             self.named("styles", &folder, path, Some((same, example, String::new())));
+        }
+        if let Some(theirs) = crate::oracle_char_effects::oracle_effects(path) {
+            let compared = crate::char_compare::compare_deck(deck.slides(), &theirs);
+            self.named("characters", &folder, path, Some(compared));
         }
         if let Some(theirs) = oracle_geometry::oracle_geometry(path) {
             let (verdict, example, pin) = geometry_compare::compare_deck(deck, &theirs);

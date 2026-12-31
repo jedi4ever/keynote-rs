@@ -129,6 +129,13 @@ important part: please use exactly these.
 - **46.** `Slide: presenter notes and comment` : notes "note text"; one comment on a shape.
 - **47.** `Slide: link` : one word linked to a web page, one shape linked to slide 1.
 
+## L. Character effects (1 slide)
+
+- **48.** `Text: capitals, highlight, shadow, language` : one text box, one line each: "all
+  caps" (Text > Font, the gear button, Capitalization), "small caps", "title caps", a word
+  with a yellow highlight (text background colour), a word with a shadow (the same gear
+  menu, the default shadow), a line typed in French with the language set to French.
+
 ## What I do with it
 
 - Run it through the comparison and send you a per-slide score.

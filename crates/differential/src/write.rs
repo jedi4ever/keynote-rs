@@ -11,7 +11,7 @@ use crate::{comment_compare, geometry_compare, report, table_report, text_report
 const KNOWN: &str = "reports/known-differences.toml";
 
 /// (report name, title in the README table, unit).
-const FACTS: [(&str, &str, &str); 12] = [
+const FACTS: [(&str, &str, &str); 13] = [
     ("slides", "Slide count", "files"),
     ("text", "Slide text and notes", "files"),
     ("tables", "Tables", "files"),
@@ -24,10 +24,12 @@ const FACTS: [(&str, &str, &str); 12] = [
     ("lists", "Lists", "files"),
     ("shapes", "Shapes", "files"),
     ("cell-styles", "Cell fills and borders", "cells"),
+    ("characters", "Character effects", "files"),
 ];
 
 const SHAPES: &str = "Per Keynote 6+ file (masters excluded) every shape's path in whole points, in order.";
 const LISTS: &str = "Per file (masters excluded) every list item with a visible label: level and label kind. For Keynote 2-5 files the label of the level above is compared: libetonyek reads the bullet one level off (ADR 0026).";
+const CHARACTERS: &str = "Per slide (masters, notes, comments and tables excluded) every run with a character effect: letter spacing, underline, strike-through, outline, shadow, text position, capitals, highlight, language (ADR 0038).";
 const BACKGROUNDS: &str = "Keynote 2+ files; per slide the fill kind and its colours (or picture hash).";
 
 /// Writes each fact's report; returns (gate name, summary, plain matches, report name).
@@ -96,6 +98,12 @@ fn reports(rows: &Rows) -> Vec<(&'static str, String, usize, &'static str)> {
             "Slide backgrounds vs libetonyek",
             BACKGROUNDS,
             &rows.backgrounds,
+        ),
+        (
+            "characters",
+            "Character effects vs libetonyek",
+            CHARACTERS,
+            &rows.characters,
         ),
     ];
     for (name, title, about, named) in titled {

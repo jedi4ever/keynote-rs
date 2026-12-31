@@ -54,6 +54,21 @@
 | An empty property element (`<sf:bold/>`, `<sf:fontColor/>`) stops inheritance: the value is unset, not the parent's | corpus: dir 4 `text-format2.key` slide 3, dir 4 `styles.key` (libetonyek prints no bold / no colour) |
 | Reading styles this way matches libetonyek's spans and alignment for 160 of 162 Keynote 2-5 decks; Keynote 1 `content` attributes and master bullet styles: see [apxl1.md](apxl1.md) (2 of 2 decks) | `reports/styles.md` |
 
+## Character effects
+
+ADR 0038. Each is a `sf:property-map` entry of paragraph and character styles, read along
+the same chain as the other character properties (an empty element unsets it).
+
+| Fact | Source |
+| --- | --- |
+| `tracking` (`sf:number`, float) is the letter spacing as a fraction of the font size: -0.01 = libetonyek's `fo:letter-spacing: 99.0000%` | corpus: dir 2-5 `styles2.key` slide 2 "tighten" (`SFWPParagraphStyle-464`); dirs 2-4 `themes.key` styles hold -0.02, 0.02 and 0.05, none on slide text |
+| `underline` and `strikethru` 1 = a single line (`style:text-underline-type` / `style:text-line-through-type: single`); 0 = none | corpus: dir 2-5 `styles2.key` "underlined", "strikethrough", dir 3-4 `text-format2.key`, dir 4-5 `table-text.key` |
+| `outline` 1 = outlined letters (`style:text-outline: true`); drawn hollow in the text colour (inferred: no deck with a thumbnail shows one) | corpus: dir 2-5 `styles2.key` "outline", dir 4-5 `table-text.key` |
+| `superscript` 1 superscript, 2 subscript (`style:text-position: super` / `sub`); `baselineShift` is points upwards: 1 at 32 pt = `3.12% 100%`; an empty `superscript` lets the shift through | corpus: dir 2-5 `styles2.key` "superscript", "subscript", "raise" (`SFWPCharacterStyle-56`) |
+| `capitalization` 1 all caps (`fo:text-transform: uppercase`), 2 small caps (`fo:font-variant: small-caps`), 3 title caps (`capitalize`), 0 none | corpus: dir 2-5 `styles2.key` "all caps", "small caps", "title caps"; dir 4-5 `text-format.key` |
+| `textBackground` (`sf:color`) is the colour behind the letters (`fo:background-color`) | corpus: dir 4 `text-long.key` (`#f7f7f7` behind code) |
+| `language` holds only `sf:null` in the corpus, and no paragraph or character style has a `shadow`: not read | corpus census of dirs 2-5 (4 704 null languages) |
+
 ## Media
 
 | Fact | Source |
