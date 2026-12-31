@@ -26,6 +26,20 @@ EMOJI = re.compile("[\U0001f300-\U0001faff\u2600-\u27bf]")
 TAG = re.compile(r"<[^>]+>")
 
 
+TEXT_STYLES = {
+    "letter spacing": r"letter-spacing:",
+    "strike-through": r"line-through",
+    "underline": r"text-decoration-line:[^;\"]*underline",
+    "outlined text": r"-webkit-text-stroke",
+    "super or subscript": r"vertical-align:",
+    "capitals": r"text-transform:|font-variant-caps",
+    "text shadow": r"text-shadow:",
+    "text highlight": r"<span[^>]*background-color:",
+    "paragraph indent": r"text-indent:",
+    "tab": r'class="tab',
+}
+
+
 def text_features(section, text):
     """How much text a slide has and how it is set (names only, no text)."""
     boxes = section.count('class="box')
@@ -37,7 +51,8 @@ def text_features(section, text):
         "centred text": "text-align:center" in section,
         "bold or medium text": "font-weight:700" in section or "font-weight:500" in section,
     }
-    return {name for name, holds in tests.items() if holds}
+    styled = {name for name, pattern in TEXT_STYLES.items() if re.search(pattern, section)}
+    return {name for name, holds in tests.items() if holds} | styled
 
 
 def features(section):

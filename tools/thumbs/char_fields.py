@@ -26,6 +26,8 @@ for deck in (line.rstrip("\n") for line in sys.stdin):
                 key = f"{type_id}.{block}.{inner.group(1)}"
                 fields[key] += 1
                 value = inner.group(2)
+                as_float = re.fullmatch(r"fixed32 \d+ \((.*)\)", value or "")
+                value = as_float.group(1) if as_float else value
                 if value is not None and re.fullmatch(r"-?[0-9.]+", value):
                     values[key][value] += 1
 for key, count in sorted(fields.items(), key=lambda kv: [int(x) for x in kv[0].split(".")]):
