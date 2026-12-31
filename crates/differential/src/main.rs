@@ -5,6 +5,7 @@
 mod background_compare;
 mod char_compare;
 mod comment_compare;
+mod comment_frame_compare;
 mod corpus;
 mod gate;
 mod geometry_compare;

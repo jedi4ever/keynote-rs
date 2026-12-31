@@ -44,25 +44,25 @@ why = "Same hand-indented whitespace between spans; the deck's thumbnail of slid
 fact = "comments"
 file = "3/comment.key"
 verdict = "open"
-why = "We read the comment `A comment`; libetonyek prints no Keynote 3 comments (its Keynote 4 save prints it). Keynote's thumbnails never draw comments and Keynote 3 decks have none, so no picture in the deck can settle it."
+why = "We read the comment `A comment`; libetonyek prints no Keynote 3 comments (its Keynote 4 save prints it, at the same place: 407, 292, 210 x 184.19 pt). A current libetonyek (key2raw 0.1.10, 2026-12-31) prints none either. Keynote's thumbnails never draw comments and Keynote 3 decks have none, so no picture in the deck can settle it."
 
 [[difference]]
 fact = "comments"
 file = "3/media.key"
 verdict = "open"
-why = "An empty comment on slide 4; libetonyek prints no Keynote 3 comments (the Keynote 4 save prints the same empty comment). Thumbnails never show comments."
+why = "An empty comment on slide 4; libetonyek prints no Keynote 3 comments, also not key2raw 0.1.10 (the Keynote 4 save prints the same empty comment at the same place). Thumbnails never show comments."
 
 [[difference]]
 fact = "comments"
 file = "3/table-extra-content.key"
 verdict = "open"
-why = "An empty comment on slide 1; libetonyek prints no Keynote 3 comments. Thumbnails never show comments."
+why = "An empty comment on slide 1; libetonyek prints no Keynote 3 comments, also not key2raw 0.1.10. Thumbnails never show comments."
 
 [[difference]]
 fact = "comments"
 file = "5/media.key"
 verdict = "open"
-why = "An empty comment on slide 4; the 2013 trace of this deck prints no comments at all. Thumbnails never show comments; settles with a current libetonyek trace of the deck."
+why = "An empty comment on slide 4; the 2013 trace of this deck prints no comments at all. A current libetonyek (key2raw 0.1.10, run 2026-12-31) prints the same empty comment at our place (5.6528, 4.0556 in, 2.9167 x 2.5581 in), so the committed trace is stale, not libetonyek wrong; thumbnails never show comments. Stays open until the owner decides whether a regenerated trace may replace the committed one."
 
 # ---- masters ----------------------------------------------------------------------------
 

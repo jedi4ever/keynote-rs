@@ -91,6 +91,12 @@ Read by `iwa_table_style.rs` and `iwa_table_strokes.rs`; checked against Keynote
 | --- | --- |
 | A comment is a slide drawable of type 2014; field 1 is its shape, whose field 2 references the text storage | corpus: dir 6-9 `comment*.key` |
 | Comment field 2 references type 3056; its field 3 references the author (type 212, field 1 = name, in `AnnotationAuthorStorage.iwa`) | corpus: dir 9 `comment2.key` (two authors) |
+| A free comment (2014) sits at its own geometry (shape -> drawable -> geometry, as for text shapes); libetonyek prints no frame for 6+ comments, the Keynote 4-5 copies of the same decks store the same frames | corpus: dirs 6-9 `comment2.key` (370, 321, 270 x 110) against dirs 4-5 `comment2.key` |
+| Comment info (3056) field 2 `{1: double}` is the time in seconds since 2001-01-01 UTC; one time per comment (written or last changed: not settled) | corpus: dir 9 `comment2.key` 404919074.1 = 2013-10-31 13:31 UTC; the dir 4 copy types "Dnes, 14:31" (Prague, UTC+1) |
+| Author (212) field 2 is the author's colour (a colour message); comments are drawn in it. Field 3 and 5 hold an account id string, field 4 is 0 (meaning unknown, not read) | corpus: dir 9 `comment2.key` (yellow, green); the Keynote 4 copy fills the second author's note green; cupertino-files fixtures (ids) |
+| Comment info field 1 holds the text of a comment that has no note of its own; free notes leave it empty and keep the text in their storage. Newer decks add field 5 `{1, 2}` (two 64-bit numbers, an id; not read) | corpus: dirs 6-9 `comment3.key`; cupertino-files `olekristensen-v26.0-*.key` |
+| A comment on an object: the object's drawable field 6 references a 3056 (placeholder: placeholder -> shape -> 1 -> drawable). Seen on a title placeholder only; other kinds are read at their drawable (field 1 of pictures, tables, groups, charts; inferred) | corpus: dirs 6-9 `comment3.key` (`Comment for a text frame` on the title, 100, 254, 824 x 260) |
+| A comment on a range of text: storage field 23 `{1: {1: UTF-16 index, 2: ref}}*` (an entry without a ref ends the range) -> highlight 2013 field 1 -> 3056. Inferred for Keynote: seen only in Pages documents, which share the text storage | cupertino-files `desmarais-notes-comments-tables.pages` (six ranges), `draftjs-v2.3-comments.pages` (three) |
 
 ## Master slides
 

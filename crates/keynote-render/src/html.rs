@@ -20,7 +20,7 @@ pub const STYLE: &str = concat!(
 .deck{container-type:size;height:100vh;overflow:auto;box-sizing:border-box;padding:16px 0}\
 .frame{container-type:inline-size;position:relative;margin:0 auto 24px;box-shadow:0 2px 12px #000a;overflow:hidden;\
 width:min(calc(100cqw - 32px),calc((100cqh - 32px) * var(--r)))}\
-.slide-notes,.slide-meta,.thumb-overlay{display:none}\
+.slide-notes,.slide-meta,.thumb-overlay{display:none}.comment{display:none}\
 .slide{position:absolute;left:0;top:0;overflow:hidden;background:#fff;transform-origin:0 0}\
 .box{position:absolute;box-sizing:border-box;margin:0;white-space:pre-wrap;overflow-wrap:break-word;display:flex;flex-direction:column}\
 .box.auto{white-space:pre-wrap}.box>.flow{flex:none}.flow>p:first-child{padding-top:0!important}.flow>p:last-child{padding-bottom:0!important}.box.middle{justify-content:center}.box.bottom{justify-content:flex-end}\
@@ -72,6 +72,7 @@ pub fn slide_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) -> Strin
         );
     }
     slide_content(slide, url, &mut out);
+    crate::html_comment::markers_html(slide, &mut out);
     out.push_str("</section>");
     if let Some(entry) = &slide.thumbnail {
         let _ = write!(

@@ -14,7 +14,8 @@ API: [javascript.md](javascript.md).
   `crates/keynote-render/src/viewer.js`. Keys: `→` `↓` `Space` `PageDown` next, `←` `↑`
   `PageUp` previous, `Home`/`End`, `G` grid, `P` present (full screen), `Esc` leaves it, `T`
   Keynote's thumbnails, `D` Keynote's thumbnail over the slide as a difference (again: a 50%
-  onion skin, again: off), `H` skipped slides, `I` info pane, `N` speaker notes. Pictures zoom on
+  onion skin, again: off), `H` skipped slides, `I` info pane, `N` speaker notes, `C` comment
+  markers (the info pane lists the comments with author and time). Pictures zoom on
   click; movies play from the deck.
 - Pictures and movies are `blob:` URLs made from the deck's bytes (TIFF as PNG). *Markdown*
   downloads the deck as Markdown; *open another deck…* replaces it.

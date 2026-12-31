@@ -17,11 +17,11 @@ paragraph per line, a blank line between objects. Tables are printed by `kn tabl
         ),
         (
             "--comments",
-            "Also print comments, each after `comment:` or `comment (AUTHOR):`\n(default: off)",
+            "Also print comments, each after `comment:` or `comment (AUTHOR, TIME,\non WHAT):` with what is stored (default: off)",
         ),
         (
             "--frames",
-            "Print `[frame X Y WIDTH HEIGHT]` (points) before each object's text\n(default: off)",
+            "Print `[frame X Y WIDTH HEIGHT]` (points) before each object's and\ncomment's text (default: off)",
         ),
         (
             "--styles",

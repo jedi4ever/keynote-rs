@@ -93,7 +93,7 @@ const SLIDE_BUTTONS: &str = "<button data-action=\"prev\" title=\"Previous (←)
 <button data-action=\"next\" title=\"Next (→)\">›</button><button data-action=\"grid\" title=\"Grid (G)\">Grid</button>\
 <button data-action=\"thumbs\" title=\"Keynote thumbnails (T)\">Thumbs</button>\
 <button data-action=\"diff\" title=\"Diff with Keynote's thumbnail, then onion skin (D)\">Diff</button><button data-action=\"present\" title=\"Present (P)\">Present</button>\
-<button data-toggle=\"skipped\" title=\"Show skipped slides (H)\">Skipped</button>\
+<button data-toggle=\"skipped\" title=\"Show skipped slides (H)\">Skipped</button><button data-toggle=\"comments\" title=\"Comment markers (C)\">Comments</button>\
 <button data-action=\"export\" title=\"Export slides as HTML or PDF (X)\">Export</button>";
 
 fn views_html(encoded: &str, view: View) -> String {

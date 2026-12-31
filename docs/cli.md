@@ -65,10 +65,10 @@ Arguments:
 
 Options:
       --notes     Also print the speaker notes, after a `notes:` line (default: off)
-      --comments  Also print comments, each after `comment:` or `comment (AUTHOR):`
-                  (default: off)
-      --frames    Print `[frame X Y WIDTH HEIGHT]` (points) before each object's text
-                  (default: off)
+      --comments  Also print comments, each after `comment:` or `comment (AUTHOR, TIME,
+                  on WHAT):` with what is stored (default: off)
+      --frames    Print `[frame X Y WIDTH HEIGHT]` (points) before each object's and
+                  comment's text (default: off)
       --styles    Print runs as `{FONT SIZEpt bold italic #rrggbb link URL}text`, after
                   `[align A]` when the paragraph has an alignment (default: off)
   -h, --help      Print this help

@@ -14,7 +14,7 @@ const BUILD_TYPE: u32 = 8;
 const BUILD_CHUNK_TYPE: u32 = 153;
 
 /// The last fixed64 value of field `number`, as a double.
-fn double(message: &Message<'_>, number: u32) -> Option<f64> {
+pub(crate) fn double(message: &Message<'_>, number: u32) -> Option<f64> {
     message
         .fields()
         .iter()

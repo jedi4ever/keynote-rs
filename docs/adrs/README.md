@@ -42,3 +42,4 @@
 | 0040 | [Table extras: merged cells in Keynote 6+, cell formats, controls, formulas, highlights](0040-table-extras.md) | accepted |
 | 0041 | [Object facts: descriptions, reflections, slide numbers, locking](0041-object-facts.md) | accepted |
 | 0042 | [Chart symbols, number formats and the second value axis](0042-chart-symbols-and-number-formats.md) | accepted |
+| 0043 | [Comments: place, time, colour and what they are on](0043-comments.md) | accepted |

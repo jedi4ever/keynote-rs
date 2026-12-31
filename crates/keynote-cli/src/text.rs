@@ -5,8 +5,9 @@ use crate::Failure;
 
 /// Prints every slide as `--- slide N ---`, its text blocks (one paragraph per line, a blank
 /// line between blocks), with `--notes` its speaker notes after `notes:`, and with
-/// `--comments` each comment after `comment:` or `comment (AUTHOR):`. `--frames` prints
-/// each block's frame, `--styles` each paragraph's runs with their styles.
+/// `--comments` each comment after `comment:` or `comment (AUTHOR, TIME, on WHAT):`.
+/// `--frames` prints each block's and comment's frame, `--styles` each paragraph's runs
+/// with their styles.
 pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
     let mut notes = false;
     let mut comments = false;
@@ -57,9 +58,12 @@ pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
         }
         if comments {
             for comment in &slide.comments {
-                match &comment.author {
-                    Some(author) => writeln!(out, "comment ({author}):")?,
-                    None => writeln!(out, "comment:")?,
+                match comment.heading().as_str() {
+                    "" => writeln!(out, "comment:")?,
+                    heading => writeln!(out, "comment ({heading}):")?,
+                }
+                if let (true, Some(f)) = (frames, comment.frame) {
+                    writeln!(out, "[frame {} {} {} {}]", f.x, f.y, f.width, f.height)?;
                 }
                 for paragraph in &comment.paragraphs {
                     writeln!(out, "{}", paragraph.replace('\u{2028}', "\n"))?;

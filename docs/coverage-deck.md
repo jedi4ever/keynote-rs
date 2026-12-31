@@ -220,6 +220,26 @@ No public Keynote 6+ deck has these; the reading comes from public Numbers files
 - **78.** `Table: formulas` : 2, 3, 4 and below them `=SUM(A1:A3)`; a text formula
   `=UPPER("abc")` next to it.
 
+## Q. Comments (6 slides)
+
+Public decks hold free comments (Keynote 3-9) and one comment on a title (dirs 6-9
+`comment3.key`); everything else below has no Keynote sample (ADR 0043). Use two authors
+(set the name in Keynote > Settings > General > Author) so the colours differ.
+
+- **79.** `Comment: replies` : a comment by author A, a reply by author B, a second reply by
+  A an hour later (a thread of three).
+- **80.** `Comment: edited later` : a comment written on one day and its text changed on
+  the next (tells whether the stored time is when it was written or last changed).
+- **81.** `Comment: resolved` : two comments, one marked resolved or done if Keynote offers
+  it (say if it does not).
+- **82.** `Comment: on a word` : select one word in a text box and add a comment to it
+  (a highlight), plus a second comment on a range across two paragraphs.
+- **83.** `Comment: on objects` : one comment each on a picture, a table, a chart and a
+  shape.
+- **84.** `Comment: in a group and on the master` : a comment on a shape inside a group
+  that is moved away from the slide's corner, and a comment added while editing a master
+  slide.
+
 ## What I do with it
 
 - Run it through the comparison and send you a per-slide score.

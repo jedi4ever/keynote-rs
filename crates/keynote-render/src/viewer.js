@@ -26,7 +26,7 @@
     },
     set(key, on) { try { localStorage.setItem('kn.' + key, on ? '1' : '0'); } catch (e) { /* private mode */ } },
   };
-  const panes = ['files', 'info', 'notes', 'skipped'];
+  const panes = ['files', 'info', 'notes', 'skipped', 'comments'];
   for (const pane of panes) body.classList.toggle('no-' + pane, !remember.get(pane, pane !== 'notes' && pane !== 'skipped'));
   let recentre = () => {};
   /* Toggling a pane resizes the slides: keep the current one in view. */
@@ -378,7 +378,7 @@
       d: () => nextOverlay(),
       x: () => exportDialog(),
       p: () => present(!presenting()), Escape: () => presenting() && present(false),
-      b: () => toggle('files'), i: () => toggle('info'), n: () => toggle('notes'),
+      b: () => toggle('files'), i: () => toggle('info'), n: () => toggle('notes'), c: () => toggle('comments'),
     };
     const action = keys[event.key] || keys[event.key.toLowerCase()];
     if (!action || (onVideo && event.key === ' ')) return;

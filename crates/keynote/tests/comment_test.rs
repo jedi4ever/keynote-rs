@@ -38,6 +38,7 @@ fn iwa_comments_carry_their_text_and_author() {
     let expected = Comment {
         author: Some("Ada".into()),
         paragraphs: vec!["Check this".into(), "second line".into()],
+        ..Comment::default()
     };
     assert_eq!(slide.comments, vec![expected]);
     assert!(slide.text.is_empty(), "comment text is not slide text");

@@ -50,7 +50,9 @@ pub(crate) fn meta_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) ->
         slide.tables.len()
     );
     crate::animation_text::meta_html(slide, out);
-    out.push_str("</dl><h3>Pictures and movies</h3><ul class=\"media-list\">");
+    out.push_str("</dl>");
+    crate::html_comment::list_html(slide, out);
+    out.push_str("<h3>Pictures and movies</h3><ul class=\"media-list\">");
     let inherited = master.map(|m| m.media.as_slice()).unwrap_or_default();
     let items = slide
         .media

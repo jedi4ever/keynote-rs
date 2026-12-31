@@ -26,7 +26,7 @@ pub struct Slide {
     /// The slide's background (its own, else its master's), when known.
     pub background: Option<crate::Fill>,
     /// The slide's comments (sticky notes), in stored order.
-    pub comments: Vec<Comment>,
+    pub comments: Vec<crate::Comment>,
     /// Index into [`crate::Presentation::masters`] of the master this slide is based on.
     pub master: Option<usize>,
     /// Skipped in the show (Keynote's "Skip Slide"); still in the file. Keynote 6+ so far.
@@ -76,15 +76,6 @@ pub struct Master {
     pub shapes: Vec<crate::Shape>,
     /// Drawing order, as for slides.
     pub order: Vec<Layer>,
-}
-
-/// A comment on a slide.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Comment {
-    /// Who wrote it, when stored (Keynote 6+).
-    pub author: Option<String>,
-    /// Its paragraphs; empty for an empty comment.
-    pub paragraphs: Vec<String>,
 }
 
 /// The paragraphs of one text-bearing object. A tab is `\t`, a line break inside a

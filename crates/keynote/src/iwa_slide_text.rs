@@ -9,14 +9,12 @@ use crate::iwa_shape::{LINE_TYPE, SHAPE_TYPE};
 pub(crate) use crate::iwa_slide_parts::SlideContent;
 use crate::iwa_slide_parts::{push_painted, reference, references};
 use crate::iwa_table::{self, TABLE_INFO_TYPE};
-use crate::{Comment, KeynoteError, Table, TextBlock};
+use crate::{KeynoteError, Table, TextBlock};
 
 pub(crate) const PLACEHOLDER_TYPE: u32 = 7;
 const NOTE_TYPE: u32 = 15;
 const STORAGE_TYPE: u32 = 2001;
 const COMMENT_TYPE: u32 = 2014;
-const COMMENT_INFO_TYPE: u32 = 3056;
-const AUTHOR_TYPE: u32 = 212;
 const GROUP_TYPE: u32 = 3008;
 const SLIDE_DRAWABLES_FIELD: u32 = 7;
 const SLIDE_NOTE_FIELD: u32 = 27;
@@ -32,7 +30,7 @@ fn payload(store: &ObjectStore, id: u64, type_id: u32) -> Option<Message<'_>> {
     store.get(id).filter(|o| o.type_id() == Some(type_id))?.message(0)
 }
 
-fn storage_text(store: &ObjectStore, id: u64) -> Option<TextBlock> {
+pub(crate) fn storage_text(store: &ObjectStore, id: u64) -> Option<TextBlock> {
     let storage = payload(store, id, STORAGE_TYPE)?;
     let text = storage.string(STORAGE_TEXT_FIELD)?;
     Some(TextBlock::from_styled(crate::iwa_text_style::styled_paragraphs(
@@ -92,13 +90,6 @@ pub(crate) fn slide_content(
 }
 
 impl Walk<'_> {
-    /// Comment field 2 -> comment info (3056) field 3 -> author (212) field 1.
-    fn author(&self, comment: &Message<'_>) -> Option<String> {
-        let info = payload(self.store, reference(comment, 2)?, COMMENT_INFO_TYPE)?;
-        let author = payload(self.store, reference(&info, 3)?, AUTHOR_TYPE)?;
-        author.string(1).map(str::to_owned)
-    }
-
     /// Reads a drawable; `offset` is where the enclosing groups sit (children are relative).
     fn drawable(&mut self, id: u64, depth: usize, offset: (f64, f64)) -> Result<(), KeynoteError> {
         let Some(object) = self.store.get(id) else {
@@ -107,6 +98,7 @@ impl Walk<'_> {
         let Some(message) = object.message(0) else {
             return Ok(());
         };
+        let first = self.content.order.len();
         // A placeholder (and a comment) wraps a text shape in field 1.
         let text_shape = match object.type_id() {
             Some(PLACEHOLDER_TYPE | COMMENT_TYPE) => message.message(PLACEHOLDER_SHAPE_FIELD),
@@ -146,14 +138,8 @@ impl Walk<'_> {
                 None
             }
             Some(COMMENT_TYPE) => {
-                let paragraphs = text_shape
-                    .as_ref()
-                    .and_then(|shape| reference(shape, SHAPE_STORAGE_FIELD))
-                    .and_then(|storage| storage_text(self.store, storage))
-                    .map(|block| block.paragraphs)
-                    .unwrap_or_default();
-                let author = self.author(&message);
-                self.content.comments.push(Comment { author, paragraphs });
+                let note = crate::iwa_comment::note(self.store, &message, text_shape.as_ref(), frame);
+                self.content.comments.push(note);
                 None
             }
             Some(IMAGE_TYPE) => {
@@ -195,6 +181,17 @@ impl Walk<'_> {
             };
             crate::iwa_slide_parts::push_text(&mut self.content, block);
         }
+        // Comments on the object and on its text (drawable field 6, storage field 23).
+        let drawable = match object.type_id() {
+            Some(PLACEHOLDER_TYPE | SHAPE_TYPE | LINE_TYPE) => {
+                text_shape.and_then(|s| s.message(1)?.message(1))
+            }
+            Some(COMMENT_TYPE) => None,
+            _ => message.message(1),
+        };
+        let layers = self.content.order[first..].to_vec();
+        let comments = &mut self.content.comments;
+        crate::iwa_comment::attached(self.store, drawable.as_ref(), storage, offset, &layers, comments);
         Ok(())
     }
 }

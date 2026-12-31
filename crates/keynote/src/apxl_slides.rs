@@ -9,10 +9,10 @@ use crate::apxl_geometry::Ids;
 use crate::apxl_masters::Masters;
 use crate::apxl_page::PageContent;
 use crate::apxl_styles::Styles;
-use crate::apxl_text::{notes_paragraphs, storage_blocks_all};
+use crate::apxl_text::notes_paragraphs;
 use crate::deck_parts::DeckParts;
 use crate::xml_tree::{self, Element};
-use crate::{Comment, KeynoteError, Size, Slide, SlideRef};
+use crate::{KeynoteError, Size, Slide, SlideRef};
 
 /// Slides are the `slide` children of `slide-list`, in order; masters and the slide size
 /// come with them (Keynote 1: `theme slide-size="W H"`; Keynote 2-5: the root's `size`).
@@ -104,7 +104,7 @@ fn read_slide<'a>(
         order: page_content.order,
         charts: page_content.charts,
         background: crate::apxl_background::background(context),
-        comments: comments(slide),
+        comments: crate::apxl_comment::comments(context),
         master,
         skipped: false,
         // `key:thumbnails/key:binary/sf:data sf:path` (Keynote 2-5).
@@ -145,38 +145,4 @@ fn keynote_1_slide<'a>(
         transition: None,
         builds: Vec::new(),
     })
-}
-
-/// Comments are `SFDStickyNoteInfo` (Keynote 3) or `sticky-note` (Keynote 4-5) elements
-/// holding a text storage: page drawables first, then the slide's own `sticky-notes` list.
-fn comments(slide: &Element) -> Vec<Comment> {
-    let mut notes = Vec::new();
-    for holder in ["page", "sticky-notes"] {
-        if let Some(holder) = slide.child(holder) {
-            find_comments(holder, &mut notes);
-        }
-    }
-    let text = |note: &Element| {
-        storage_blocks_all(note)
-            .into_iter()
-            .flat_map(|b| b.paragraphs)
-            .collect()
-    };
-    notes
-        .into_iter()
-        .map(|note| Comment {
-            author: None,
-            paragraphs: text(note),
-        })
-        .collect()
-}
-
-fn find_comments<'a>(element: &'a Element, out: &mut Vec<&'a Element>) {
-    for child in element.elements() {
-        if child.name == "sticky-note" || child.name == "SFDStickyNoteInfo" {
-            out.push(child);
-        } else {
-            find_comments(child, out);
-        }
-    }
 }
