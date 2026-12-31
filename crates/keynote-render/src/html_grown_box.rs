@@ -54,10 +54,27 @@ pub(crate) fn grown_paint(
     Some(css)
 }
 
-/// A text box's CSS with the grown shape's paint: the box loses its zero height and grows
-/// with the text, so the paint covers it.
-pub(crate) fn with_paint(css: &str, paint: &str) -> String {
-    format!("{}{paint}", css.replacen("height:0px;", "", 1))
+/// A text box's CSS (`class`: `box`, `box middle`, `box bottom`) with the grown shape's
+/// paint: the box loses its zero height and grows with the text, so the paint covers it;
+/// it grows down from its top, around it (middle) or up to it (bottom), as text sits in a
+/// box of size 0 x 0.
+pub(crate) fn with_paint(css: &str, class: &str, paint: &str) -> String {
+    let css = css.replacen("height:0px;", "", 1);
+    let shift = if class.contains(" middle") {
+        "translateY(-50%)"
+    } else if class.contains(" bottom") {
+        "translateY(-100%)"
+    } else {
+        return format!("{css}{paint}");
+    };
+    if css.contains("transform:") {
+        format!(
+            "{}{paint}",
+            css.replacen("transform:", &format!("transform:{shift} "), 1)
+        )
+    } else {
+        format!("{css}{paint}transform:{shift};")
+    }
 }
 
 #[cfg(test)]
@@ -108,8 +125,26 @@ mod tests {
         let next = Some(&Layer::Text(0));
         let paint = grown_paint(&[band(0.0)], 0, next, &[title()], &url).unwrap();
         assert!(paint.starts_with("background:rgba("), "{paint}");
-        let css = with_paint("left:-3px;top:-1.5px;width:1926px;height:0px;", &paint);
+        let css = with_paint("left:-3px;top:-1.5px;width:1926px;height:0px;", "box", &paint);
         assert!(!css.contains("height:"), "{css}");
+        assert!(!css.contains("transform"), "a top-aligned box grows down: {css}");
+    }
+
+    /// Keynote places a grown box by its vertical alignment around the stored top, as it
+    /// places text in a 0 x 0 box (downloaded decks: two middle-aligned filled boxes of
+    /// different heights sit centred on their stored points in Keynote's thumbnail).
+    #[test]
+    fn a_grown_box_sits_around_its_point_by_vertical_alignment() {
+        let css = "left:0px;top:500px;width:900px;height:0px;";
+        let middle = with_paint(css, "box middle", "background:red;");
+        assert!(
+            middle.ends_with("background:red;transform:translateY(-50%);"),
+            "{middle}"
+        );
+        let bottom = with_paint(css, "box bottom", "");
+        assert!(bottom.ends_with("transform:translateY(-100%);"), "{bottom}");
+        let turned = with_paint("top:5px;height:0px;transform:rotate(-9.00deg);", "box middle", "");
+        assert_eq!(turned, "top:5px;transform:translateY(-50%) rotate(-9.00deg);");
     }
 
     #[test]

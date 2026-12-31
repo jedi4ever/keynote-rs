@@ -179,7 +179,7 @@ fn block_html(block: &TextBlock, built: bool, paint: Option<&str>, out: &mut Str
     let opacity = crate::html_media::opacity_css(block.opacity);
     let (css, class) = crate::html_text_box::box_css(block);
     let css = match paint {
-        Some(p) => crate::html_grown_box::with_paint(&css, p),
+        Some(p) => crate::html_grown_box::with_paint(&css, &class, p),
         None => css,
     };
     let flow = crate::html_text_box::flow_css(block);

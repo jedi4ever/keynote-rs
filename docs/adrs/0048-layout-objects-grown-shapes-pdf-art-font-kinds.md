@@ -13,14 +13,18 @@ numbers-only census scripts):
   in its field 28 entries `{1: tag, 2: object}` (the tag a short name such as `Media`).
   The tagged objects are the master's object placeholders: slides made from the master
   carry their own copy (deleted or replaced by the author), and Keynote never shows the
-  master's one on a slide. We dropped only text placeholders (type 7) and pictures marked
+  master's one on a slide. Keynote's User Guide ("Add and edit slide layouts") says a text
+  box, shape, image or video on a layout becomes a text or media placeholder when the
+  author defines it so, and that placeholders are tagged by type (`Media`). We dropped
+  only text placeholders (type 7) and pictures marked
   as media placeholders (picture field 7 = 3), so a tagged stock photo (field 7 = 1),
   tagged sample text boxes, badges and code boxes were drawn over the slides. Downloaded
   decks: 4,751 field-28 entries on masters (2,844 text shapes, 1,880 pictures, 27 movies);
   up to 2,075 slides in 125 decks use a master with one, 740 of them really different
   (blurred score > 2 %).
 - **A filled text shape with no height.** A text shape (2011) can store height 0 with its
-  width fixed (geometry field 3 = 1): it grows with its text. Keynote paints its fill and
+  width fixed (geometry field 3 = 1 on the one looked at): it grows with its text.
+  Keynote paints its fill and
   border around the text; we drew a flat outline of no height, so a title band across the
   top of the slide was missing and its white title invisible on white. 874 slides have
   such a shape, 653 of them really different (74.7 %, lift 2.0 over the set's 37 %).
@@ -45,7 +49,11 @@ numbers-only census scripts):
   fill or stroke is directly followed in drawing order by a text box with the same left
   edge, top and width (one drawable read as shape then text), the shape is not drawn;
   the text box loses its zero height, grows with its text and carries the fill as its
-  background and the stroke as an outline centred on its edge. The shape's own opacity is
+  background and the stroke as an outline centred on its edge. It sits around its stored
+  top by its vertical alignment, as text in a 0 x 0 box does: grows down from it (top),
+  is centred on it (middle) or ends at it (bottom); a first version that grew every box
+  down left middle-aligned boxes half their height too low (one slide 21.9 % blurred with
+  the shapes as lines, 16.0 % grown down, 2.0 % centred). The shape's own opacity is
   not applied. The model is unchanged: the reader still gives a shape and a text block.
 - **PDF pictures show the crop box cut to the art box** (`browser_pdf_art.rs`): the page is
   rendered as before and the part inside `/ArtBox` (when it is smaller than the page and
