@@ -219,6 +219,7 @@ Read by `iwa_paragraph_layout.rs` (ADR 0039). Paragraph properties = paragraph s
 | A box that grows (libetonyek's `draw:auto-grow-height: true`) is a 0 x 0 box | corpus: dir 7 `macwrite.key` (3 boxes), dir 8 `test_alignement.key` (6) |
 | Writing direction, vertical text, ligatures: not found. No public deck has right-to-left or vertical text or ligatures off; the one Hebrew sample (a Pages seed among cupertino fixtures) was never edited in Pages, so its stored values do not show where the direction lives | cupertino-files `olekristensen-v26.3-ios-rtl-direction.pages` (dumped only) |
 | A text box may have size 0 x 0: its text is placed by alignment around the stored point (middle = centred on it) and the box grows to the text | private census: a 0 x 0 middle-aligned box at y 1036 on a 1080-high slide shows fully inside in Keynote's thumbnail |
+| A text shape (2011) may store width > 0 and height 0 (geometry field 3 = 1, where fixed boxes store 3 and 0 x 0 boxes 0): it grows down with its text, and its fill and border are painted around the text, however tall it sets (ADR 0048) | downloaded decks, counts only: 874 slides hold such a shape with a fill or stroke, 653 of them scored really different while we drew it as a flat line; a 1926 x 0 shape at the top of a slide shows in Keynote's thumbnail as a band as tall as its one-line title |
 
 ## Shapes
 
@@ -275,6 +276,7 @@ Read by `iwa_paragraph_layout.rs` (ADR 0039). Paragraph properties = paragraph s
 | Fact | Source |
 | --- | --- |
 | A master picture (3005) with field 7 = 3 is a media placeholder (Keynote's stock photo, labelled in drawable field 8): it prompts for a picture on slides and is not drawn there; slides carry their own pictures. Field 7 = 1 master pictures are decoration and are drawn | private census: 441 master pictures with 7 = 3 (all labelled), 3 with 7 = 1; Keynote's thumbnails show none of the stock photos |
+| Master field 28 lists tagged objects `{1: tag, 2: object}` (tags such as `Media`): object placeholders. Slides made from the master carry their own copy; the master's object is never shown on a slide, also a picture with field 7 = 1, text boxes and shapes (ADR 0048) | downloaded decks, counts only: 4,751 entries (2,844 text shapes, 1,598 pictures with 7 = 1, 282 with 7 = 3, 27 movies); Keynote's thumbnails show neither the tagged stock photo nor the tagged sample text and badges we drew (2,075 slides in 125 decks use such a master, 740 scored really different); dir 9 `notes1.key` master `Fotografie - na výšku` tags its 7 = 1 picture `Media` |
 
 ## Painted placeholders
 

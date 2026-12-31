@@ -1,7 +1,8 @@
 //! PDF pictures (vector art, pasted diagrams) for browsers, which cannot show a PDF in
 //! `<img>`: the first page is rasterised with `hayro` (pure Rust, ADR 0028) into a PNG
 //! that keeps its transparency. A PDF that does not parse or render, or whose page has no
-//! usable size, passes through unchanged.
+//! usable size, passes through unchanged. Only the part inside the page's art box is kept
+//! (`browser_pdf_art`).
 
 use hayro::hayro_interpret::InterpreterSettings;
 use hayro::hayro_syntax::Pdf;
@@ -30,6 +31,7 @@ fn rasterise(bytes: Vec<u8>) -> Option<Vec<u8>> {
     let pdf = Pdf::new(bytes).ok()?;
     let page = pdf.pages().first()?;
     let (width, height) = page.render_dimensions();
+    let boxes = crate::browser_pdf_art::boxes(page);
     let scale = page_scale(width, height)?;
     let settings = PixmapSettings {
         x_scale: scale,
@@ -39,6 +41,12 @@ fn rasterise(bytes: Vec<u8>) -> Option<Vec<u8>> {
     let cache = RenderCache::new();
     let interpreter = InterpreterSettings::default();
     let pixmap = render(page, &cache, &interpreter, &RenderSettings::default(), &settings);
+    let part =
+        boxes.and_then(|(crop, art)| crate::browser_pdf_art::part_in_pixels(crop, art, f64::from(scale)));
+    let pixmap = match part {
+        Some(part) => crate::browser_pdf_art::cut(&pixmap, part)?,
+        None => pixmap,
+    };
     if pixmap.width() == 0 || pixmap.height() == 0 {
         return None;
     }

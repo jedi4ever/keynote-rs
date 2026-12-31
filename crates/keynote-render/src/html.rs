@@ -131,9 +131,17 @@ fn layers(
     } else {
         order
     };
-    for layer in order {
+    // Paint of a shape that grows with the text box drawn next (`html_grown_box`).
+    let mut paint: Option<String> = None;
+    for (k, layer) in order.iter().enumerate() {
         // A built object is wrapped (without a box of its own) for the viewer to animate.
         let wrap = built.contains(layer);
+        if let Layer::Shape(i) = *layer {
+            paint = crate::html_grown_box::grown_paint(shapes, i, order.get(k + 1), text, url);
+            if paint.is_some() {
+                continue;
+            }
+        }
         if wrap {
             let name = crate::html_builds::layer_name(*layer);
             let _ = write!(
@@ -147,7 +155,10 @@ fn layers(
                 .iter()
                 .for_each(|s| crate::html_shape::shape_html(s, url, out)),
             Layer::Media(i) => media.get(i).iter().for_each(|m| media_html(m, url, out)),
-            Layer::Text(i) => text.get(i).iter().for_each(|b| block_html(b, wrap, out)),
+            Layer::Text(i) => text
+                .get(i)
+                .iter()
+                .for_each(|b| block_html(b, wrap, paint.take().as_deref(), out)),
             Layer::Table(i) => tables
                 .get(i)
                 .iter()
@@ -163,10 +174,14 @@ fn layers(
     }
 }
 
-/// A text box; a built one marks its paragraphs for paragraph-by-paragraph builds.
-fn block_html(block: &TextBlock, built: bool, out: &mut String) {
+/// A text box (built: paragraphs marked for builds; `paint`: a grown shape's fill).
+fn block_html(block: &TextBlock, built: bool, paint: Option<&str>, out: &mut String) {
     let opacity = crate::html_media::opacity_css(block.opacity);
     let (css, class) = crate::html_text_box::box_css(block);
+    let css = match paint {
+        Some(p) => crate::html_grown_box::with_paint(&css, p),
+        None => css,
+    };
     let flow = crate::html_text_box::flow_css(block);
     let flow = if flow.is_empty() {
         String::new()

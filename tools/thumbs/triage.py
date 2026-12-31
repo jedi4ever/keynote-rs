@@ -85,6 +85,10 @@ def features(section):
     has("pdf picture", r'src="[^"]*\.pdf"')
     has("instant alpha", r"clip-path:path\(evenodd")
     has("link", r"<a ")
+    # A box that grows with its text (stored height 0) whose fill or stroke is a flat line.
+    has("filled box of height 0", r"(?:path\('|d=\")M[0-9.]+ ([0-9.]+)L[0-9.]+ \1L[0-9.]+ \1L[0-9.]+ \1Z")
+    has("serif font", r"font-family:[^;]*,serif;")
+    has("monospace font", r"font-family:[^;]*,monospace;")
     shapes = len(re.findall(r'class="shape"', section))
     if shapes > 10:
         found.add("more than 10 shapes")

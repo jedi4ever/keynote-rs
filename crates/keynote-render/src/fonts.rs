@@ -9,12 +9,13 @@ pub(crate) fn font_css(postscript: &str) -> String {
     let (base, _) = postscript.split_once('-').unwrap_or((postscript, ""));
     let family = spaced(base);
     format!(
-        "font-family:'{}','{}',{}{}'kn Scripts',{};",
+        "font-family:'{}','{}',{}{}{}'kn Scripts',{};",
         clean(postscript),
         clean(&family),
         fallback_face(&family, postscript),
         metric_twins(&family),
-        generic(&family)
+        crate::font_kind::shape_twins(postscript),
+        crate::font_kind::generic(postscript)
     )
 }
 
@@ -53,13 +54,22 @@ fn clean(name: &str) -> String {
 /// Free fonts with the same widths as common Mac fonts, tried before the generic family so
 /// text wraps as in Keynote where the Mac font is missing (Linux, Windows).
 fn metric_twins(family: &str) -> &'static str {
-    let twins: [(&str, &str); 6] = [
+    let twins: [(&str, &str); 8] = [
         ("Helvetica", "'Arial','Liberation Sans','Arimo',"),
         ("Arial", "'Liberation Sans','Arimo',"),
         ("Gill Sans", "'Gill Sans MT','Lato',"),
         ("Times", "'Liberation Serif','Tinos',"),
         ("Courier", "'Liberation Mono','Cousine',"),
         ("Avenir", "'Nunito Sans','Lato',"),
+        // Book Antiqua is a close copy of Palatino (same design and widths).
+        (
+            "Palatino",
+            "'Palatino Linotype','Book Antiqua','TeX Gyre Pagella','P052',",
+        ),
+        (
+            "Antiqua",
+            "'Palatino Linotype','Palatino','TeX Gyre Pagella','P052',",
+        ),
     ];
     twins
         .iter()
@@ -67,31 +77,19 @@ fn metric_twins(family: &str) -> &'static str {
         .map_or("", |(_, css)| css)
 }
 
-fn generic(family: &str) -> &'static str {
-    let serif = [
-        "Times",
-        "Georgia",
-        "Baskerville",
-        "Hoefler",
-        "Palatino",
-        "Garamond",
-        "Didot",
-        "Cochin",
-        "Bodoni",
-    ];
-    let mono = ["Courier", "Menlo", "Monaco", "Mono"];
-    if mono.iter().any(|m| family.contains(m)) {
-        "monospace"
-    } else if serif.iter().any(|s| family.contains(s)) {
-        "serif"
-    } else {
-        "sans-serif"
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::font_css;
+
+    /// A serif face missing on the reader's machine falls back to a serif (downloaded
+    /// decks: a deck set in Book Antiqua showed as sans-serif), a condensed one to narrow faces.
+    #[test]
+    fn a_missing_face_falls_back_by_its_kind() {
+        assert!(font_css("BookAntiqua").ends_with(",'P052','kn Scripts',serif;"));
+        assert!(font_css("FiraCode-Regular").ends_with("'kn Scripts',monospace;"));
+        let condensed = font_css("DINCondensed-Bold");
+        assert!(condensed.contains("'Arial Narrow'") && condensed.ends_with(",sans-serif;"));
+    }
 
     #[test]
     fn splits_postscript_names() {
