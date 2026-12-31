@@ -7,7 +7,6 @@ use keynote::{Alignment, CharStyle, ListLabel, Paragraph};
 use crate::escape::escape;
 use crate::font_face::face_css;
 use crate::fonts::font_css;
-use crate::html_fill::rgba;
 
 pub(crate) fn paragraph_html(paragraph: &Paragraph, out: &mut String) {
     let mut css = match paragraph.alignment {
@@ -88,7 +87,9 @@ fn run_css(style: &CharStyle) -> String {
     }
     css.push_str(&face_css(style.font.as_deref(), style.bold, style.italic));
     if let Some(c) = style.color {
-        let _ = write!(css, "color:{};", rgba(&c));
+        css.push_str(&crate::css_color::declarations("color", &[&c], &|paint| {
+            paint(&c)
+        }));
     }
     css
 }

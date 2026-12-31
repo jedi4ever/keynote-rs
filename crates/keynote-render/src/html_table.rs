@@ -144,6 +144,7 @@ mod tests {
             green: 0.0,
             blue: 0.0,
             alpha: 1.0,
+            ..Color::default()
         }));
         cells[1].text_style.size = Some(30.0);
         cells[1].alignment = Some(keynote::Alignment::Center);

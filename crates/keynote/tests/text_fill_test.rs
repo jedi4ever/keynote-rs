@@ -83,10 +83,12 @@ fn the_text_fill_wins_over_the_font_colour() {
 }
 
 #[test]
-fn display_p3_colours_are_converted_to_srgb() {
+fn display_p3_colours_are_kept_and_convert_to_srgb() {
     let mut props = ProtoWriter::new();
     props.message(7, &color_in([0.858_823_54, 0.231_372_57, 0.149_019_61], 2));
-    let shown = text_color(&deck_with(&props)).unwrap();
+    let stored = text_color(&deck_with(&props)).unwrap();
+    assert_eq!(stored.space, keynote::ColorSpace::DisplayP3);
+    let shown = stored.to_srgb();
     let bytes = [shown.red, shown.green, shown.blue].map(|c| format!("{:.0}", c * 255.0));
     assert_eq!(bytes, ["238", "34", "13"]);
 

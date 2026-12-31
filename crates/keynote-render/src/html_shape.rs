@@ -5,7 +5,7 @@ use std::fmt::Write as _;
 
 use keynote::{PathOp, Shape};
 
-use crate::html_fill::{fill_css, rgba};
+use crate::html_fill::fill_css;
 
 /// Slack around the frame for the SVG canvas (borders, rotated corners).
 const PAD: f64 = 4.0;
@@ -102,7 +102,7 @@ pub(crate) fn shape_html(shape: &Shape, url: &dyn Fn(&str) -> String, out: &mut 
         let _ = write!(
             out,
             "<svg width=\"{width:.2}\" height=\"{height:.2}\"><path d=\"{path}\" fill=\"none\" stroke=\"{}\" stroke-width=\"{:.2}\"{dashes}/>{}</svg>",
-            rgba(&stroke.color),
+            crate::css_color::svg(&stroke.color),
             stroke.width,
             crate::html_line_end::marks_svg(shape, &marks, left, top)
         );

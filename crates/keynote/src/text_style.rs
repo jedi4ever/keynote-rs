@@ -1,7 +1,8 @@
 //! Styled text: paragraphs of runs with resolved character properties.
 
-/// An RGB colour with alpha, each 0.0 to 1.0.
-#[derive(Debug, Clone, Copy, PartialEq)]
+/// An RGB colour with alpha, each 0.0 to 1.0, in the colour space `space` (ADR 0035).
+/// [`Color::to_srgb`] gives the sRGB view for outputs that only know sRGB.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct Color {
     /// Red.
     pub red: f64,
@@ -11,6 +12,19 @@ pub struct Color {
     pub blue: f64,
     /// Opacity.
     pub alpha: f64,
+    /// The space `red`, `green` and `blue` are in.
+    pub space: ColorSpace,
+}
+
+/// The colour space of a [`Color`]'s channels.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Hash)]
+pub enum ColorSpace {
+    /// sRGB (every colour of Keynote 1-5 files, Keynote 6+ colour field 12 = 1 or missing).
+    #[default]
+    Srgb,
+    /// Display P3 (Keynote 6+ colour field 12 = 2): wider than sRGB, same white point and
+    /// transfer curve.
+    DisplayP3,
 }
 
 /// Character properties of a run after style inheritance; `None` = not stored anywhere

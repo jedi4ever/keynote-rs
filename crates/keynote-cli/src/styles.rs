@@ -48,7 +48,8 @@ fn style(style: &CharStyle) -> Vec<String> {
     if style.italic == Some(true) {
         parts.push("italic".into());
     }
-    if let Some(c) = style.color {
+    // Text outputs only know sRGB: a Display P3 colour is shown converted (ADR 0035).
+    if let Some(c) = style.color.map(|c| c.to_srgb()) {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let byte = |v: f64| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
         parts.push(format!(

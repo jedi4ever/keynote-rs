@@ -101,4 +101,6 @@ pub use shape::{LineEnd, PathOp, Shape, Stroke};
 pub use slides::{Comment, Layer, Master, Slide, SlideRef, TextBlock};
 pub use table::{Cell, CellValue, Table};
 pub use table_style::{GridLines, TableStyle};
-pub use text_style::{Alignment, CharStyle, Color, ListLabel, Paragraph, Run, TextLayout, VerticalAlign};
+pub use text_style::{
+    Alignment, CharStyle, Color, ColorSpace, ListLabel, Paragraph, Run, TextLayout, VerticalAlign,
+};

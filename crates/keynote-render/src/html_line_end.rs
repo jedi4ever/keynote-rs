@@ -4,8 +4,6 @@ use std::fmt::Write as _;
 
 use keynote::{PathOp, Shape};
 
-use crate::html_fill::rgba;
-
 /// The line end marks of `shape`, already placed on the slide.
 pub(crate) fn marks(shape: &Shape) -> Vec<(Vec<PathOp>, bool)> {
     shape.line_end_marks()
@@ -17,7 +15,7 @@ pub(crate) fn marks_svg(shape: &Shape, marks: &[(Vec<PathOp>, bool)], ox: f64, o
     let Some(stroke) = &shape.stroke else {
         return String::new();
     };
-    let color = rgba(&stroke.color);
+    let color = crate::css_color::svg(&stroke.color);
     let mut out = String::new();
     for (path, filled) in marks {
         let d = crate::html_shape::svg_path(path, ox, oy);
@@ -66,6 +64,7 @@ mod tests {
                     green: 0.0,
                     blue: 0.0,
                     alpha: 1.0,
+                    ..Color::default()
                 },
                 width: 2.0,
                 dashes: Vec::new(),

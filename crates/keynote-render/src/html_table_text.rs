@@ -5,7 +5,6 @@ use std::fmt::Write;
 use keynote::{Alignment, Cell};
 
 use crate::fonts::font_css;
-use crate::html_fill::rgba;
 
 /// Font, size, weight, slant, colour and alignment of a cell's text.
 pub(crate) fn text_css(cell: &Cell) -> String {
@@ -23,7 +22,9 @@ pub(crate) fn text_css(cell: &Cell) -> String {
         css.push_str("font-style:italic;");
     }
     if let Some(c) = style.color {
-        let _ = write!(css, "color:{};", rgba(&c));
+        css.push_str(&crate::css_color::declarations("color", &[&c], &|paint| {
+            paint(&c)
+        }));
     }
     let align = match cell.alignment {
         Some(Alignment::Left) => "left",

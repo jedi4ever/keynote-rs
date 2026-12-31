@@ -7,8 +7,8 @@ use std::hash::{Hash, Hasher};
 
 use keynote::{Fill, GradientKind, Stroke};
 
+use crate::css_color::svg;
 use crate::escape::escape;
-use crate::html_fill::rgba;
 
 fn id(seed: &str) -> String {
     let mut hasher = DefaultHasher::new();
@@ -20,11 +20,11 @@ fn id(seed: &str) -> String {
 pub(crate) fn paint(fill: Option<&Fill>, defs: &mut String, url: &dyn Fn(&str) -> String) -> String {
     match fill {
         None => "none".to_owned(),
-        Some(Fill::Color(c)) => rgba(c),
+        Some(Fill::Color(c)) => svg(c),
         Some(Fill::Gradient { kind, stops, angle }) => {
             let mut body = String::new();
             for (offset, color) in stops {
-                let _ = write!(body, "<stop offset=\"{offset}\" stop-color=\"{}\"/>", rgba(color));
+                let _ = write!(body, "<stop offset=\"{offset}\" stop-color=\"{}\"/>", svg(color));
             }
             let (dx, dy) = (angle.cos() / 2.0, -angle.sin() / 2.0);
             let element = match kind {
@@ -65,6 +65,6 @@ pub(crate) fn paint(fill: Option<&Fill>, defs: &mut String, url: &dyn Fn(&str) -
 pub(crate) fn stroke_attributes(stroke: Option<&Stroke>) -> String {
     stroke.map_or_else(
         || " stroke=\"none\"".to_owned(),
-        |s| format!(" stroke=\"{}\" stroke-width=\"{}\"", rgba(&s.color), s.width),
+        |s| format!(" stroke=\"{}\" stroke-width=\"{}\"", svg(&s.color), s.width),
     )
 }

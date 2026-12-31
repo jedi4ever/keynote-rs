@@ -33,6 +33,7 @@ pub fn grey(w: f64) -> Color {
         green: w,
         blue: w,
         alpha: 1.0,
+        ..Color::default()
     }
 }
 

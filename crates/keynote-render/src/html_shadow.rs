@@ -5,18 +5,24 @@ use std::fmt::Write as _;
 
 use keynote::{Frame, Shadow, ShadowKind};
 
-use crate::html_fill::rgba;
+use crate::css_color::declarations;
 
 /// `;filter:drop-shadow(...)` for an object with a drop or curved shadow, else nothing.
 pub(crate) fn shadow_css(shadow: Option<&Shadow>) -> String {
     match shadow.filter(|s| s.color.alpha > 0.0 && s.kind != ShadowKind::Contact) {
-        Some(s) => format!(
-            ";filter:drop-shadow({:.1}px {:.1}px {:.1}px {})",
-            s.dx,
-            s.dy,
-            s.blur,
-            rgba(&s.color)
-        ),
+        Some(s) => {
+            let shadow = |paint: &dyn Fn(&keynote::Color) -> String| {
+                format!(
+                    "drop-shadow({:.1}px {:.1}px {:.1}px {})",
+                    s.dx,
+                    s.dy,
+                    s.blur,
+                    paint(&s.color)
+                )
+            };
+            let css = declarations("filter", &[&s.color], &shadow);
+            format!(";{}", css.trim_end_matches(';'))
+        }
         None => String::new(),
     }
 }
@@ -33,10 +39,10 @@ pub(crate) fn contact_html(frame: &Frame, shadow: Option<&Shadow>, out: &mut Str
     let _ = write!(
         out,
         "<div class=\"contact\" style=\"position:absolute;left:{:.1}px;top:{top:.1}px;width:{:.1}px;\
-height:{height:.1}px;border-radius:50%;background:{};filter:blur({:.1}px)\"></div>",
+height:{height:.1}px;border-radius:50%;{}filter:blur({:.1}px)\"></div>",
         frame.x,
         frame.width,
-        rgba(&s.color),
+        declarations("background", &[&s.color], &|paint| paint(&s.color)),
         (s.blur / 4.0).max(1.0)
     );
 }

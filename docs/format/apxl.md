@@ -50,6 +50,7 @@
 | A style may name a parent with its own ident: it refines the same-named style of the *parent* stylesheet | corpus: dir 3 `text-box.key` `SFWPParagraphStyle-58` |
 | Styles outside any stylesheet (inline in a text storage) resolve parents in the storage's `sf:stylesheet-ref` | corpus: dir 3 `text-box.key` `SFWPParagraphStyle-294` |
 | Properties live in `sf:property-map/NAME/value`: `fontName` (`sf:string`), `fontSize`, `bold`, `italic`, `alignment` (0 left, 1 right, 2 centre, 3 justified, 4 natural) (`sf:number`), `fontColor` (`sf:color` r g b a, or w a) | corpus: dir 2-5 `text-format.key` |
+| `sf:color` `xsi:type`: `sfa:calibrated-rgb-color-type` / `sfa:device-rgb-color-type` (`r g b a`), `sfa:calibrated-white-color-type` (`w a`), `sfa:device-cmyk-color-type` (`c m y k a`); some hold a `sfa:custom-space-color` child (`sfa:components`, sometimes a `sfa:profile-data-ref`) next to the attributes. CMYK is read as `(1 - ink)(1 - black)` (inferred, not checked against Keynote) and the custom-space child is not read (ADR 0035) | corpus: dirs 2-5 (53 309 RGB, 24 512 white, 68 CMYK in dirs 2-4 `themes.key`, 2 013 custom-space children) |
 | An empty property element (`<sf:bold/>`, `<sf:fontColor/>`) stops inheritance: the value is unset, not the parent's | corpus: dir 4 `text-format2.key` slide 3, dir 4 `styles.key` (libetonyek prints no bold / no colour) |
 | Reading styles this way matches libetonyek's spans and alignment for 160 of 162 Keynote 2-5 decks; Keynote 1 (`text-attributes`, master bullet styles) is not read yet | `reports/styles.md` |
 

@@ -12,20 +12,20 @@ const SLIDE_MASTER_FIELD: u32 = 17;
 const MAX_PARENTS: usize = 32;
 
 /// A colour `{1: model, 3: r, 4: g, 5: b, 6: a, 12: space}` (floats); space 2 = Display P3,
-/// converted to sRGB here (`Color` is sRGB everywhere).
+/// kept as stored (ADR 0035). Every colour of the public corpus has model 1 (RGB).
 pub(crate) fn color(message: &Message<'_>) -> Option<Color> {
     let channel = |field: u32| message.float(field).map(f64::from);
-    let rgb = [channel(3)?, channel(4)?, channel(5)?];
-    let [red, green, blue] = if message.varint(12) == Some(2) {
-        crate::display_p3::to_srgb(rgb)
+    let space = if message.varint(12) == Some(2) {
+        crate::ColorSpace::DisplayP3
     } else {
-        rgb
+        crate::ColorSpace::Srgb
     };
     Some(Color {
-        red,
-        green,
-        blue,
+        red: channel(3)?,
+        green: channel(4)?,
+        blue: channel(5)?,
         alpha: channel(6).unwrap_or(1.0),
+        space,
     })
 }
 
@@ -58,15 +58,16 @@ pub(crate) fn fill(message: &Message<'_>, data: &DataMap) -> Option<Fill> {
     // A picture that is not in the file is a theme asset: Keynote's default one is a neutral
     // grey texture (about 0.36), shown with the tint colour (field 3) laid over it.
     if entry.is_none() {
-        if let Some(tint) = image.message(3).and_then(|c| color(&c)) {
+        // The grey is an sRGB value, so the tint is mixed in sRGB.
+        if let Some(tint) = image.message(3).and_then(|c| color(&c)).map(|c| c.to_srgb()) {
             let a = tint.alpha.clamp(0.0, 1.0);
             let mix = |v: f64| a * v + (1.0 - a) * THEME_GREY;
-            return Some(Fill::Color(crate::Color {
-                red: mix(tint.red),
-                green: mix(tint.green),
-                blue: mix(tint.blue),
-                alpha: 1.0,
-            }));
+            return Some(Fill::Color(crate::Color::new(
+                mix(tint.red),
+                mix(tint.green),
+                mix(tint.blue),
+                1.0,
+            )));
         }
     }
     let size = image
