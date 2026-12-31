@@ -122,8 +122,14 @@ pub(crate) fn movie(store: &ObjectStore, message: &Message<'_>, data: &DataMap, 
             autoplay: message.varint(28).map(|v| v != 0),
             ..crate::Playback::default()
         }),
-        opacity: crate::iwa_opacity::opacity(store, crate::iwa_opacity::style_ref(message, false)),
-        shadow: crate::iwa_shadow::shadow(store, crate::iwa_opacity::style_ref(message, false)),
+        opacity: crate::iwa_opacity::opacity(store, movie_style(message)),
+        shadow: crate::iwa_shadow::shadow(store, movie_style(message)),
         cutout: None,
     }
+}
+
+/// A movie's style (3016) is referenced from field 19 (field 3, the style of a picture, is
+/// a movie's start time).
+fn movie_style(message: &Message<'_>) -> Option<u64> {
+    message.message(19)?.varint(1)
 }

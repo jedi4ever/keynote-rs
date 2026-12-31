@@ -146,7 +146,7 @@ Read by `iwa_table_style.rs` and `iwa_table_strokes.rs`; checked against Keynote
 | Fact | Source |
 | --- | --- |
 | Shape (2011) style at 1 -> 2 (shape style 2025); its field 1 graphic style holds properties in 11: 1 fill, 2 stroke, 3 opacity, 4 shadow; parent at 1 -> 1 -> 3 | corpus: dir 9 `shape-style.key` (0.6631 x fill alpha 0.5 = libetonyek's 33.1553%) |
-| Picture (3005) and movie style at field 3 (media style 3016): properties in 11: 1 stroke, 2 opacity, 3 shadow (angle, offset, radius, opacity), 4 reflection | corpus: dir 9 `images.key` (style #3169: 11.3 shadow 315 deg, 11.4 reflection 0.5) |
+| Picture (3005) style at field 3, movie (3007) style at field 19 (field 3 of a movie is its start time); both a media style 3016: properties in 11: 1 stroke, 2 opacity, 3 shadow (angle, offset, radius, opacity), 4 reflection | corpus: dir 9 `images.key` (style #3169: 11.3 shadow 315 deg, 11.4 reflection 0.5); own decks: a movie whose field 19 style has opacity 0.49 shows dimmed by that much in Keynote's thumbnail |
 | Movie field 28 = start automatically (1 on 1,761 of 1,861 private movies) | private census (counts only) |
 
 ## Text box layout
