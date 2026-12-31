@@ -73,6 +73,35 @@ impl<'a> Masters<'a> {
         Ok(())
     }
 
+    /// Reads what Keynote 1 masters (`drawables` without a `page`) show on their slides:
+    /// pictures, shapes, text boxes and tables; title, body and page number are prompts.
+    pub(crate) fn read_keynote_1(
+        &mut self,
+        theme: Option<&'a Element>,
+        limits: &crate::Limits,
+    ) -> Result<(), KeynoteError> {
+        for (master, element) in self.list.iter_mut().zip(&self.elements) {
+            if element.child("page").is_some() || element.child("drawables").is_none() {
+                continue;
+            }
+            let k1 = crate::apxl1_slide::Keynote1 {
+                theme,
+                master: Some(element),
+                limits,
+            };
+            let content = crate::apxl1_slide::page(&k1, element, false)?;
+            master.text = content.text;
+            master.media = content.media;
+            master.shapes = content.shapes;
+            master.order = content
+                .order
+                .into_iter()
+                .filter(|l| !matches!(l, Layer::Table(_)))
+                .collect();
+        }
+        Ok(())
+    }
+
     /// The master element at `index`.
     pub(crate) fn element(&self, index: usize) -> Option<&'a Element> {
         self.elements.get(index).copied()

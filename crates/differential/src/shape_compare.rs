@@ -29,7 +29,8 @@ fn inches(call: &str, key: &str) -> Option<f64> {
     value.trim().parse::<f64>().ok().map(|v| v * 72.0)
 }
 
-fn theirs(path: &Path) -> Option<Vec<String>> {
+/// Shapes libetonyek printed outside masters; with `keynote_1` also its polylines.
+fn theirs(path: &Path, keynote_1: bool) -> Option<Vec<String>> {
     let mut raw = path.as_os_str().to_owned();
     raw.push(".raw");
     let trace = std::fs::read_to_string(raw).ok()?;
@@ -51,6 +52,22 @@ fn theirs(path: &Path) -> Option<Vec<String>> {
                     "M {x:.0} {y:.0} L {r:.0} {y:.0} L {r:.0} {b:.0} L {x:.0} {b:.0} Z"
                 ));
             }
+        } else if keynote_1 && call.starts_with("drawPolyline(") && !master {
+            // Keynote 1 lines (`line tail head`) are printed as polylines.
+            let points: Vec<String> = call
+                .split("(svg:x: ")
+                .skip(1)
+                .filter_map(|piece| {
+                    let x = piece.split('i').next()?.trim().parse::<f64>().ok()? * 72.0;
+                    Some(format!("{x:.0} {:.0}", inches(piece, "svg:y")?))
+                })
+                .collect();
+            let ops: Vec<String> = points
+                .iter()
+                .enumerate()
+                .map(|(i, p)| format!("{} {p}", if i == 0 { 'M' } else { 'L' }))
+                .collect();
+            out.push(ops.join(" "));
         } else if call.starts_with("drawPath(") && !master {
             let mut ops = Vec::new();
             for action in call.split("(librevenge:path-action: ").skip(1) {
@@ -78,10 +95,7 @@ fn theirs(path: &Path) -> Option<Vec<String>> {
 
 /// `(same, example)`; `None` for decks without shapes on either side or without a trace.
 pub(crate) fn compare_deck(deck: &Presentation, path: &Path) -> Option<(bool, Option<String>)> {
-    if matches!(deck.generation(), keynote::Generation::Apxl1) {
-        return None;
-    }
-    let theirs = theirs(path)?;
+    let theirs = theirs(path, matches!(deck.generation(), keynote::Generation::Apxl1))?;
     let ours = ours(deck);
     if theirs.is_empty() && ours.is_empty() {
         return None;

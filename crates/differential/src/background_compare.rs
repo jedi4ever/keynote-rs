@@ -43,15 +43,19 @@ fn key(fill: Option<&Fill>, deck: &mut Presentation) -> String {
     }
 }
 
-fn oracle(path: &Path) -> Option<Vec<String>> {
+/// Per slide, the fill libetonyek printed: on `startSlide`; for Keynote 1 (`keynote_1`) it
+/// prints the background on the `startMasterSlide` that comes right before each slide.
+fn oracle(path: &Path, keynote_1: bool) -> Option<Vec<String>> {
     let mut raw = path.as_os_str().to_owned();
     raw.push(".raw");
     let trace = std::fs::read_to_string(raw).ok()?;
     let mut out = Vec::new();
+    let mut master = None;
     for line in trace.lines() {
         let call = line.trim_start();
         let call = call.strip_prefix("RawPainter::").unwrap_or(call);
-        if !call.starts_with("startSlide") {
+        let on_master = keynote_1 && call.starts_with("startMasterSlide");
+        if !call.starts_with("startSlide") && !on_master {
             continue;
         }
         let key = match attribute(call, "draw:fill") {
@@ -74,17 +78,22 @@ fn oracle(path: &Path) -> Option<Vec<String>> {
             ),
             _ => "none".into(),
         };
-        out.push(key);
+        if on_master {
+            master = Some(key);
+            continue;
+        }
+        out.push(if keynote_1 {
+            master.take().unwrap_or(key)
+        } else {
+            key
+        });
     }
     Some(out)
 }
 
-/// `None` without a trace or for Keynote 1.
+/// `None` without a trace.
 pub(crate) fn compare_deck(deck: &mut Presentation, path: &Path) -> Option<(bool, Option<String>)> {
-    if deck.generation() == keynote::Generation::Apxl1 {
-        return None;
-    }
-    let theirs = oracle(path)?;
+    let theirs = oracle(path, deck.generation() == keynote::Generation::Apxl1)?;
     let fills: Vec<Option<Fill>> = deck.slides().iter().map(|s| s.background.clone()).collect();
     let ours: Vec<String> = fills.iter().map(|f| key(f.as_ref(), deck)).collect();
     if ours == theirs {

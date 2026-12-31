@@ -81,9 +81,11 @@ impl Rows {
             });
         }
         if let Some(theirs) = oracle_tables::oracle_tables(path) {
+            // libetonyek prints no Keynote 1 tables: nothing to compare them with (ADR 0030).
+            let keynote_1 = deck.generation() == keynote::Generation::Apxl1;
             let any =
                 theirs.iter().any(|t| !t.is_empty()) || deck.slides().iter().any(|s| !s.tables.is_empty());
-            if any {
+            if any && !keynote_1 {
                 let (verdict, example) = table_compare::compare_deck(deck.slides(), &theirs);
                 self.tables.push(table_report::TableRow {
                     folder: folder.clone(),

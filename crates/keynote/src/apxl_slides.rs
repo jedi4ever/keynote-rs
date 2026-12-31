@@ -2,13 +2,14 @@
 
 use iwork_core::Limits;
 
+use crate::apxl1_slide::Keynote1;
 use crate::apxl_bullets::bullet_blocks;
 use crate::apxl_drawables::Context;
-use crate::apxl_geometry::{attribute_frame, Ids};
+use crate::apxl_geometry::Ids;
 use crate::apxl_masters::Masters;
 use crate::apxl_page::PageContent;
 use crate::apxl_styles::Styles;
-use crate::apxl_text::{content_block, notes_paragraphs, storage_blocks_all, NOT_SLIDE_TEXT};
+use crate::apxl_text::{notes_paragraphs, storage_blocks_all};
 use crate::deck_parts::DeckParts;
 use crate::xml_tree::{self, Element};
 use crate::{Comment, KeynoteError, Size, Slide, SlideRef};
@@ -35,6 +36,8 @@ pub(crate) fn slides(xml: &[u8], limits: &Limits) -> Result<DeckParts, KeynoteEr
         relative_groups,
         limits,
     })?;
+    let theme = root.child("theme");
+    masters.read_keynote_1(theme, limits)?;
     let mut slides = Vec::new();
     if let Some(list) = root.find("slide-list") {
         for (index, slide) in list.elements().filter(|e| e.name == "slide").enumerate() {
@@ -47,7 +50,7 @@ pub(crate) fn slides(xml: &[u8], limits: &Limits) -> Result<DeckParts, KeynoteEr
                 relative_groups,
                 limits,
             };
-            slides.push(read_slide(index, &context, master)?);
+            slides.push(read_slide(index, &context, master, theme)?);
         }
     }
     Ok(DeckParts {
@@ -57,23 +60,22 @@ pub(crate) fn slides(xml: &[u8], limits: &Limits) -> Result<DeckParts, KeynoteEr
     })
 }
 
-fn read_slide(index: usize, context: &Context<'_, '_>, master: Option<usize>) -> Result<Slide, KeynoteError> {
+fn read_slide<'a>(
+    index: usize,
+    context: &Context<'a, '_>,
+    master: Option<usize>,
+    theme: Option<&'a Element>,
+) -> Result<Slide, KeynoteError> {
     let slide = context.slide;
-    let mut page_content = PageContent::default();
-    // Keynote 1 text boxes and shapes live in `drawables`, framed by their attributes.
-    if let Some(drawables) = slide.child("drawables") {
-        for drawable in drawables
-            .elements()
-            .filter(|d| !NOT_SLIDE_TEXT.contains(&d.name.as_str()))
-        {
-            let frame = attribute_frame(drawable);
-            let blocks = drawable
-                .elements()
-                .filter(|c| c.name == "content")
-                .map(content_block);
-            page_content.add_text(blocks.map(|b| b.at(frame)));
-        }
+    if crate::apxl1_slide::is_keynote_1(slide) {
+        let k1 = Keynote1 {
+            theme,
+            master: context.master,
+            limits: context.limits,
+        };
+        return keynote_1_slide(index, &k1, slide, master);
     }
+    let mut page_content = PageContent::default();
     if let Some(bullets) = slide.child("bullets") {
         page_content.add_text(bullet_blocks(context, bullets));
     }
@@ -111,6 +113,37 @@ fn read_slide(index: usize, context: &Context<'_, '_>, master: Option<usize>) ->
             .and_then(|t| crate::apxl_media::data_path(t, context.ids)),
         transition: crate::apxl_animation::transition(slide, context.master),
         builds: crate::apxl_animation::builds(slide, context.ids, &drawn),
+    })
+}
+
+/// A Keynote 1 slide (facts: `docs/format/apxl1.md`).
+fn keynote_1_slide<'a>(
+    index: usize,
+    k1: &Keynote1<'a, '_>,
+    slide: &'a Element,
+    master: Option<usize>,
+) -> Result<Slide, KeynoteError> {
+    let content = crate::apxl1_slide::page(k1, slide, true)?;
+    Ok(Slide {
+        reference: SlideRef::XmlElement(index),
+        text: content.text,
+        notes: slide.child("notes").map(notes_paragraphs).unwrap_or_default(),
+        tables: content.tables,
+        media: content.media,
+        shapes: content.shapes,
+        order: content.order,
+        charts: content.charts,
+        background: crate::apxl1_slide::background(k1, slide),
+        comments: Vec::new(),
+        master,
+        skipped: false,
+        // `thumbnails/thumbnail file` (a 60 x 45 TIFF).
+        thumbnail: slide
+            .child("thumbnails")
+            .and_then(|t| t.child("thumbnail")?.attribute("file"))
+            .map(str::to_owned),
+        transition: None,
+        builds: Vec::new(),
     })
 }
 

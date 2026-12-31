@@ -66,9 +66,13 @@ pub(crate) fn compare_deck(deck: &Presentation, theirs: &OracleGeometry) -> (Ver
             .filter_map(|b| b.frame.as_ref())
             .map(rounded)
             .collect();
+        // libetonyek prints no Keynote 1 tables (plug-in data): compare the text frames it
+        // prints (ADR 0030).
+        let keynote_1 = deck.generation() == keynote::Generation::Apxl1;
         let tables: Vec<Rounded> = slide
             .tables
             .iter()
+            .filter(|_| !keynote_1)
             .filter_map(|t| t.frame.as_ref())
             .map(rounded)
             .collect();
