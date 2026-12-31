@@ -26,6 +26,27 @@ pub(crate) fn style_table(store: &ObjectStore, data: &Message<'_>) -> HashMap<u6
         .collect()
 }
 
+/// The cells (row, column) of `styled` whose own cell style (not a parent) stores a fill:
+/// only those cover the area's fill and the banded rows.
+pub(crate) fn own_fills(
+    store: &ObjectStore,
+    data: Option<&Message<'_>>,
+    styled: &[(usize, usize, u32)],
+) -> std::collections::HashSet<(usize, usize)> {
+    let table = data.map(|d| style_table(store, d)).unwrap_or_default();
+    styled
+        .iter()
+        .filter(|(.., key)| {
+            let style = table.get(&u64::from(*key)).and_then(|id| store.get(*id));
+            style
+                .and_then(|o| o.message(0))
+                .and_then(|m| m.message(11))
+                .is_some_and(|p| p.message(1).is_some())
+        })
+        .map(|&(row, column, _)| (row, column))
+        .collect()
+}
+
 /// Gives each cell in `keys` (row, column, text style key) its own text style.
 pub(crate) fn apply(
     store: &ObjectStore,

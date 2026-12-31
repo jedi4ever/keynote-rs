@@ -46,6 +46,10 @@ showed, largest first:
   taller than Keynote's and free growth made 32 table slides worse.
 - **Cell text in the page**: `white-space:pre-wrap` and `overflow-wrap:break-word` on
   `table.kn td` (as text boxes have), and list labels hang in cells as in text boxes.
+- **Banded rows under cell styles**: a cell style's fill covers the band only when the
+  style stores it or inherits it from a parent other than its area (a fill unlike the
+  area's); pre-BNC records give almost every cell a style key, and taking every inherited
+  fill had removed the banding Keynote shows.
 
 ## Consequences
 

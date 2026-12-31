@@ -81,13 +81,29 @@ pub fn styled_table_with(style: &ProtoWriter) -> Table {
     }
     let mut entry = ProtoWriter::new();
     entry.varint(1, 2).varint(2, 1).message(4, &reference(34));
-    add(23, 6005, ProtoWriter::new().message(3, &entry));
-    // Row 1: column 1 has cell style key 2.
+    // Key 3: a cell style that sets no fill itself; its parent (the header column's) does.
+    // Key 4: a cell style whose parent is the body's, without a fill.
+    add(36, 6004, &cell_style(&ProtoWriter::new(), Some(33)));
+    add(37, 6004, &cell_style(&ProtoWriter::new(), Some(31)));
+    let mut inherits = ProtoWriter::new();
+    inherits.varint(1, 3).varint(2, 1).message(4, &reference(36));
+    let mut body = ProtoWriter::new();
+    body.varint(1, 4).varint(2, 1).message(4, &reference(37));
+    let mut list = ProtoWriter::new();
+    list.message(3, &entry).message(3, &inherits).message(3, &body);
+    add(23, 6005, &list);
+    // Row 1: column 1 has cell style key 2; row 2: column 1 key 4, column 2 key 3.
     let mut row = ProtoWriter::new();
     row.varint(1, 1)
         .bytes(6, &record_with_style(2))
         .bytes(7, &[0xff, 0xff, 0, 0, 0xff, 0xff]);
-    add(22, 6002, ProtoWriter::new().message(5, &row));
+    let mut records = record_with_style(4);
+    records.extend(record_with_style(3));
+    let mut row2 = ProtoWriter::new();
+    row2.varint(1, 2)
+        .bytes(6, &records)
+        .bytes(7, &[0xff, 0xff, 0, 0, 16, 0]);
+    add(22, 6002, ProtoWriter::new().message(5, &row).message(5, &row2));
     // Row 2 is 40 points high; column 0 is 80 points wide.
     let mut size = ProtoWriter::new();
     size.varint(1, 2).fixed32(2, 40f32.to_bits());
@@ -95,22 +111,21 @@ pub fn styled_table_with(style: &ProtoWriter) -> Table {
     let mut size = ProtoWriter::new();
     size.varint(1, 0).fixed32(2, 80f32.to_bits());
     add(25, 6006, ProtoWriter::new().varint(1, 1).message(2, &size));
-    // Custom strokes (6305): field 6 = top edges; layer {1: row, 2: {1 start column,
-    // 2 length, 3 stroke, 4 order}}: a dotted line on top of cell (2, 2).
+    custom_strokes(&mut add);
+    let bytes = zip_package(&[("Index/Document.iwa", &w.finish())], false);
+    open_bytes(bytes).unwrap().slides()[0].tables[0].clone()
+}
+
+/// Custom strokes (6305): field 6 = top edges; layer {1: row, 2: {1 start column,
+/// 2 length, 3 stroke, 4 order}}: a dotted line on top of cell (2, 2).
+fn custom_strokes(add: &mut impl FnMut(u64, u32, &ProtoWriter)) {
     let mut run = ProtoWriter::new();
     run.varint(1, 2)
         .varint(2, 1)
         .message(3, &stroke(1.0, 0, &[0.001, 2.0]))
         .varint(4, 1);
     add(41, 6306, ProtoWriter::new().varint(1, 2).message(2, &run));
-    add(
-        40,
-        6305,
-        ProtoWriter::new()
-            .varint(2, 3)
-            .varint(3, 3)
-            .message(6, &reference(41)),
-    );
-    let bytes = zip_package(&[("Index/Document.iwa", &w.finish())], false);
-    open_bytes(bytes).unwrap().slides()[0].tables[0].clone()
+    let mut sidecar = ProtoWriter::new();
+    sidecar.varint(2, 3).varint(3, 3).message(6, &reference(41));
+    add(40, 6305, &sidecar);
 }

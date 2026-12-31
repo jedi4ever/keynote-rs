@@ -35,7 +35,16 @@ fn iwa_cells_take_area_banded_and_own_fills() {
     assert_eq!(fill(1, 0), Some((0.0, 1.0, 0.0)), "header column");
     assert_eq!(fill(1, 1), Some((1.0, 1.0, 0.0)), "own cell style");
     assert_eq!(fill(1, 2), None, "first body row is not banded");
-    assert_eq!(fill(2, 2), Some((0.9, 0.9, 0.9)), "second body row is banded");
+    assert_eq!(
+        fill(2, 1),
+        Some((0.9, 0.9, 0.9)),
+        "a style with nothing to inherit: banded"
+    );
+    assert_eq!(
+        fill(2, 2),
+        Some((0.0, 1.0, 0.0)),
+        "an inherited fill other than the area's covers the band"
+    );
     assert_eq!(
         table.cell(0, 2).unwrap().text_style.size,
         Some(30.0),

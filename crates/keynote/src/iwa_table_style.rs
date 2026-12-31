@@ -111,6 +111,7 @@ pub(crate) fn apply(
     let banded = table_style.iter().find_map(|p| p.varint(1)) == Some(1);
     let band_fill = banded.then(|| first_fill(&table_style, 2, data)).flatten();
     let own = own_styles(store, store_message.as_ref(), styled);
+    let own_fills = crate::iwa_cell_text_style::own_fills(store, store_message.as_ref(), styled);
     let (rows, columns, header_rows) = (table.rows, table.columns, table.style.header_rows);
     for row in 0..rows {
         for column in 0..columns {
@@ -123,8 +124,14 @@ pub(crate) fn apply(
                 fill.clone_from(&band_fill);
             }
             if let Some(props) = own.get(&(row, column)) {
-                if props.iter().any(|p| p.message(1).is_some()) {
-                    fill = first_fill(props, 1, data);
+                // A fill the cell's style only inherits covers the band unless it is
+                // the area's own fill.
+                let own_fill = first_fill(props, 1, data);
+                let area_fill = area.and_then(|a| a.0.as_ref());
+                if own_fills.contains(&(row, column))
+                    || (own_fill.is_some() && own_fill.as_ref() != area_fill)
+                {
+                    fill = own_fill;
                 }
                 let own = cell_layout(props);
                 layout = (own.0.or(layout.0), own.1.or(layout.1));
