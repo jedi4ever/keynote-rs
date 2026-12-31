@@ -157,3 +157,14 @@ Read by `apxl_paragraph_layout.rs` (ADR 0039).
 | A master's `BGMasterSlideLayer` holds what every slide shows (groups, shapes, lines, pictures; placeholder refs are prompts); `BGMasterSlidePrototypeLayer` holds media placeholders (`sf:placeholder="true"`) and shapes copied onto new slides, not drawn on slides | corpus: dir 4 `themes.key` (49 media, 34 shapes, 78 groups in master layers; 120 media placeholders in prototype layers), dir 5 `masters.key` (slide 8 holds its own copy of the master's photo placeholder) |
 | Drawables in a layer are drawn in stored order, later on top | corpus: Keynote 6+ (`Slide.order`); dir 5 thumbnails |
 | A group's `sf:geometry` `sf:verticalFlip` / `sf:horizontalFlip` / `sf:angle` mirror and turn its children about the group's centre | dir 2-5 `shape-transformations.key` slide 4: group 199 x 188 at (276, 220) flipped vertically; libetonyek draws the child square (0, 0) at y 308-408 pt and the diamond (99, 88) at y 220-320 |
+
+## Reflections, locking and slide numbers
+
+ADR 0041.
+
+| Fact | Source |
+| --- | --- |
+| Graphic style property `reflection`: `sf:reflect sf:opacity="0.5"`, or `sf:null` (none); inherited along the style chain like `shadow` | corpus: dir 4 (theme picture styles `imageStyleID` store 0.5; pictures in `media.key` slide 3 and `masters.key` slides 9 and 11 inherit it; those two are the slides on the masters named `Photo - Horizontal Reflection` and `Photo - Vertical Reflection`, the only reflection masters), dir 3 (all `sf:null`); libetonyek prints no reflection, and Keynote 2-4 decks have no per-slide thumbnails, so the look is taken from the Keynote 6+ thumbnails |
+| `sf:locked="true"` on a drawable (`sf:shape`, `sf:image`, `sf:media`, `sf:line`, `sf:group`; also on styles, not read): locked | corpus: dirs 2-4 `connector.key` slide 2 (two shapes; libetonyek prints `style:protect: position size` for both), dirs 2-4 `themes.key` (1,200 master objects) |
+| Slide numbers: the master's `key:slide-number-placeholder` names a placeholder style (`slideNumberPlaceholderStyleID`: geometry, paragraph style, vertical alignment, padding); `sf:slideNumberPlaceholderVisibility` in the slide style says whether it shows. 0 in all 2,855 stored values: not read (no sample, and current Keynote cannot write this generation) | corpus: dir 4 `themes.key` |
+| Paragraph style `paragraphFill` and `paragraphStroke`: `sf:null` in all 27,099 stored values: not read | corpus census over dirs 2-5 |

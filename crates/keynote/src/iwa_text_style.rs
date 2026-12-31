@@ -9,6 +9,8 @@ use crate::{Alignment, CharStyle, Paragraph};
 const PARAGRAPH_STYLE_TYPE: u32 = 2022;
 const CHARACTER_STYLE_TYPE: u32 = 2021;
 const HYPERLINK_TYPE: u32 = 2032;
+/// A slide-number field, anchored at a U+FFFC through the attachment table (storage field 9).
+const SLIDE_NUMBER_TYPE: u32 = 2043;
 const MAX_PARENTS: usize = 32;
 
 /// `ObjectAttributeTable` entries `(UTF-16 index, object)`, in order.
@@ -85,13 +87,23 @@ fn at(entries: &[(usize, Option<u64>)], index: usize, carry: bool) -> Option<u64
 }
 
 /// Paragraphs (split at `\n` and U+2029) with runs split at character-style boundaries.
-/// Object anchors (U+FFFC) are dropped.
+/// Object anchors (U+FFFC) are dropped, except slide-number fields, which become
+/// [`crate::slide_number::SLIDE_NUMBER_MARK`].
 pub(crate) fn styled_paragraphs(store: &ObjectStore, storage: &Message<'_>, text: &str) -> Vec<Paragraph> {
     let paragraph_styles = table(storage, 5);
     let list_styles = table(storage, 7);
     let mut counters = crate::iwa_list::Counters::default();
     let char_styles = table(storage, 8);
     let links = table(storage, 11);
+    let attachments = table(storage, 9);
+    let slide_number_at = |index: usize| {
+        attachments.iter().any(|(at, id)| {
+            *at == index
+                && id
+                    .and_then(|id| store.get(id))
+                    .is_some_and(|o| o.type_id() == Some(SLIDE_NUMBER_TYPE))
+        })
+    };
     let languages = crate::iwa_text_effects::languages(storage);
     let url = |id: Option<u64>| {
         let link = store
@@ -128,7 +140,12 @@ pub(crate) fn styled_paragraphs(store: &ObjectStore, storage: &Message<'_>, text
             paragraphs.push(std::mem::take(paragraph));
             current = None;
             cached = None; // the paragraph style (part of every run's style) may change
-        } else if c != '\u{fffc}' {
+        } else if c != '\u{fffc}' || slide_number_at(index) {
+            let c = if c == '\u{fffc}' {
+                crate::slide_number::SLIDE_NUMBER_MARK
+            } else {
+                c
+            };
             let char_style = at(&char_styles, index, false);
             let mut style = match &cached {
                 Some((id, style)) if *id == char_style => style.clone(),

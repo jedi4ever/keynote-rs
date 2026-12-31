@@ -1,7 +1,8 @@
-//! Report titles of the paragraph layout and document facts (ADR 0039).
+//! Report titles of the paragraph layout and document facts (ADR 0039) and of locked
+//! objects (ADR 0041).
 
 /// (report name, report title, what is compared).
-pub(crate) const REPORTS: [(&str, &str, &str); 7] = [
+pub(crate) const REPORTS: [(&str, &str, &str); 8] = [
     (
         "indents",
         "Paragraph indents vs libetonyek",
@@ -37,10 +38,15 @@ pub(crate) const REPORTS: [(&str, &str, &str); 7] = [
         "Table header rows vs libetonyek",
         "Files with tables; per slide each table's number of header rows (`librevenge:is-header-row` rows).",
     ),
+    (
+        "locks",
+        "Locked objects vs libetonyek",
+        "Files with a locked object on a slide on either side; per slide the number of locked shapes and pictures (`style:protect: position size`; ADR 0041).",
+    ),
 ];
 
 /// (report name, title in the README table, unit) for the parity counts.
-pub(crate) const PARITY: [(&str, &str, &str); 7] = [
+pub(crate) const PARITY: [(&str, &str, &str); 8] = [
     ("indents", "Paragraph indents", "files"),
     ("paragraph-spacing", "Paragraph spacing", "files"),
     ("line-height", "Line spacing", "files"),
@@ -48,4 +54,5 @@ pub(crate) const PARITY: [(&str, &str, &str); 7] = [
     ("breaks", "Tabs and line breaks", "files"),
     ("metadata", "Document facts", "files"),
     ("header-rows", "Table header rows", "files"),
+    ("locks", "Locked objects", "files"),
 ];

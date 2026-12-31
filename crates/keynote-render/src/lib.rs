@@ -64,6 +64,7 @@ mod html_media;
 mod html_meta;
 mod html_paragraph;
 mod html_paragraph_layout;
+mod html_reflection;
 mod html_shadow;
 mod html_shape;
 mod html_table;

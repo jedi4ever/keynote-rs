@@ -63,6 +63,7 @@ in [apxl.md](apxl.md).
 | A slide's own `background-fill-style` | *inferred*: read when present, none in the corpus |
 | A master's `drawables` hold its placeholders (`title`, `body`, `page-number`, prompts only) and objects drawn on its slides (the `Photo - *` masters' locked full-slide `image`) | libetonyek prints the picture in the master layer of `test2.key` |
 | `page-number` (with `text-attributes`) is hidden on every master of the corpus | `test1.key`, `test2.key`; not drawn |
+| `locked="true"` on a drawable: locked (`ObjectInfo::locked`, drawn as usual; ADR 0041) | `test1.key`, `test2.key`: the `Photo - *` masters' full-slide pictures |
 | `thumbnails/thumbnail file="thumbs/st0.tiff" size="60 45"`: Keynote's slide thumbnail (`mtN.tiff` for masters) | `test1.key`, `test2.key` |
 
 ## Tables

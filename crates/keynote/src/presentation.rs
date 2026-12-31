@@ -72,6 +72,7 @@ impl Presentation {
             (None, None) => DeckParts::default(),
         };
         crate::presentation_load::movie_seconds(&mut parts, &mut package);
+        crate::slide_number::number_slides(&mut parts);
         let info = crate::document_info::read(generation, apxl.as_deref());
         crate::chart_fill::drop_missing_pictures(&mut parts, &|name| package.contains(name));
         Ok(Self {

@@ -170,6 +170,11 @@ fn read(context: &Context<'_, '_>, element: &Element, offset: (f64, f64)) -> Opt
         stroke: paint.stroke,
         opacity: crate::apxl_style_props::drawable_opacity(context.styles, element),
         shadow: paint.shadow,
+        reflection: paint.reflection,
+        info: crate::ObjectInfo {
+            locked: crate::apxl_shape_style::locked(element),
+            ..crate::ObjectInfo::default()
+        },
         kind,
     })
 }

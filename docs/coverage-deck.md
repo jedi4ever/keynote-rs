@@ -151,6 +151,33 @@ Format > Text > Spacing / Indents / Tabs (ADR 0039: what the public decks cannot
 - **53.** `Hyphenation: on, then off` : two narrow text boxes with the same long words, the
   paragraph's hyphenation on in one and off in the other (if Keynote offers it).
 
+## N. Objects: reflections, descriptions, titles, slide numbers, paragraph borders (12 slides)
+
+What no public deck shows (ADR 0041). Slides 59-61 must stay in this order.
+
+- **54.** `Reflection: 50%, small and large square` : a 100 x 100 pt and a 400 x 400 pt blue
+  square, both with a 50 % reflection (Format > Style > Reflection), side by side.
+- **55.** `Reflection: picture 30%, movie 70%` : one picture with a 30 % reflection, the
+  movie with a 70 % reflection.
+- **56.** `Description: picture, movie, shape` : set the accessibility description
+  (Format > Image / Movie / Shape > Description) to "picture text", "movie text", "shape
+  text".
+- **57.** `Title and caption: picture` : one picture with its Title shown ("picture title")
+  and its Caption shown ("picture caption") (Format > Image, the Title and Caption boxes).
+- **58.** `Title only: shape; caption only: movie` : a shape showing only its title ("shape
+  title"), the movie showing only its caption ("movie caption").
+- **59.** `Slide number: shown` : Slide > Show Slide Numbers on this slide only (Format
+  sidebar, Slide Number checkbox).
+- **60.** `Slide number: shown, skipped` : the same, then skip this slide.
+- **61.** `Slide number: shown, after a skipped slide` : the same, not skipped.
+- **62.** `Slide number: layout moved, 40 pt red` : edit the slide layout so the slide number
+  sits top left in 40 pt red text, and show it on this slide.
+- **63.** `Paragraph: border above and below, 3 pt red` : three paragraphs; the middle one
+  with lines above and below it (Format > Text > Layout > Paragraph Borders), 3 pt red.
+- **64.** `Paragraph: box border and yellow background` : one paragraph with a full box
+  border and a yellow paragraph background colour (if Keynote offers it).
+- **65.** `Locked: shape and picture` : a shape and a picture, both locked (Arrange > Lock).
+
 ## What I do with it
 
 - Run it through the comparison and send you a per-slide score.

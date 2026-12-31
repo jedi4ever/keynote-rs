@@ -11,6 +11,7 @@ mod geometry_compare;
 mod header_rows_compare;
 mod known;
 mod list_compare;
+mod lock_compare;
 mod master_compare;
 mod media_compare;
 mod metadata_compare;
