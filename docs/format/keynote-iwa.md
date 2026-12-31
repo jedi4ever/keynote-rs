@@ -158,8 +158,21 @@ stores them with the hinted type and the default value, nothing more.
 | Text storage (2001): field 5 paragraph styles, 6 paragraph levels `{1: index, 2: level from 0}`, 7 list styles `{1: index, 2: ref}`, 8 character styles, 11 links; indices in UTF-16 code units | corpus: dir 9 `list.key` (levels 0-4 on `1`, `1.1`, ... `after`) |
 | List style (2023), one entry per level: 11 label kind (0 none, 1 picture, 2 bullet, 3 number), 12 text indent, 13 label indent, 14 `{1: scale}`, 15 number format, 16 bullet text, 17 picture `{3: data ref}`, 25 tiered numbering; parent in field 1 -> 3 | corpus: dir 9 `list.key` vs libetonyek (`bullet-relative-size: 161%` = 14.1 = 1.61); keynote-parser-lib (`table_list_style`) |
 | Number format = style x 3 + punctuation: style 0 1-2-3, 1 I-II, 2 i-ii, 3 A-B, 4 a-b; punctuation 0 `1.`, 1 `(1)`, 2 `1)` (7 = `(i)`, 10 = `(A)`) | corpus: dir 9 `list.key` vs libetonyek; libetonyek's list-style reading |
-| Paragraph properties (paragraph style field 12): 1 alignment, 13 line spacing `{1: mode (0 relative), 2: amount}`, 20 space before, 21 space after (points) | corpus: dir 9 `list.key` (48 pt = libetonyek's 0.6667 in), dir 9 `notes1.key` (1.25 = `line-height: 125%`) |
+| Paragraph properties (paragraph style field 12): 1 alignment, 13 line spacing `{1: mode (0 relative), 2: amount}`, 21 space before, 20 space after (points; the other way round until ADR 0039: `list.key` stores both alike) | corpus: dir 9 `list.key` (48 pt = libetonyek's 0.6667 in), dir 9 `notes1.key` (1.25 = `line-height: 125%`); before/after: dir 6-9 `notes2.key`, `text-format2.key` (only 21 set, libetonyek's `fo:margin-top`) and cupertino-files `zenodo-v26.1-pptx-lineage.key` (21 = 7.68 for 32 pt Calibri, PowerPoint's default 20 % space before) |
 | Slide node field 4 = skipped confirmed by keynote-parser-lib (`isSkipped`) | keynote-parser-lib `parsers/ordering.py` |
+
+## Paragraph layout
+
+Read by `iwa_paragraph_layout.rs` (ADR 0039). Paragraph properties = paragraph style field 12.
+
+| Fact | Source |
+| --- | --- |
+| 4 = tab interval (36 pt in most styles, also 46, 65) | corpus census (`paratext` field census of dirs 6-9) |
+| 7 = first-line indent, 11 = left indent, 19 = right indent, points from the box's inner edges: *inferred*. Every corpus style stores 0 in all three (libetonyek prints 0 for `fo:text-indent`, `fo:margin-left`, `fo:margin-right`), so the corpus cannot tell them apart | cupertino-files v26 fixtures, style `Quote` (85 pt Palatino Italic): 7 = 13.31, 11 = 50.31, i.e. a first line starting left of the others so the quote mark hangs |
+| 25 = tab stops `{1: stop {1: position, 2: kind, 3: leader}}`; no public deck stores a kind (all left); stops with a kind are not read | corpus: dirs 6-9 (72, 93, 131 pt), fixtures (leader `" "`); libetonyek prints no Keynote 6+ tab stops |
+| 13 line spacing: only mode 0 / absent is stored in the corpus; a `{3: 0.8}` without mode or amount appears in 3395 styles (meaning unknown, not read) | corpus census |
+| Hyphenation: not identified. libetonyek prints `hyphenate: true` for every styled paragraph; fields 5, 8, 26, 31 and 41 are 1 in every corpus style. PowerPoint imports store 0 in field 8 (a hint) | corpus census; cupertino-files `zenodo-v26.1-pptx-lineage.key` |
+| No author, keywords or comment: every Keynote 6+ trace has an empty `setDocumentMetaData()` | corpus |
 
 ## Opacity and movie start
 

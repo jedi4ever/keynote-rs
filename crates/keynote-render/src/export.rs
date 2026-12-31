@@ -9,7 +9,7 @@ use crate::escape::escape;
 use crate::html::{slide_html, STYLE};
 
 /// Shrink-to-fit for print pages (`viewer.js` has the same for viewer pages).
-const SHRINK_JS: &str = include_str!("shrink.js");
+const SHRINK_JS: &str = concat!(include_str!("tabs.js"), include_str!("shrink.js"));
 
 /// Slide indices (from 0) for a selection such as `all`, `3`, `1-5, 8, 10-`; numbers count
 /// from 1 as shown. Indices come back sorted without duplicates.

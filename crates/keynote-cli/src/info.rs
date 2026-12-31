@@ -15,6 +15,18 @@ pub(crate) fn run(path: &Path, out: &mut dyn Write) -> Result<(), Failure> {
         deck.slides().iter().filter(|s| s.skipped).count()
     )?;
     writeln!(out, "masters: {}", deck.masters().len())?;
+    let info = deck.info();
+    let facts = [
+        ("title", &info.title),
+        ("authors", &info.authors),
+        ("keywords", &info.keywords),
+        ("comment", &info.comment),
+    ];
+    for (label, value) in facts {
+        if let Some(value) = value {
+            writeln!(out, "{label}: {value}")?;
+        }
+    }
     if let Some(xml) = deck.apxl() {
         writeln!(out, "apxl bytes: {}", xml.len())?;
     }

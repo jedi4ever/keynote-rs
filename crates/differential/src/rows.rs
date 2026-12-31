@@ -29,6 +29,8 @@ pub(crate) struct Rows {
     pub shapes: Vec<Named>,
     pub characters: Vec<Named>,
     pub cell_styles: Vec<crate::table_style_compare::CellStyleRow>,
+    /// Paragraph layout facts (ADR 0039), by report name.
+    pub paragraphs: BTreeMap<&'static str, Vec<Named>>,
     /// Per fact (report name), per file: the parity result.
     pub results: BTreeMap<&'static str, Vec<FileResult>>,
 }
@@ -60,6 +62,11 @@ impl Rows {
             "backgrounds" => self.backgrounds.push(row),
             "masters" => self.masters.push(row),
             "characters" => self.characters.push(row),
+            _ if crate::paragraph_compare::FACTS.contains(&fact)
+                || matches!(fact, "metadata" | "header-rows") =>
+            {
+                self.paragraphs.entry(fact).or_default().push(row);
+            }
             _ => self.styles.push(row),
         }
     }
@@ -85,6 +92,10 @@ impl Rows {
             self.named("lists", &folder, &path, lists);
             let backgrounds = crate::background_compare::compare_deck(deck, &path);
             self.named("backgrounds", &folder, &path, backgrounds);
+            let metadata = crate::metadata_compare::compare_deck(deck, &path);
+            self.named("metadata", &folder, &path, metadata);
+            let header_rows = crate::header_rows_compare::compare_deck(deck, &path);
+            self.named("header-rows", &folder, &path, header_rows);
         }
         let row = Row {
             folder,
@@ -170,6 +181,12 @@ impl Rows {
         if let Some(theirs) = crate::oracle_char_effects::oracle_effects(path) {
             let compared = crate::char_compare::compare_deck(deck.slides(), &theirs);
             self.named("characters", &folder, path, Some(compared));
+        }
+        if let Some(theirs) = crate::oracle_paragraphs::oracle_paragraphs(path) {
+            for fact in crate::paragraph_compare::FACTS {
+                let compared = crate::paragraph_compare::compare_deck(fact, deck.slides(), &theirs);
+                self.named(fact, &folder, path, compared);
+            }
         }
         if let Some(theirs) = oracle_geometry::oracle_geometry(path) {
             let (verdict, example, pin) = geometry_compare::compare_deck(deck, &theirs);

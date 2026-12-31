@@ -118,13 +118,14 @@ pub(crate) fn apply_list(
         per_level(&chain, at, |s, l| s.repeated_messages(14).nth(l)?.float(1)).map(f64::from);
 }
 
-/// Space before (field 20), after (21) and line spacing (13 `{1: mode, 2: amount}`, mode 0
+/// Space before (field 21), after (20) and line spacing (13 `{1: mode, 2: amount}`, mode 0
 /// or absent = a multiple) from paragraph properties (style field 12), first set wins.
+/// Which of 20 and 21 is before: ADR 0039.
 pub(crate) fn apply_spacing(styles: &[Message<'_>], paragraph: &mut Paragraph) {
     let props: Vec<Message<'_>> = styles.iter().filter_map(|s| s.message(12)).collect();
     let first = |field: u32| props.iter().find_map(|p| p.float(field)).map(f64::from);
-    paragraph.space_before = first(20);
-    paragraph.space_after = first(21);
+    paragraph.space_before = first(21);
+    paragraph.space_after = first(20);
     paragraph.line_spacing = props
         .iter()
         .find_map(|p| p.message(13).filter(|s| s.varint(1).unwrap_or(0) == 0)?.float(2))

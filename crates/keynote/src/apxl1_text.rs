@@ -13,10 +13,11 @@ pub(crate) fn content_paragraphs(chain: &Chain<'_>) -> Vec<Paragraph> {
         return Vec::new();
     };
     let style = char_style(chain);
-    let template = Paragraph {
+    let mut template = Paragraph {
         alignment: alignment(chain),
         ..Paragraph::default()
     };
+    crate::apxl1_paragraph_layout::apply(chain, &mut template);
     let text = content.text();
     content_text(&text)
         .split(['\n', '\r', '\u{2029}'])

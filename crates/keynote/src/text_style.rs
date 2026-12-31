@@ -109,8 +109,22 @@ pub struct Paragraph {
     pub space_before: Option<f64>,
     /// Space below, in points.
     pub space_after: Option<f64>,
-    /// Line spacing as a multiple of the normal line height.
+    /// Line spacing: a multiple of the normal line height in [`crate::LineSpacingMode::Relative`]
+    /// mode, else points (see `line_spacing_mode`).
     pub line_spacing: Option<f64>,
+    /// How `line_spacing` is measured.
+    pub line_spacing_mode: crate::LineSpacingMode,
+    /// Where the first line starts, in points from the text box's inner left edge (not
+    /// from `left_indent`), when stored.
+    pub first_line_indent: Option<f64>,
+    /// Where the other lines start, in points from the inner left edge, when stored.
+    pub left_indent: Option<f64>,
+    /// Space kept free at the right, in points from the inner right edge, when stored.
+    pub right_indent: Option<f64>,
+    /// The paragraph's own tab stops, left to right.
+    pub tab_stops: Vec<crate::TabStop>,
+    /// The distance between default tab stops after the last own stop, in points.
+    pub tab_interval: Option<f64>,
     /// How many empty paragraphs sit right before this one in the text (they are not
     /// kept as paragraphs, but Keynote shows their lines).
     pub blank_before: u32,

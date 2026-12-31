@@ -30,9 +30,9 @@ pub(crate) fn paragraph_html_marked(paragraph: &Paragraph, mark: Option<usize>, 
     if let Some(after) = paragraph.space_after.filter(|v| *v > 0.0) {
         let _ = write!(css, "padding-bottom:calc(var(--k,1)*{after}px);");
     }
-    if let Some(spacing) = paragraph.line_spacing.filter(|v| *v > 0.0) {
-        let _ = write!(css, "line-height:{:.3};", spacing * 1.2);
-    }
+    css.push_str(&crate::html_paragraph_layout::line_height_css(paragraph));
+    let (tab_marks, tab_css) = crate::html_paragraph_layout::tab_attributes(paragraph);
+    css.push_str(&tab_css);
     let first = paragraph.runs.first().map(|r| &r.style);
     if let Some(size) = first.and_then(|s| s.size) {
         let _ = write!(css, "font-size:calc(var(--k,1)*{size}px);");
@@ -54,14 +54,19 @@ pub(crate) fn paragraph_html_marked(paragraph: &Paragraph, mark: Option<usize>, 
         let _ = write!(css, "padding-left:{text:.1}px;");
         label_html(paragraph, label, first, text - indent)
     });
-    let marks = mark
+    css.push_str(&crate::html_paragraph_layout::indent_css(
+        paragraph,
+        label.is_some(),
+    ));
+    let mut marks = mark
         .map(|index| format!("data-p=\"{index}\" data-lv=\"{}\" ", paragraph.level))
         .unwrap_or_default();
+    marks.push_str(&tab_marks);
     let _ = write!(out, "<p {marks}style=\"{css}\">{}", label.unwrap_or_default());
     for run in &paragraph.runs {
         let style = run_css(&run.style) + &effects_css(&run.style);
         let lang = lang_attribute(&run.style);
-        let text = escape(&run.text);
+        let text = crate::html_paragraph_layout::text_with_tabs(&escape(&run.text));
         match &run.link {
             Some(link) => {
                 let _ = write!(

@@ -43,8 +43,9 @@ fi
 cp web/src/index.html web/src/style.css web/src/app.js web/src/embed.js "$out/"
 cp web/src/lib/*.js "$out/lib/"
 # The viewer kn serve uses, unchanged (keyboard, present mode with builds, grid, notes):
-# viewer_builds.js then viewer.js, as keynote-render's VIEWER_JS.
-cat crates/keynote-render/src/viewer_builds.js crates/keynote-render/src/viewer.js >"$out/viewer.js"
+# tabs.js, viewer_builds.js then viewer.js, as keynote-render's VIEWER_JS.
+cat crates/keynote-render/src/tabs.js crates/keynote-render/src/viewer_builds.js \
+  crates/keynote-render/src/viewer.js >"$out/viewer.js"
 # The module holds Rust crates: their licences travel with it.
 cp LICENSE NOTICE "$out/"
 python3 scripts/rust_third_party_licenses.py "$out/THIRD-PARTY-LICENSES.md" keynote-wasm

@@ -136,6 +136,21 @@ important part: please use exactly these.
   with a yellow highlight (text background colour), a word with a shadow (the same gear
   menu, the default shadow), a line typed in French with the language set to French.
 
+## M. Paragraph layout (5 slides)
+
+Format > Text > Spacing / Indents / Tabs (ADR 0039: what the public decks cannot show).
+
+- **49.** `Spacing: Lines 1.5, At least 40, Exactly 30, Between 12` : four paragraphs of
+  three wrapped lines each, one line spacing mode per paragraph, in that order.
+- **50.** `Spacing: before 40 only, then after 40 only` : three paragraphs; the middle one has
+  40 pt before and 0 after, the last 0 before and 40 after.
+- **51.** `Indents: first 60, left 20, right 100` : one long paragraph wrapping over four
+  lines, with those indents (first line further right than the others).
+- **52.** `Tabs: left 100, center 300, right 500, decimal 700` : three lines `a<tab>b<tab>c<tab>d<tab>1.5`
+  with those four stops.
+- **53.** `Hyphenation: on, then off` : two narrow text boxes with the same long words, the
+  paragraph's hyphenation on in one and off in the other (if Keynote offers it).
+
 ## What I do with it
 
 - Run it through the comparison and send you a per-slide score.

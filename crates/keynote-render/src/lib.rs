@@ -63,6 +63,7 @@ mod html_line_end;
 mod html_media;
 mod html_meta;
 mod html_paragraph;
+mod html_paragraph_layout;
 mod html_shadow;
 mod html_shape;
 mod html_table;
@@ -106,7 +107,11 @@ pub struct LibraryGuideExamples;
 
 /// The viewer script: keyboard navigation, present mode (with transitions and builds),
 /// panes, playback. Serve it as `viewer.js` next to [`deck_html`] pages.
-pub const VIEWER_JS: &str = concat!(include_str!("viewer_builds.js"), include_str!("viewer.js"));
+pub const VIEWER_JS: &str = concat!(
+    include_str!("tabs.js"),
+    include_str!("viewer_builds.js"),
+    include_str!("viewer.js")
+);
 
 /// Styles for the viewer's toolbar, panes and present mode.
 pub const VIEWER_CSS: &str = include_str!("viewer.css");

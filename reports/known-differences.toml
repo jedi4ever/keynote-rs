@@ -341,3 +341,23 @@ cells = 12
 ours = "banding #efefef on body rows 2 and 4 (columns 1-3), rows 1 and 3 unfilled"
 theirs = "banding on rows 1 and 3, rows 2 and 4 unfilled"
 evidence = "preview.jpg (the only slide): the table's body row 1 (A2) is white, row 2 light grey, row 3 white, row 4 light grey."
+
+# ---- paragraph spacing (ADR 0039) -------------------------------------------------------
+
+[[difference]]
+fact = "paragraph-spacing"
+file = "1/test1.key"
+verdict = "open"
+why = "Keynote 1 bullet `spacing` (18 pt) is read as space before each bullet; libetonyek prints no spacing for Keynote 1 paragraphs. The deck's 266 x 200 px thumbnail of slide 2 is too small to measure an 18 pt gap between two 24 pt bullets. Settles with a larger render from Keynote 1 (or a later Keynote that opens it)."
+
+[[difference]]
+fact = "paragraph-spacing"
+file = "1/test2.key"
+verdict = "open"
+why = "Keynote 1 bullet `spacing` (27 pt) read as space before each bullet; libetonyek prints none. docs/format/apxl1.md records an earlier measurement of slide 2's thumbnail (bullets 66 pt apart), but the 266 x 200 px thumbnail's faint text could not be re-measured for this entry (pair_rows.py sees no edges), so it is not counted as proof."
+
+[[difference]]
+fact = "paragraph-spacing"
+file = "7/macwrite.key"
+verdict = "open"
+why = "Slide 4's first paragraph (the sourceforge link): its storage's paragraph style entry at 0 (Body, 42 pt before) applies to it as to the bullets after it, and the lists fact proves it is a bulleted item like them (thumbnail); libetonyek prints it with no paragraph properties. The space before a box's first paragraph is not drawn, so no thumbnail can show the value itself."

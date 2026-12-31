@@ -1,0 +1,2 @@
+min_matches 8
+min_corrected 8

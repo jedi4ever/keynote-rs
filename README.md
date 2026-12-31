@@ -22,8 +22,8 @@ PDF, the pictures and movies, a viewer (`kn serve`), a
 [web player](https://jedi4ever.github.io/keynote-rs/) that runs in the browser, and a
 desktop app. The [capability table](#capabilities) shows what is done and what is partial.
 
-Not yet: 3D charts in Keynote 6+, corner connection lines, merged table cells, build
-directions in Keynote 6+, writing or editing decks,
+Not yet: 3D charts in Keynote 6+, corner connection lines, hyphenation, merged table cells,
+build directions in Keynote 6+, writing or editing decks,
 a native PDF writer. Several stored values are read on a guess where no public deck shows
 them (marked "inferred" in the [format notes](docs/format/README.md)); a
 [coverage deck](docs/coverage-deck.md) is planned to settle them. See the
@@ -138,6 +138,13 @@ target/release/kn dump --fields talk.key
 | [Shapes](reports/shapes.md) | 106 | 4 | 110 of 112 files | 2 |
 | [Cell fills and borders](reports/cell-styles.md) | 158 | 57 | 215 of 224 cells | 9 |
 | [Character effects](reports/characters.md) | 286 | 0 | 286 of 286 files | 0 |
+| [Paragraph indents](reports/indents.md) | 286 | 0 | 286 of 286 files | 0 |
+| [Paragraph spacing](reports/paragraph-spacing.md) | 283 | 0 | 283 of 286 files | 3 |
+| [Line spacing](reports/line-height.md) | 286 | 0 | 286 of 286 files | 0 |
+| [Tab stops](reports/tab-stops.md) | 8 | 0 | 8 of 8 files | 0 |
+| [Tabs and line breaks](reports/breaks.md) | 3 | 0 | 3 of 3 files | 0 |
+| [Document facts](reports/metadata.md) | 286 | 0 | 286 of 286 files | 0 |
+| [Table header rows](reports/header-rows.md) | 34 | 0 | 34 of 34 files | 0 |
 <!-- parity:end -->
 
 - Rendered slides against Keynote's own thumbnails: **645 of 699** public slides close, 42

@@ -8,7 +8,10 @@
       box.style.removeProperty('--k');
       const style = getComputedStyle(box);
       const room = box.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-      const fits = () => flow.offsetHeight <= room + 0.5 && flow.scrollWidth <= flow.clientWidth + 0.5;
+      const fits = () => {
+        if (window.knTabs) window.knTabs(box);
+        return flow.offsetHeight <= room + 0.5 && flow.scrollWidth <= flow.clientWidth + 0.5;
+      };
       if (fits()) continue;
       let low = 0.1, high = 1;
       for (let step = 0; step < 12; step += 1) {

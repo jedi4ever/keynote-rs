@@ -1,7 +1,8 @@
 //! Styled paragraphs of a Keynote 2-5 text body: `sf:p sf:style` (paragraph style) holding
 //! character data and `sf:span sf:style` (character style); `sf:tab`, `sf:lnbr`/`sf:crbr`
-//! (line break, U+2028) and `sf:br` (paragraph break). Character data is kept as is,
-//! including indentation whitespace between elements.
+//! (line break, U+2028) and `sf:br` (paragraph break). Character data is kept as is, except
+//! whitespace holding a line feed (the indentation of a file formatted by hand: Keynote writes
+//! breaks as elements): one space between text, none at a paragraph's ends (ADR 0039).
 
 use std::collections::HashMap;
 
@@ -20,6 +21,8 @@ struct Walker<'s, 'a> {
     out: Vec<Paragraph>,
     cache: HashMap<Option<&'a str>, CharStyle>,
     link: Option<&'a str>,
+    /// Indentation seen after text (its span style and link): a space once more text follows.
+    pending_space: Option<(Option<&'a str>, Option<&'a str>)>,
 }
 
 impl<'a> Walker<'_, 'a> {
@@ -40,14 +43,32 @@ impl<'a> Walker<'_, 'a> {
     }
 
     fn push(&mut self, text: &str, span: Option<&'a str>) {
+        let ends_in_space = self.current.runs.last().is_some_and(|r| r.text.ends_with(' '));
+        if let Some((space_span, link)) = self.pending_space.take() {
+            if !ends_in_space && !text.starts_with(' ') {
+                let style = self.style(space_span);
+                self.current.push(" ", style, link);
+            }
+        }
         let style = self.style(span);
         self.current.push(text, style, self.link);
+    }
+
+    /// Character data; indentation (whitespace with a line feed) only marks a space.
+    fn push_text(&mut self, text: &str, span: Option<&'a str>) {
+        if text.contains('\n') && text.trim().is_empty() {
+            if !self.current.runs.is_empty() && self.pending_space.is_none() {
+                self.pending_space = Some((span, self.link));
+            }
+        } else {
+            self.push(text, span);
+        }
     }
 
     fn walk(&mut self, element: &'a Element, span: Option<&'a str>) {
         for node in &element.children {
             match node {
-                Node::Text(text) => self.push(text, span),
+                Node::Text(text) => self.push_text(text, span),
                 Node::Element(child) => match child.name.as_str() {
                     "tab" => self.push("\t", span),
                     "lnbr" | "crbr" => self.push("\u{2028}", span),
@@ -65,6 +86,7 @@ impl<'a> Walker<'_, 'a> {
     }
 
     fn finish(&mut self) {
+        self.pending_space = None;
         let done = std::mem::replace(&mut self.current, self.template.clone());
         self.out.push(done);
     }
@@ -92,6 +114,7 @@ pub(crate) fn styled_paragraphs<'a>(owner: &'a Element, styles: Option<&Styles<'
         if let Some(styles) = styles {
             let stored = p.attribute("list-level").and_then(|l| l.parse().ok());
             crate::apxl_list::apply(styles, &paragraph_chain, stored.unwrap_or(0), &mut template);
+            crate::apxl_paragraph_layout::apply(styles, &paragraph_chain, &mut template);
         }
         let mut walker = Walker {
             styles,
@@ -102,6 +125,7 @@ pub(crate) fn styled_paragraphs<'a>(owner: &'a Element, styles: Option<&Styles<'
             out: Vec::new(),
             cache: HashMap::new(),
             link: None,
+            pending_space: None,
         };
         walker.walk(p, None);
         // A break that ends the `sf:p` ends its paragraph; no empty one follows (libetonyek

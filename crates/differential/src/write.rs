@@ -111,10 +111,21 @@ fn reports(rows: &Rows) -> Vec<(&'static str, String, usize, &'static str)> {
         let summary = crate::media_compare::write_titled(Path::new(&path), title, about, name, named);
         out.push((name, summary, same(named), name));
     }
+    for (name, title, about) in crate::paragraph_report::REPORTS {
+        let named = rows.paragraphs.get(name).map_or(&[][..], Vec::as_slice);
+        let path = format!("reports/{name}.md");
+        let summary = crate::media_compare::write_titled(Path::new(&path), title, about, name, named);
+        out.push((name, summary, same(named), name));
+    }
     let (cells, same_cells) =
         crate::table_style_compare::write(Path::new("reports/cell-styles.md"), &rows.cell_styles);
     out.push(("cell-style", cells, same_cells, "cell-styles"));
     out
+}
+
+/// Every fact with a parity count: the older ones, then paragraph layout (ADR 0039).
+fn facts() -> impl Iterator<Item = &'static (&'static str, &'static str, &'static str)> {
+    FACTS.iter().chain(crate::paragraph_report::PARITY.iter())
 }
 
 /// Writes every report; `false` if any count is below its baseline or the list is stale.
@@ -130,10 +141,7 @@ pub(crate) fn write_and_gate(rows: &Rows) -> bool {
             return false;
         }
     };
-    if let Some(stray) = known
-        .iter()
-        .find(|k| !FACTS.iter().any(|(name, ..)| *name == k.fact))
-    {
+    if let Some(stray) = known.iter().find(|k| !facts().any(|(name, ..)| *name == k.fact)) {
         eprintln!(
             "differential: {KNOWN}: unknown fact `{}` ({})",
             stray.fact, stray.file
@@ -141,7 +149,7 @@ pub(crate) fn write_and_gate(rows: &Rows) -> bool {
         ok = false;
     }
     let mut lines = Vec::new();
-    for (name, title, unit) in FACTS {
+    for &(name, title, unit) in facts() {
         let results = rows.results.get(name).map_or(&[][..], Vec::as_slice);
         let tally = crate::parity::tally(name, results, &known);
         let path = format!("reports/{name}.md");
