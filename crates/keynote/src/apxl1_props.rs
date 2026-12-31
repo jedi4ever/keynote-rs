@@ -16,6 +16,7 @@ pub(crate) fn color(text: &str) -> Option<Color> {
             green: white,
             blue: white,
             alpha: 1.0,
+            space: crate::ColorSpace::Srgb,
         });
     }
     let parts: Vec<f64> = text
@@ -29,12 +30,14 @@ pub(crate) fn color(text: &str) -> Option<Color> {
             green: *green,
             blue: *blue,
             alpha: 1.0,
+            space: crate::ColorSpace::Srgb,
         }),
         [red, green, blue, alpha] => Some(Color {
             red: *red,
             green: *green,
             blue: *blue,
             alpha: *alpha,
+            space: crate::ColorSpace::Srgb,
         }),
         _ => None,
     }
@@ -117,6 +120,7 @@ const BLACK: Color = Color {
     green: 0.0,
     blue: 0.0,
     alpha: 1.0,
+    space: crate::ColorSpace::Srgb,
 };
 
 /// A `fill-style` (or `background-fill-style`): `fill-type` `color` (`fill-color`),

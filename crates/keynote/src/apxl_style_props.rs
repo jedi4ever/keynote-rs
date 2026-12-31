@@ -4,23 +4,22 @@ use crate::apxl_styles::{lookup, number};
 use crate::xml_tree::Element;
 use crate::{Alignment, CharStyle, Color};
 
+/// A Keynote 2-5 `sf:color`: calibrated or device RGB (`r g b`), grey (`w`) or device CMYK
+/// (`c m y k`, 68 colours in the `themes.key` decks of the public corpus; converted with
+/// the naive `(1 - ink)(1 - black)`, inferred). Alpha `a`. The `custom-space-color` child
+/// some colours carry (ICC components) is not read: the attributes are Keynote's own
+/// device-space version of the same colour.
 pub(crate) fn color(value: &Element) -> Option<Color> {
     let channel = |key: &str| value.attribute(key).and_then(|v| v.parse::<f64>().ok());
     let alpha = channel("a").unwrap_or(1.0);
-    match channel("w") {
-        Some(white) => Some(Color {
-            red: white,
-            green: white,
-            blue: white,
-            alpha,
-        }),
-        None => Some(Color {
-            red: channel("r")?,
-            green: channel("g")?,
-            blue: channel("b")?,
-            alpha,
-        }),
+    if let Some(white) = channel("w") {
+        return Some(Color::new(white, white, white, alpha));
     }
+    if let (Some(c), Some(m), Some(y), Some(k)) = (channel("c"), channel("m"), channel("y"), channel("k")) {
+        let ink = |v: f64| (1.0 - v.clamp(0.0, 1.0)) * (1.0 - k.clamp(0.0, 1.0));
+        return Some(Color::new(ink(c), ink(m), ink(y), alpha));
+    }
+    Some(Color::new(channel("r")?, channel("g")?, channel("b")?, alpha))
 }
 
 /// The character properties of `chain` (nearest first: span style chain, then paragraph

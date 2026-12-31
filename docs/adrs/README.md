@@ -33,3 +33,4 @@
 | 0030 | [Keynote 1 read into the shared model; compared where libetonyek prints the fact](0030-keynote-1-reader.md) | accepted |
 | 0031 | [Rich text in table cells](0031-rich-text-cells.md) | accepted |
 | 0034 | [Paragraph builds, directions and more effect families](0034-paragraph-builds-and-directions.md) | accepted |
+| 0035 | [Colour spaces in the model and in the page](0035-colour-spaces.md) | accepted |

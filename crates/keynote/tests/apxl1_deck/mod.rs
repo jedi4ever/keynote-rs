@@ -42,6 +42,7 @@ pub fn grey(w: f64) -> Color {
         green: w,
         blue: w,
         alpha: 1.0,
+        space: keynote::ColorSpace::Srgb,
     }
 }
 
@@ -51,5 +52,6 @@ pub fn rgb(red: f64, green: f64, blue: f64) -> Color {
         green,
         blue,
         alpha: 1.0,
+        space: keynote::ColorSpace::Srgb,
     }
 }

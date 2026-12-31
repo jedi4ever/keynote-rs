@@ -5,14 +5,12 @@ use std::fmt::Write;
 
 use keynote::{Frame, Stroke, Table};
 
-use crate::html_fill::rgba;
-
 /// SVG stroke attributes: colour, width, dashes (a dash of almost no length is a dot,
 /// drawn round as Keynote does).
 fn stroke_attributes(stroke: &Stroke) -> String {
     let mut out = format!(
         " stroke=\"{}\" stroke-width=\"{:.2}\"",
-        rgba(&stroke.color),
+        crate::css_color::svg(&stroke.color),
         stroke.width
     );
     if !stroke.dashes.is_empty() {
@@ -113,6 +111,7 @@ mod tests {
             green: 0.0,
             blue: 1.0,
             alpha: 1.0,
+            ..Color::default()
         };
         let dotted = Stroke {
             color,

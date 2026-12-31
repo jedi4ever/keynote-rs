@@ -70,6 +70,7 @@ fn rgb(red: f64, green: f64, blue: f64) -> Color {
         green,
         blue,
         alpha: 1.0,
+        ..Color::default()
     }
 }
 

@@ -7,7 +7,6 @@ use keynote::{Alignment, Cell, CellValue, VerticalAlign};
 
 use crate::escape::escape;
 use crate::fonts::font_css;
-use crate::html_fill::rgba;
 
 /// Padding the stylesheet gives cells without a stored padding: top and bottom.
 const DEFAULT_PADDING: f64 = 2.0;
@@ -28,7 +27,9 @@ pub(crate) fn text_css(cell: &Cell) -> String {
         css.push_str("font-style:italic;");
     }
     if let Some(c) = style.color {
-        let _ = write!(css, "color:{};", rgba(&c));
+        css.push_str(&crate::css_color::declarations("color", &[&c], &|paint| {
+            paint(&c)
+        }));
     }
     let align = match cell.alignment {
         Some(Alignment::Left) => "left",

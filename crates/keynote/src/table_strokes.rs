@@ -91,6 +91,7 @@ mod tests {
             green: 0.0,
             blue: 0.0,
             alpha: 1.0,
+            ..Color::default()
         };
         Some(Stroke {
             color,

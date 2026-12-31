@@ -6,7 +6,6 @@ use std::fmt::Write;
 use keynote::{CharStyle, Fill};
 
 use crate::escape::escape;
-use crate::html_fill::rgba;
 
 /// Font size of chart text when its style does not say (Keynote 6+ charts so far).
 pub(crate) const DEFAULT_FONT_SIZE: f64 = 12.0;
@@ -50,7 +49,10 @@ impl Svg<'_> {
             Anchor::Middle => "middle",
             Anchor::End => "end",
         };
-        let color = style.color.as_ref().map_or_else(|| "#000".to_owned(), rgba);
+        let color = style
+            .color
+            .as_ref()
+            .map_or_else(|| "#000".to_owned(), crate::css_color::svg);
         let font = style
             .font
             .as_deref()

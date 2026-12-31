@@ -104,12 +104,14 @@ fn iwa_backgrounds_come_from_the_slide_style_else_the_master_and_masters_keep_th
         green: 0.0,
         blue: 0.0,
         alpha: 1.0,
+        ..Color::default()
     };
     let blue = Color {
         red: 0.0,
         green: 0.0,
         blue: 1.0,
         alpha: 1.0,
+        ..Color::default()
     };
     let expected = Fill::Gradient {
         kind: GradientKind::Linear,
@@ -122,6 +124,7 @@ fn iwa_backgrounds_come_from_the_slide_style_else_the_master_and_masters_keep_th
         green: 0.0,
         blue: 0.0,
         alpha: 1.0,
+        ..Color::default()
     };
     assert_eq!(deck.slides()[1].background, Some(Fill::Color(black)));
     let master = &deck.masters()[0];

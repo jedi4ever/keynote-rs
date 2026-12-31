@@ -1,38 +1,31 @@
 use std::fmt::Write;
 
-use keynote::{Color, Fill, GradientKind, PictureScale};
+use keynote::{Fill, GradientKind, PictureScale};
 
 use crate::escape::escape;
 
-pub(crate) fn rgba(c: &Color) -> String {
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    let byte = |v: f64| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
-    format!(
-        "rgba({},{},{},{})",
-        byte(c.red),
-        byte(c.green),
-        byte(c.blue),
-        c.alpha.clamp(0.0, 1.0)
-    )
-}
+use crate::css_color::declarations;
 
 /// CSS `background` declarations for a fill. Keynote's gradient angle is counter-clockwise
 /// from the x axis; CSS's is clockwise from "to top".
 pub(crate) fn fill_css(fill: &Fill, url: &dyn Fn(&str) -> String) -> String {
     match fill {
-        Fill::Color(c) => format!("background:{};", rgba(c)),
+        Fill::Color(c) => declarations("background", &[c], &|paint| paint(c)),
         Fill::Gradient { kind, stops, angle } => {
-            let mut list = String::new();
-            for (position, color) in stops {
-                let _ = write!(list, ",{} {:.1}%", rgba(color), position * 100.0);
-            }
-            match kind {
-                GradientKind::Linear => format!(
-                    "background:linear-gradient({:.1}deg{list});",
-                    90.0 - angle.to_degrees()
-                ),
-                GradientKind::Radial => format!("background:radial-gradient(circle{list});"),
-            }
+            let colors: Vec<_> = stops.iter().map(|(_, c)| c).collect();
+            let gradient = |paint: &dyn Fn(&keynote::Color) -> String| {
+                let mut list = String::new();
+                for (position, color) in stops {
+                    let _ = write!(list, ",{} {:.1}%", paint(color), position * 100.0);
+                }
+                match kind {
+                    GradientKind::Linear => {
+                        format!("linear-gradient({:.1}deg{list})", 90.0 - angle.to_degrees())
+                    }
+                    GradientKind::Radial => format!("radial-gradient(circle{list})"),
+                }
+            };
+            declarations("background", &colors, &gradient)
         }
         // Keynote shows tiles at the picture's own pixel size over black (the stored tile
         // size is half that in the one sample, dir 9 `slide-bg.key`), and a picture whose
