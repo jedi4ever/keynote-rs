@@ -58,6 +58,9 @@ pub(crate) fn natural_path(source: &Message<'_>) -> Option<(Vec<PathOp>, (f64, f
     if let Some(editable) = source.message(8) {
         return fitted(editable_path(&editable), "editable");
     }
+    if let Some(connection) = source.message(7) {
+        return fitted(crate::iwa_shape_connection::path(&connection)?, "connection");
+    }
     None
 }
 

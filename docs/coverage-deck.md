@@ -1,0 +1,137 @@
+# Coverage deck: what to put on each slide
+
+A test deck made in current Keynote, one feature per slide, so every slide has a known
+right answer and Keynote's own thumbnail to compare with.
+
+## Ground rules
+
+- New deck from the plain **White** theme (Basic White), 1920 x 1080.
+- Put what the slide tests in the **title**, exactly as written below. The title is the
+  expected answer, so name the setting you chose ("Push, Left to Right").
+- Fonts: Helvetica Neue only, unless the slide says otherwise.
+- Nothing private: no speaker notes beyond the ones asked for, neutral file name
+  (`coverage.key`).
+- Pictures and movies: your own, small. One short movie (2-3 seconds, under 1 MB) reused
+  everywhere is enough.
+- Save normally (a single file, not a package folder). Don't export; send the `.key`.
+- If a feature isn't where I describe it, skip the slide and tell me. Don't substitute.
+
+## A. Connection lines (3 slides)
+
+Insert two rectangles, then Insert > Line > the connection line types.
+
+- **1.** `Connection line: straight` : two boxes joined by a straight connection line.
+- **2.** `Connection line: curved` : same, curved; drag the green handle so the bend is obvious.
+- **3.** `Connection line: corner` : same, right-angle. Give this one an arrowhead at one end,
+  3 pt thick, a colour other than black.
+
+## B. Text styling (4 slides)
+
+- **4.** `Text: underline, strikethrough, outline` : three lines, one of each, named in the
+  line itself.
+- **5.** `Text: character spacing and baseline` : one line with tracking at +20%, one at -10%,
+  one with a superscript and a subscript.
+- **6.** `Text: tabs and indents` : one text box with a left, a centre, a right and a decimal
+  tab stop, one line using all four; a second paragraph with a first-line indent.
+- **7.** `Text: line spacing` : three paragraphs in one box: spacing 1.0, 1.5, and "Exactly
+  60 pt"; then space-before 40 pt on the last.
+
+## C. Bullets (2 slides)
+
+- **8.** `Bullets: three levels, four kinds` : a text bullet, a numbered list, an image bullet
+  and "no bullet", each with one sub-level.
+- **9.** `Bullets: centred and right-aligned` : one bulleted paragraph left, one centred, one
+  right-aligned.
+
+## D. Colour (2 slides)
+
+- **10.** `Colour: Display P3` : three rectangles filled from the colour picker's sliders tab
+  with the colour space set to Display P3: pure red (1, 0, 0), green (0, 1, 0), blue
+  (0, 0, 1). Next to each, the same values in sRGB. Label them.
+- **11.** `Colour: gradients and opacity` : a two-colour linear gradient at 45 degrees, a radial
+  gradient, an advanced gradient with three stops, a shape at 50% opacity over a picture.
+
+## E. Pictures and movies (4 slides)
+
+- **12.** `Picture: Instant Alpha` : one picture with part of its background removed, placed
+  over a coloured rectangle so the cut-out shows.
+- **13.** `Picture: mask and frame` : one picture masked to a circle; one with a picture-frame
+  border style; one with a shadow and a reflection.
+- **14.** `Movie: 49% opacity` : the movie at 49% opacity over a white background.
+- **15.** `Movie: poster frame, loop` : the movie with its poster frame moved off the first
+  frame, set to loop, with a shadow.
+
+## F. Tables (4 slides)
+
+- **16.** `Table: mixed formatting in a cell` : 3 x 3; one cell with bold, italic and a coloured
+  word; one cell with two paragraphs.
+- **17.** `Table: alignment and padding` : 3 x 3; cells top, middle and bottom aligned in one row
+  (make the row tall); one cell with a large text inset.
+- **18.** `Table: merged cells` : 4 x 4; merge two header cells, and two body cells vertically.
+- **19.** `Table: borders and fills` : alternating rows on; one cell with a thick dashed
+  coloured border; one cell with a picture fill; a header row and a footer row.
+
+## G. Charts (6 slides)
+
+Use the default data. Leave the default style unless stated.
+
+- **20.** `Chart: 3D column`
+- **21.** `Chart: 3D stacked bar`
+- **22.** `Chart: 3D pie`
+- **23.** `Chart: 3D line and 3D area` : both on one slide, side by side.
+- **24.** `Chart: 2D with legend, title and axis labels` : a column chart with the chart title,
+  legend, both axis titles and value labels all switched on.
+- **25.** `Chart: scatter, bubble, donut` : three small charts.
+
+## H. Builds (6 slides)
+
+Each slide: a title and one body text box with four bullets, the second and third
+indented as sub-bullets of the first where the slide says "group".
+
+- **26.** `Build in: Appear, All at Once`
+- **27.** `Build in: Appear, By Bullet`
+- **28.** `Build in: Appear, By Bullet Group` : bullets 2 and 3 indented under bullet 1.
+- **29.** `Build in: Appear, By Highlighted Bullet`
+- **30.** `Build in: Move In, From Left` then four shapes on one slide, one per direction:
+  From Left, From Right, From Top, From Bottom, each labelled with its direction.
+- **31.** `Build out: Dissolve; Action: Move` : one shape with a build out, one with a Move
+  action along a path, one with Rotate, one with Scale.
+
+## I. Transitions (9 slides)
+
+One transition per slide, the transition and its direction in the title. Direction is the
+important part: please use exactly these.
+
+- **32.** `Transition: Push, Left to Right`
+- **33.** `Transition: Push, Right to Left`
+- **34.** `Transition: Push, Top to Bottom`
+- **35.** `Transition: Push, Bottom to Top`
+- **36.** `Transition: Wipe, Left to Right`
+- **37.** `Transition: Cube, Right to Left`
+- **38.** `Transition: Flip, Top to Bottom`
+- **39.** `Transition: Dissolve, 2 seconds, automatically after 1 second`
+- **40.** `Transition: Magic Move` : duplicate the slide and move one shape on the copy.
+
+## J. Shapes and lines (3 slides)
+
+- **41.** `Shapes: library shapes` : a star, a speech bubble (drag its tail to a corner), a
+  rounded rectangle with a large radius, an arrow, a polygon with 7 sides.
+- **42.** `Shapes: line ends and dashes` : four lines: arrow, filled circle, open arrow, none;
+  one dashed, one dotted, 6 pt thick.
+- **43.** `Shapes: rotate, flip, group` : a shape rotated 30 degrees, one flipped horizontally,
+  and a group of three shapes rotated together 15 degrees.
+
+## K. Slide-level (4 slides)
+
+- **44.** `Slide: picture background` : a picture as the slide background (Format > Background
+  > Image Fill, Scale to Fill).
+- **45.** `Slide: skipped` : mark this slide as skipped.
+- **46.** `Slide: presenter notes and comment` : notes "note text"; one comment on a shape.
+- **47.** `Slide: link` : one word linked to a web page, one shape linked to slide 1.
+
+## What I do with it
+
+- Run it through the comparison and send you a per-slide score.
+- Every slide that's wrong becomes a fix with a test, then the deck goes in the repo as a
+  fixture (with an ADR, since tests so far only use files we build ourselves).
+- Add slides whenever a new gap shows up.

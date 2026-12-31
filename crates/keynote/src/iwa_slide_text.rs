@@ -5,15 +5,15 @@ use iwork_core::{Limits, ObjectStore};
 
 use crate::iwa_geometry;
 use crate::iwa_media::{self, DataMap, IMAGE_TYPE, MOVIE_TYPE};
+use crate::iwa_shape::{LINE_TYPE, SHAPE_TYPE};
 pub(crate) use crate::iwa_slide_parts::SlideContent;
-use crate::iwa_slide_parts::{reference, references};
+use crate::iwa_slide_parts::{push_painted, reference, references};
 use crate::iwa_table::{self, TABLE_INFO_TYPE};
 use crate::{Comment, KeynoteError, Table, TextBlock};
 
 pub(crate) const PLACEHOLDER_TYPE: u32 = 7;
 const NOTE_TYPE: u32 = 15;
 const STORAGE_TYPE: u32 = 2001;
-const SHAPE_TYPE: u32 = 2011;
 const COMMENT_TYPE: u32 = 2014;
 const COMMENT_INFO_TYPE: u32 = 3056;
 const AUTHOR_TYPE: u32 = 212;
@@ -110,7 +110,7 @@ impl Walk<'_> {
         // A placeholder (and a comment) wraps a text shape in field 1.
         let text_shape = match object.type_id() {
             Some(PLACEHOLDER_TYPE | COMMENT_TYPE) => message.message(PLACEHOLDER_SHAPE_FIELD),
-            Some(SHAPE_TYPE) => Some(message.clone()),
+            Some(SHAPE_TYPE | LINE_TYPE) => Some(message.clone()),
             _ => None,
         };
         let frame = text_shape
@@ -122,11 +122,11 @@ impl Walk<'_> {
             .and_then(|shape| crate::iwa_opacity::style_ref(shape, true));
         let opacity = crate::iwa_opacity::opacity(self.store, style);
         let layout = crate::iwa_text_layout::layout(self.store, style);
-        if let (Some(kind @ (SHAPE_TYPE | PLACEHOLDER_TYPE)), Some(shape), Some(frame)) =
+        if let (Some(kind @ (SHAPE_TYPE | LINE_TYPE | PLACEHOLDER_TYPE)), Some(shape), Some(frame)) =
             (object.type_id(), text_shape.as_ref(), frame)
         {
             let shape = crate::iwa_shape::read(self.store, shape, self.data, frame);
-            crate::iwa_slide_parts::push_painted(&mut self.content, &self.turns, shape, kind == SHAPE_TYPE);
+            push_painted(&mut self.content, &self.turns, shape, kind != PLACEHOLDER_TYPE);
         }
         let storage = match object.type_id() {
             Some(PLACEHOLDER_TYPE | SHAPE_TYPE) => text_shape

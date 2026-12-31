@@ -16,6 +16,10 @@ use crate::{Shape, Stroke};
 
 const MAX_PARENTS: usize = 16;
 
+pub(crate) const SHAPE_TYPE: u32 = 2011;
+/// A connection line: laid out as a shape, with path source field 7.
+pub(crate) const LINE_TYPE: u32 = 3009;
+
 fn properties(store: &ObjectStore, id: Option<u64>) -> Vec<Message<'_>> {
     let mut out = Vec::new();
     let mut next = id;

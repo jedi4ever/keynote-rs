@@ -72,6 +72,7 @@ mod iwa_shape;
 mod iwa_shape_bounds;
 mod iwa_shape_callout;
 mod iwa_shape_callout_outline;
+mod iwa_shape_connection;
 mod iwa_shape_kinds;
 mod iwa_shape_path;
 mod iwa_shape_turn;
