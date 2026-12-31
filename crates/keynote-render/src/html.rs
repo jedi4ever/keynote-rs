@@ -23,7 +23,7 @@ width:min(calc(100cqw - 32px),calc((100cqh - 32px) * var(--r)))}\
 .slide-notes,.slide-meta,.thumb-overlay{display:none}\
 .slide{position:absolute;left:0;top:0;overflow:hidden;background:#fff;transform-origin:0 0}\
 .box{position:absolute;box-sizing:border-box;margin:0;white-space:pre-wrap;overflow-wrap:break-word;display:flex;flex-direction:column}\
-.box.auto{white-space:pre}.box>.flow{flex:none}.flow>p:first-child{padding-top:0!important}.flow>p:last-child{padding-bottom:0!important}.box.middle{justify-content:center}.box.bottom{justify-content:flex-end}\
+.box.auto{white-space:pre-wrap}.box>.flow{flex:none}.flow>p:first-child{padding-top:0!important}.flow>p:last-child{padding-bottom:0!important}.box.middle{justify-content:center}.box.bottom{justify-content:flex-end}\
 .box p{margin:0}.box .label{display:inline-block;white-space:nowrap;line-height:0}.auto{width:max-content}\
 .media{position:absolute;overflow:hidden}.shape{position:absolute;pointer-events:none}.shape-fill,.shape svg{position:absolute;left:0;top:0;width:100%;height:100%}.shape svg{overflow:visible}.media img,.media video{position:absolute;object-fit:fill}\
 table.kn{position:absolute;border-collapse:collapse;table-layout:fixed}\
@@ -51,7 +51,7 @@ pub fn slide_html(deck: &Presentation, index: usize, url: &dyn Fn(&str) -> Strin
     let (w, h) = (size.width, size.height);
     let mut out = format!(
         "<div class=\"frame{skipped}\" id=\"s{number}\" data-slide=\"{number}\"{anim} style=\"--r:{ratio};aspect-ratio:{w} / {h}\">\
-<section class=\"slide\" style=\"width:{w}px;height:{h}px;transform:scale(tan(atan2(100cqw,{w}px)));{}\">",
+<section class=\"slide\" style=\"--sw:{w}px;width:{w}px;height:{h}px;transform:scale(tan(atan2(100cqw,{w}px)));{}\">",
         escape(&background),
         ratio = w / h.max(1.0),
         number = index + 1,

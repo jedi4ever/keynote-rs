@@ -11,15 +11,33 @@ features. No text, names or pictures are printed.
 
 import collections
 import json
+import os
 import pathlib
 import re
 import subprocess
 import sys
 import tempfile
 
-CLOSE, PARTIAL = 3.0, 8.0
+# KN_TRIAGE=blurred ranks by the blurred score (edge noise cancelled): close <= 1, bad > 2.
+BLURRED = os.environ.get("KN_TRIAGE") == "blurred"
+KEY = "blurred" if BLURRED else "slides"
+CLOSE, PARTIAL = (1.0, 2.0) if BLURRED else (3.0, 8.0)
 EMOJI = re.compile("[\U0001f300-\U0001faff\u2600-\u27bf]")
 TAG = re.compile(r"<[^>]+>")
+
+
+def text_features(section, text):
+    """How much text a slide has and how it is set (names only, no text)."""
+    boxes = section.count('class="box')
+    tests = {
+        "one text box": boxes == 1,
+        "more than 3 text boxes": boxes > 3,
+        "150 to 600 characters": 150 < len(text) <= 600,
+        "more than 600 characters": len(text) > 600,
+        "centred text": "text-align:center" in section,
+        "bold or medium text": "font-weight:700" in section or "font-weight:500" in section,
+    }
+    return {name for name, holds in tests.items() if holds}
 
 
 def features(section):
@@ -63,8 +81,7 @@ def features(section):
     text = TAG.sub("", section)
     if EMOJI.search(text):
         found.add("emoji")
-    if len(text) > 600:
-        found.add("more than 600 characters")
+    found |= text_features(section, text)
     for family in set(re.findall(r"font-family:'?([^,;'\"]+)", section)):
         if not family.startswith("Helvetica"):
             found.add("other font")
@@ -85,7 +102,7 @@ def main(kn, report, work, only=None):
     per_deck = []
     for line in sys.stdin:
         label, deck = line.rstrip("\n").split("\t")
-        slides = scores.get(label, {}).get("slides", {})
+        slides = scores.get(label, {}).get(KEY, {})
         if not slides:
             continue
         with tempfile.TemporaryDirectory(dir=work) as out:

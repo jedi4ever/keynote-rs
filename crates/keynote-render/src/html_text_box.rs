@@ -2,7 +2,8 @@
 //!
 //! The box has the stored frame size, also height 0: text is placed by vertical alignment
 //! (top, centred on, or ending at the frame) and may overflow either way, as in Keynote. A
-//! box of width 0 grows to its text from the stored point: to the right when the text is
+//! box of width 0 grows to its text from the stored point, up to the width of the slide, where it
+//! wraps: to the right when the text is
 //! left-aligned, both ways when centred, to the left when right-aligned. Shrink-to-fit boxes are marked `data-shrink`; the
 //! viewer script makes their text smaller until it fits.
 
@@ -31,6 +32,8 @@ pub(crate) fn box_css(block: &TextBlock) -> (String, String) {
                 f.y,
                 f.height.max(0.0)
             );
+            // The box grows to the width of the slide (`--sw`), wherever it starts, then wraps.
+            css.push_str("max-width:var(--sw);");
             match block.styled.first().and_then(|p| p.alignment) {
                 Some(Alignment::Center) => transform.push_str("translateX(-50%)"),
                 Some(Alignment::Right) => transform.push_str("translateX(-100%)"),
@@ -104,5 +107,15 @@ mod tests {
         assert!(zero_width(Some(Alignment::Right)).contains("transform:translateX(-100%);"));
         assert!(!zero_width(Some(Alignment::Left)).contains("transform"));
         assert!(!zero_width(None).contains("transform"));
+    }
+
+    /// Keynote lets an auto-sizing box grow to the width of the slide, wherever it starts,
+    /// and wraps there (own decks: a long link from x 102 wraps; a shorter one from x 911
+    /// runs off the right edge in one line; a centred one 1870 wide stays on one line).
+    #[test]
+    fn a_zero_width_box_wraps_at_the_width_of_the_slide() {
+        for alignment in [None, Some(Alignment::Center), Some(Alignment::Right)] {
+            assert!(zero_width(alignment).contains("max-width:var(--sw);"));
+        }
     }
 }
