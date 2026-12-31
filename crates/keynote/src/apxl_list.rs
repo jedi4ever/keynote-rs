@@ -25,9 +25,23 @@ fn label(styles: &Styles<'_>, info: &Element) -> Option<ListLabel> {
             let format = text.attribute("format")?;
             Some(ListLabel::Bullet(format.to_owned()))
         }
-        "image" => Some(ListLabel::Image(None)),
+        "image" => Some(ListLabel::Image(picture_path(styles, info))),
         _ => None,
     }
+}
+
+/// The package path of a picture label: its `sf:binary` (or `sf:binary-ref`) holds an
+/// `sf:data` (or `sf:data-ref`) whose `sf:path` names the file.
+fn picture_path(styles: &Styles<'_>, info: &Element) -> Option<String> {
+    let mut stack = vec![info];
+    for _ in 0..64 {
+        let element = styles.resolve(stack.pop()?);
+        if element.name == "data" {
+            return element.attribute("path").map(str::to_owned);
+        }
+        stack.extend(element.elements());
+    }
+    None
 }
 
 /// Sets level-dependent list properties and spacing of `paragraph` from its paragraph style
@@ -59,4 +73,21 @@ pub(crate) fn apply(styles: &Styles<'_>, chain: &[&Element], level: usize, parag
     paragraph.text_indent = item(styles, &list_chain, "listTextIndents", level).and_then(number);
     paragraph.label_scale = item(styles, &list_chain, "listLabelGeometries", level)
         .and_then(|g| g.attribute("scale")?.parse().ok());
+    // `labelCharacterStyleN` holds the label's own character style for item N - 1 (ADR 0047).
+    let own = lookup(&list_chain, &format!("labelCharacterStyle{}", level + 1), |v| {
+        Some(styles.resolve(v)).filter(|s| s.name == "characterstyle")
+    });
+    if let Some(own) = own {
+        let mut chain = styles.chain(own.attribute("ID"), None);
+        if chain.is_empty() {
+            chain.push(own);
+        }
+        let style = crate::apxl_style_props::char_style(&chain);
+        paragraph.label_color = style.color;
+        paragraph.label_font = style.font;
+    }
+    if paragraph.label_color.is_none() {
+        // Else the label is in the paragraph style's colour, not the runs' (ADR 0047).
+        paragraph.label_color = crate::apxl_style_props::char_style(chain).color;
+    }
 }

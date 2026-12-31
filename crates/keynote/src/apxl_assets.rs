@@ -27,10 +27,24 @@ fn drop_missing_pictures(parts: &mut DeckParts, has: &dyn Fn(&str) -> bool) {
             slide.background = None;
         }
         clear_shapes(&mut slide.shapes, has);
+        name_missing_labels(&mut slide.text, has);
     }
     for master in &mut parts.masters {
         clear_shapes(&mut master.shapes, has);
         drop_master_media(master, has);
+        name_missing_labels(&mut master.text, has);
+    }
+}
+
+/// A picture label whose file is not in the package keeps its path as the name of a
+/// picture of Keynote's theme (`label_asset`, ADR 0047).
+fn name_missing_labels(blocks: &mut [crate::TextBlock], has: &dyn Fn(&str) -> bool) {
+    for paragraph in blocks.iter_mut().flat_map(|b| b.styled.iter_mut()) {
+        if let Some(crate::ListLabel::Image(entry)) = &mut paragraph.label {
+            if entry.as_deref().is_some_and(|e| !has(e)) {
+                paragraph.label_asset = entry.take();
+            }
+        }
     }
 }
 

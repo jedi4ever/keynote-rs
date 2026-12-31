@@ -92,7 +92,7 @@ mod tests {
         let mut list = paragraph("مرحبا\tعالم", Some(Alignment::Natural));
         list.label = Some(keynote::ListLabel::Bullet("•".to_owned()));
         list.label_indent = Some(10.0);
-        list.text_indent = Some(40.0);
+        list.text_indent = Some(30.0);
         list.right_indent = Some(5.0);
         list.tab_interval = Some(36.0);
         let mut out = String::new();

@@ -4,11 +4,13 @@
 //! styles (field 7, `{1: index, 2: ref}`) by UTF-16 offset. A list style (2023) holds one
 //! entry per level: 11 label kind (0 none, 1 picture, 2 bullet, 3 number), 12 label width in
 //! ems of the text,
-//! 13 label indent, 14 label geometry (1 scale), 15 number format, 16 bullet text.
+//! 13 label indent, 14 label geometry (1 scale), 15 number format, 16 bullet text, 17 picture
+//! `{3: data reference}`; one label colour (21) and label font (23) for all levels.
 
 use iwork_core::protobuf::Message;
 use iwork_core::ObjectStore;
 
+use crate::iwa_media::DataMap;
 use crate::list_number::NumberFormat;
 use crate::{ListLabel, Paragraph};
 
@@ -80,9 +82,11 @@ impl Counters {
     }
 }
 
-/// Sets `paragraph`'s level, label and indents from the list style `list` (an object id).
+/// Sets `paragraph`'s level, label and indents from the list style `list` (an object id);
+/// picture labels resolve through `data`.
 pub(crate) fn apply_list(
     store: &ObjectStore,
+    data: &DataMap,
     list: Option<u64>,
     level: u32,
     counters: &mut Counters,
@@ -95,7 +99,14 @@ pub(crate) fn apply_list(
         |field: u32| per_level(&chain, at, |s, l| s.packed_floats(field).get(l).copied()).map(f64::from);
     let kind = per_level(&chain, at, |s, l| s.packed_varints(11).get(l).copied()).unwrap_or(0);
     paragraph.label = match kind {
-        1 => Some(ListLabel::Image(None)),
+        1 => {
+            // Field 17, one entry per level: `{3: data reference}` (or `{2: 1}`, no picture).
+            let picture = per_level(&chain, at, |s, l| {
+                s.repeated_messages(17).nth(l)?.message(3)?.varint(1)
+            });
+            paragraph.label_asset = picture.and_then(|id| data.asset_by_id(id));
+            Some(ListLabel::Image(picture.and_then(|id| data.by_id(id))))
+        }
         2 => per_level(&chain, at, |s, l| {
             s.repeated_strings(16).nth(l).map(str::to_owned)
         })
@@ -116,6 +127,9 @@ pub(crate) fn apply_list(
     paragraph.label_indent = floats(13);
     paragraph.label_scale =
         per_level(&chain, at, |s, l| s.repeated_messages(14).nth(l)?.float(1)).map(f64::from);
+    // One label colour (21) and font (23) for every level of the style (ADR 0047).
+    paragraph.label_color = chain.iter().find_map(|s| crate::iwa_fill::color(&s.message(21)?));
+    paragraph.label_font = chain.iter().find_map(|s| s.string(23)).map(str::to_owned);
 }
 
 /// Space before (field 21), after (20) and line spacing (13 `{1: mode, 2: amount}`, mode 0

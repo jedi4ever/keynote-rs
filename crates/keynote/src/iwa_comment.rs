@@ -50,7 +50,9 @@ pub(crate) fn note(
     frame: Option<Frame>,
 ) -> Comment {
     let storage = shape.and_then(|s| reference(s, 2));
-    let paragraphs = storage.and_then(|s| crate::iwa_slide_text::storage_text(store, s));
+    // Only the plain text is kept: picture labels need no data here.
+    let no_data = crate::iwa_media::DataMap::default();
+    let paragraphs = storage.and_then(|s| crate::iwa_slide_text::storage_text(store, &no_data, s));
     let paragraphs = paragraphs.map(|block| block.paragraphs).unwrap_or_default();
     let info = reference(message, NOTE_INFO_FIELD).and_then(|id| from_info(store, id, Some(Vec::new())));
     Comment {

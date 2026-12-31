@@ -162,6 +162,7 @@ pub fn used_entries_for(deck: &Presentation, indices: &[usize]) -> BTreeSet<Stri
             }
         }
         entries.extend(slide.thumbnail.iter().cloned());
+        entries.extend(crate::html_label::picture_entries(slide, master));
         let chart_fills = slide
             .charts
             .iter()

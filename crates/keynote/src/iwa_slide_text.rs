@@ -30,11 +30,11 @@ fn payload(store: &ObjectStore, id: u64, type_id: u32) -> Option<Message<'_>> {
     store.get(id).filter(|o| o.type_id() == Some(type_id))?.message(0)
 }
 
-pub(crate) fn storage_text(store: &ObjectStore, id: u64) -> Option<TextBlock> {
+pub(crate) fn storage_text(store: &ObjectStore, data: &DataMap, id: u64) -> Option<TextBlock> {
     let storage = payload(store, id, STORAGE_TYPE)?;
     let text = storage.string(STORAGE_TEXT_FIELD)?;
     Some(TextBlock::from_styled(crate::iwa_text_style::styled_paragraphs(
-        store, &storage, text,
+        store, data, &storage, text,
     )))
 }
 
@@ -85,7 +85,7 @@ pub(crate) fn slide_content(
     content.text.retain(|b| !b.is_empty());
     let note = reference(&slide, SLIDE_NOTE_FIELD).and_then(|note| payload(store, note, NOTE_TYPE));
     let storage = note.and_then(|note| reference(&note, NOTE_STORAGE_FIELD));
-    let block = storage.and_then(|storage| storage_text(store, storage));
+    let block = storage.and_then(|storage| storage_text(store, data, storage));
     content.notes = block.map(|block| block.paragraphs).unwrap_or_default();
     Ok(content)
 }
@@ -169,7 +169,7 @@ impl Walk<'_> {
             _ => None,
         };
         let block = storage
-            .and_then(|s| storage_text(self.store, s))
+            .and_then(|s| storage_text(self.store, self.data, s))
             .filter(|b| !b.is_empty());
         if let Some(block) = block {
             let rotation = text_shape.as_ref().map_or(0.0, crate::iwa_slide_parts::rotation);

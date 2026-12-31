@@ -89,7 +89,12 @@ fn at(entries: &[(usize, Option<u64>)], index: usize, carry: bool) -> Option<u64
 /// Paragraphs (split at `\n` and U+2029) with runs split at character-style boundaries.
 /// Object anchors (U+FFFC) are dropped, except slide-number fields, which become
 /// [`crate::slide_number::SLIDE_NUMBER_MARK`].
-pub(crate) fn styled_paragraphs(store: &ObjectStore, storage: &Message<'_>, text: &str) -> Vec<Paragraph> {
+pub(crate) fn styled_paragraphs(
+    store: &ObjectStore,
+    data: &crate::iwa_media::DataMap,
+    storage: &Message<'_>,
+    text: &str,
+) -> Vec<Paragraph> {
     let paragraph_styles = table(storage, 5);
     let list_styles = table(storage, 7);
     let mut counters = crate::iwa_list::Counters::default();
@@ -127,6 +132,7 @@ pub(crate) fn styled_paragraphs(store: &ObjectStore, storage: &Message<'_>, text
             let level = crate::iwa_list::level_at(storage, index);
             crate::iwa_list::apply_list(
                 store,
+                data,
                 at(&list_styles, index, true),
                 level,
                 &mut counters,
@@ -134,6 +140,12 @@ pub(crate) fn styled_paragraphs(store: &ObjectStore, storage: &Message<'_>, text
             );
             crate::iwa_list::apply_spacing(&chain, &mut paragraph);
             crate::iwa_paragraph_layout::apply(&chain, &mut paragraph);
+            if paragraph.label.is_some() && paragraph.label_color.is_none() {
+                // The label is in the paragraph style's colour, not the runs' (ADR 0047).
+                let mut own = CharStyle::default();
+                fill(&mut own, &chain);
+                paragraph.label_color = own.color;
+            }
             (paragraph, chain)
         });
         if c == '\n' || c == '\u{2029}' {

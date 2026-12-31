@@ -116,6 +116,10 @@ Read by `apxl_text_layout.rs` (ADR 0045).
 | `sf:liststyle` properties are per-level arrays: `listLabelTypes` (`sf:list-label-typeinfo sf:type` none, text, image; text holds `sf:text-label sf:type="bullet" sf:format`), `listLabelIndents`, `listTextIndents`, `listLabelGeometries` (`sf:scale`); items may be `*-ref`s | corpus: dir 4 `bullets.key` (`SFWPListStyle-41`) |
 | `spaceBefore`, `spaceAfter` in points; `lineSpacing` `sf:linespacing sf:mode="relative" sf:amt` | corpus: dir 3-5 (446 `lineSpacing` properties) |
 | libetonyek writes empty list items for skipped levels (2 -> 5); they hold no text | corpus: dir 3-5 `styles2.key` |
+| `listTextIndents` counts from the label indent: the text starts at label indent + text indent (ADR 0047) | corpus: dir 3 `bullets.key` (label indents 25, 60, 95 with text indent 45 on every level); downloaded decks: pair images of list slides where text overlapped its bullet before |
+| `labelCharacterStyleN` (in the list style) is the character style of the label of item N - 1 (`labelCharacterStyle1` = the title level); its `fontColor` and `fontName` are read, `fontSize` is not | corpus: dir 3 `bullets.key` (`labelCharacterStyle2`-`9` with `fontSize` 70 = 42 pt text x scale 1.71); downloaded decks, counts only: `fontColor` in 9 decks, `fontName` in 8, `fontSize` in 30 |
+| A picture label is `sf:list-label-typeinfo sf:type="image"` holding `sf:binary` (or `-ref`) with `sf:data sf:path`; a path missing from the package names a theme picture (kept as `label_asset`) | corpus: dirs 2-4 `themes.key` (`theme-files/Brown Bullet 1.pdf` and others); downloaded decks: 3 slides with a missing `bullet_bb_round` picture |
+| Space between paragraphs = the larger of space after and the next space before | downloaded decks: inferred, the better of the two rules (A/B in `keynote-iwa.md`) |
 
 ## Paragraph layout
 

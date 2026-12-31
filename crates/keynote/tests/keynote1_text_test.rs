@@ -75,9 +75,12 @@ fn inherited_markers_take_the_master_bullet_and_spacing() {
             None,
             Some(ListLabel::Number("1.".into())),
             Some(ListLabel::Number("2.".into())),
-            Some(ListLabel::Image(Some("ball.tif".into()))),
+            // `ball.tif` is not in this package: the name is kept as the label's
+            // missing picture (ADR 0047), like Keynote 2-5 picture labels.
+            Some(ListLabel::Image(None)),
         ]
     );
+    assert_eq!(body.styled[5].label_asset.as_deref(), Some("ball.tif"));
     let scales: Vec<_> = body.styled.iter().map(|p| p.label_scale).collect();
     assert_eq!(scales[..2], [Some(0.75), Some(0.5)]);
     let levels: Vec<_> = body.styled.iter().map(|p| p.level).collect();

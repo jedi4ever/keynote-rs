@@ -94,6 +94,37 @@ pub(crate) fn flow_css(block: &TextBlock) -> String {
     css
 }
 
+/// A text box (built: paragraphs marked for builds; `paint`: a grown shape's fill).
+pub(crate) fn block_html(
+    block: &TextBlock,
+    built: bool,
+    paint: Option<&str>,
+    url: &dyn Fn(&str) -> String,
+    out: &mut String,
+) {
+    let opacity = crate::html_media::opacity_css(block.opacity);
+    let (css, class) = box_css(block);
+    let css = match paint {
+        Some(p) => crate::html_grown_box::with_paint(&css, &class, p),
+        None => css,
+    };
+    let flow = flow_css(block);
+    let flow = if flow.is_empty() {
+        String::new()
+    } else {
+        format!(" style=\"{flow}\"")
+    };
+    let _ = write!(
+        out,
+        "<div class=\"{class}\" style=\"{css}{opacity}\"><div class=\"flow\"{flow}>"
+    );
+    for (index, paragraph) in block.styled.iter().enumerate() {
+        let mark = built.then_some(index);
+        crate::html_paragraph::paragraph_html_marked(paragraph, mark, Some(url), out);
+    }
+    out.push_str("</div></div>");
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

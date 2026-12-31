@@ -24,7 +24,7 @@ width:min(calc(100cqw - 32px),calc((100cqh - 32px) * var(--r)))}\
 .slide-notes,.slide-meta,.thumb-overlay{display:none}.comment{display:none}\
 .slide{position:absolute;left:0;top:0;overflow:hidden;background:#fff;transform-origin:0 0}\
 .box{position:absolute;box-sizing:border-box;margin:0;white-space:pre-wrap;overflow-wrap:break-word;display:flex;flex-direction:column}\
-.box.auto{white-space:pre-wrap}.box>.flow{flex:none}.flow>p:first-child{padding-top:0!important}.flow>p:last-child{padding-bottom:0!important}.box.middle{justify-content:center}.box.bottom{justify-content:flex-end}\
+.box.auto{white-space:pre-wrap}.box>.flow{flex:none}.flow>p:first-child{margin-top:0!important}.flow>p:last-child{margin-bottom:0!important}.box.middle{justify-content:center}.box.bottom{justify-content:flex-end}\
 .box p{margin:0}.box .label{display:inline-block;white-space:nowrap;line-height:0}.auto{width:max-content}\
 .media{position:absolute;overflow:hidden}.shape{position:absolute;pointer-events:none}.shape-fill,.shape svg{position:absolute;left:0;top:0;width:100%;height:100%}.shape svg{overflow:visible}.media img,.media video{position:absolute;object-fit:fill}\
 table.kn{position:absolute;border-collapse:collapse;table-layout:fixed}\
@@ -158,7 +158,7 @@ fn layers(
             Layer::Text(i) => text
                 .get(i)
                 .iter()
-                .for_each(|b| block_html(b, wrap, paint.take().as_deref(), out)),
+                .for_each(|b| crate::html_text_box::block_html(b, wrap, paint.take().as_deref(), url, out)),
             Layer::Table(i) => tables
                 .get(i)
                 .iter()
@@ -172,29 +172,4 @@ fn layers(
             out.push_str("</div>");
         }
     }
-}
-
-/// A text box (built: paragraphs marked for builds; `paint`: a grown shape's fill).
-fn block_html(block: &TextBlock, built: bool, paint: Option<&str>, out: &mut String) {
-    let opacity = crate::html_media::opacity_css(block.opacity);
-    let (css, class) = crate::html_text_box::box_css(block);
-    let css = match paint {
-        Some(p) => crate::html_grown_box::with_paint(&css, &class, p),
-        None => css,
-    };
-    let flow = crate::html_text_box::flow_css(block);
-    let flow = if flow.is_empty() {
-        String::new()
-    } else {
-        format!(" style=\"{flow}\"")
-    };
-    let _ = write!(
-        out,
-        "<div class=\"{class}\" style=\"{css}{opacity}\"><div class=\"flow\"{flow}>"
-    );
-    for (index, paragraph) in block.styled.iter().enumerate() {
-        let mark = built.then_some(index);
-        crate::html_paragraph::paragraph_html_marked(paragraph, mark, out);
-    }
-    out.push_str("</div></div>");
 }
