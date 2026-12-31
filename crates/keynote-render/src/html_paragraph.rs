@@ -58,9 +58,28 @@ pub(crate) fn paragraph_html_marked(paragraph: &Paragraph, mark: Option<usize>, 
         paragraph,
         label.is_some(),
     ));
-    let mut marks = mark
-        .map(|index| format!("data-p=\"{index}\" data-lv=\"{}\" ", paragraph.level))
-        .unwrap_or_default();
+    let rtl = crate::html_direction::right_to_left(paragraph);
+    let mut marks = if rtl {
+        "dir=\"rtl\" ".to_owned()
+    } else {
+        String::new()
+    };
+    if rtl {
+        css = crate::html_direction::mirrored(&css);
+        if paragraph.alignment == Some(Alignment::Left) {
+            css.insert_str(0, "text-align:left;");
+        }
+    }
+    let label = label.map(|l| {
+        if rtl {
+            crate::html_direction::mirrored(&l)
+        } else {
+            l
+        }
+    });
+    if let Some(index) = mark {
+        let _ = write!(marks, "data-p=\"{index}\" data-lv=\"{}\" ", paragraph.level);
+    }
     marks.push_str(&tab_marks);
     let _ = write!(out, "<p {marks}style=\"{css}\">{}", label.unwrap_or_default());
     for run in &paragraph.runs {

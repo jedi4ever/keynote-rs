@@ -77,6 +77,13 @@ pub(crate) fn effects_css(style: &CharStyle) -> String {
     if let Some(c) = effects.highlight.filter(|c| c.alpha > 0.0) {
         css.push_str(&declarations("background-color", &[&c], &|paint| paint(&c)));
     }
+    match effects.ligatures {
+        Some(keynote::Ligatures::None) => css.push_str("font-variant-ligatures:none;"),
+        Some(keynote::Ligatures::All) => {
+            css.push_str("font-variant-ligatures:common-ligatures discretionary-ligatures;");
+        }
+        _ => {}
+    }
     css
 }
 

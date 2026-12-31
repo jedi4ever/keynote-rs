@@ -28,6 +28,32 @@ pub struct TextEffects {
     pub highlight: Option<Color>,
     /// The text's language as stored, e.g. `en`, `fr`, `en_US`.
     pub language: Option<String>,
+    /// Ligatures (ADR 0045).
+    pub ligatures: Option<Ligatures>,
+}
+
+/// Which ligatures the font may use.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Ligatures {
+    /// None (`fi` stays two letters).
+    None,
+    /// The font's usual ones (stored, so it overrides an inherited setting).
+    Default,
+    /// All, the rare ones too.
+    All,
+}
+
+impl Ligatures {
+    /// 0 none, 1 default, 2 all (the corpus stores 0; 1 and 2 inferred); other values are
+    /// not read.
+    pub(crate) fn from_code(code: i64) -> Option<Self> {
+        match code {
+            0 => Some(Ligatures::None),
+            1 => Some(Ligatures::Default),
+            2 => Some(Ligatures::All),
+            _ => None,
+        }
+    }
 }
 
 /// An underline or strike-through line.
@@ -80,6 +106,7 @@ impl TextEffects {
             capitals: self.capitals.or(fallback.capitals),
             highlight: self.highlight.or(fallback.highlight),
             language: self.language.or_else(|| fallback.language.clone()),
+            ligatures: self.ligatures.or(fallback.ligatures),
         }
     }
 }

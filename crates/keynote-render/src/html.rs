@@ -16,6 +16,7 @@ const DEFAULT_SIZE: Size = Size {
 /// Styles for slides (frames, text boxes, media, tables).
 pub const STYLE: &str = concat!(
     include_str!("fonts.css"),
+    include_str!("script_fonts.css"),
     "body{margin:0;background:#333;font-family:sans-serif}\
 .deck{container-type:size;height:100vh;overflow:auto;box-sizing:border-box;padding:16px 0}\
 .frame{container-type:inline-size;position:relative;margin:0 auto 24px;box-shadow:0 2px 12px #000a;overflow:hidden;\
@@ -166,9 +167,15 @@ fn layers(
 fn block_html(block: &TextBlock, built: bool, out: &mut String) {
     let opacity = crate::html_media::opacity_css(block.opacity);
     let (css, class) = crate::html_text_box::box_css(block);
+    let flow = crate::html_text_box::flow_css(block);
+    let flow = if flow.is_empty() {
+        String::new()
+    } else {
+        format!(" style=\"{flow}\"")
+    };
     let _ = write!(
         out,
-        "<div class=\"{class}\" style=\"{css}{opacity}\"><div class=\"flow\">"
+        "<div class=\"{class}\" style=\"{css}{opacity}\"><div class=\"flow\"{flow}>"
     );
     for (index, paragraph) in block.styled.iter().enumerate() {
         let mark = built.then_some(index);

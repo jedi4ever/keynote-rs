@@ -58,6 +58,7 @@ mod html_chart_lines;
 mod html_chart_paint;
 mod html_chart_pie;
 mod html_comment;
+mod html_direction;
 
 mod html_builds;
 mod html_directions;

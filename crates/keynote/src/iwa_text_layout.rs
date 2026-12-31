@@ -1,8 +1,8 @@
 //! Keynote 6+ text box layout (facts: `docs/format/keynote-iwa.md`, "Text box layout").
 //!
 //! Shape style (2025) field 11: 1 shrink text to fit, 2 vertical alignment (0 top, 1 middle,
-//! 2 bottom), 6 insets `{1..4}` in points; nearest set value wins along the parents (style
-//! info 1 -> 1 -> 3).
+//! 2 bottom), 4 columns, 6 insets `{1..4}` in points; nearest set value wins along the parents
+//! (style info 1 -> 1 -> 3).
 
 use iwork_core::protobuf::Message;
 use iwork_core::ObjectStore;
@@ -72,5 +72,22 @@ pub(crate) fn layout(store: &ObjectStore, id: Option<u64>) -> Option<TextLayout>
         },
         shrink_to_fit: varint(1) == Some(1),
         insets,
+        columns: props.iter().find_map(|p| p.message(4)).and_then(|c| columns(&c)),
+    })
+}
+
+/// Columns (field 4): 1 = equal columns `{1: count, 2: gap as a fraction of the width}`
+/// (the corpus's two-column body placeholders: 2 and 0.05, the Keynote 2-5 two columns of
+/// width 0.475 and spacing 0.05); 2 = columns of their own widths (only one column of
+/// width 1 in any deck: no columns).
+fn columns(columns: &Message<'_>) -> Option<crate::Columns> {
+    let equal = columns.message(1)?;
+    let count = u32::try_from(equal.varint(1)?)
+        .ok()
+        .filter(|n| (2..=64).contains(n))?;
+    let gap = equal.float(2).map_or(0.0, f64::from);
+    Some(crate::Columns {
+        count,
+        gap: if gap.is_finite() { gap.clamp(0.0, 1.0) } else { 0.0 },
     })
 }

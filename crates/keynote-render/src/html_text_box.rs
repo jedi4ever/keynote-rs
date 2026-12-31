@@ -34,9 +34,13 @@ pub(crate) fn box_css(block: &TextBlock) -> (String, String) {
             );
             // The box grows to the width of the slide (`--sw`), wherever it starts, then wraps.
             css.push_str("max-width:var(--sw);");
-            match block.styled.first().and_then(|p| p.alignment) {
-                Some(Alignment::Center) => transform.push_str("translateX(-50%)"),
-                Some(Alignment::Right) => transform.push_str("translateX(-100%)"),
+            match block
+                .styled
+                .first()
+                .map(crate::html_direction::physical_alignment)
+            {
+                Some(Some(Alignment::Center)) => transform.push_str("translateX(-50%)"),
+                Some(Some(Alignment::Right)) => transform.push_str("translateX(-100%)"),
                 _ => {}
             }
         }
@@ -71,6 +75,23 @@ pub(crate) fn box_css(block: &TextBlock) -> (String, String) {
         class.push_str("\" data-shrink=\"1");
     }
     (css, class)
+}
+
+/// CSS of the box's text flow: equal columns filled one after the other (Keynote fills a
+/// column to the box's height before the next; a box that grows balances them).
+pub(crate) fn flow_css(block: &TextBlock) -> String {
+    let Some(columns) = block.layout.and_then(|l| l.columns) else {
+        return String::new();
+    };
+    let mut css = format!(
+        "column-count:{};column-gap:{:.2}%;",
+        columns.count,
+        columns.gap * 100.0
+    );
+    if block.frame.is_some_and(|f| f.width > 0.0 && f.height > 0.0) {
+        css.push_str("column-fill:auto;height:100%;");
+    }
+    css
 }
 
 #[cfg(test)]
@@ -117,5 +138,24 @@ mod tests {
         for alignment in [None, Some(Alignment::Center), Some(Alignment::Right)] {
             assert!(zero_width(alignment).contains("max-width:var(--sw);"));
         }
+    }
+
+    #[test]
+    fn columns_fill_one_after_the_other_in_a_box_of_fixed_size() {
+        let mut block = TextBlock::default();
+        let columns = keynote::Columns { count: 2, gap: 0.05 };
+        block.layout = Some(keynote::TextLayout {
+            columns: Some(columns),
+            ..keynote::TextLayout::default()
+        });
+        assert_eq!(flow_css(&block), "column-count:2;column-gap:5.00%;");
+        block.frame = Some(Frame {
+            x: 0.0,
+            y: 0.0,
+            width: 400.0,
+            height: 300.0,
+        });
+        assert!(flow_css(&block).ends_with("column-fill:auto;height:100%;"));
+        assert_eq!(flow_css(&TextBlock::default()), "");
     }
 }

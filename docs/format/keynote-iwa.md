@@ -213,7 +213,10 @@ Read by `iwa_paragraph_layout.rs` (ADR 0039). Paragraph properties = paragraph s
 
 | Fact | Source |
 | --- | --- |
-| Shape style (2025) field 11: 1 shrink text to fit, 2 vertical alignment (0 top, 1 middle, 2 bottom), 6 insets `{1..4}` points; nearest set value along the parents wins | corpus: dir 9 `text-format.key` (bottom, top, middle, middle and `shrink-to-fit: true` as libetonyek prints; insets 3 pt placeholders, 4 pt text boxes = `fo:padding: 4pt`) |
+| Shape style (2025) field 11: 1 shrink text to fit, 2 vertical alignment (0 top, 1 middle, 2 bottom), 4 columns, 6 insets `{1..4}` points; nearest set value along the parents wins | corpus: dir 9 `text-format.key` (bottom, top, middle, middle and `shrink-to-fit: true` as libetonyek prints; insets 3 pt placeholders, 4 pt text boxes = `fo:padding: 4pt`) |
+| Columns (11 -> 4): 1 equal columns `{1: count, 2: gap as a fraction of the width}`, 2 columns of their own widths (only `{1: 1}`, one column, seen). Two columns with gap 0.05 only on a master body placeholder no slide uses; the Keynote 2-5 two columns of width 0.475 and spacing 0.05 are the same layout (ADR 0045) | corpus: dirs 6-9 (one two-column style per deck, `MasterSlide-6` placeholder); 1 263 one-column styles |
+| A box that grows (libetonyek's `draw:auto-grow-height: true`) is a 0 x 0 box | corpus: dir 7 `macwrite.key` (3 boxes), dir 8 `test_alignement.key` (6) |
+| Writing direction, vertical text, ligatures: not found. No public deck has right-to-left or vertical text or ligatures off; the one Hebrew sample (a Pages seed among cupertino fixtures) was never edited in Pages, so its stored values do not show where the direction lives | cupertino-files `olekristensen-v26.3-ios-rtl-direction.pages` (dumped only) |
 | A text box may have size 0 x 0: its text is placed by alignment around the stored point (middle = centred on it) and the box grows to the text | private census: a 0 x 0 middle-aligned box at y 1036 on a 1080-high slide shows fully inside in Keynote's thumbnail |
 
 ## Shapes

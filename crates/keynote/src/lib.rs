@@ -50,6 +50,7 @@ mod apxl_table_lines;
 mod apxl_table_style;
 mod apxl_tables;
 mod apxl_text;
+mod apxl_text_layout;
 pub mod calendar;
 mod cell_display;
 mod cell_display_date;
@@ -127,6 +128,7 @@ mod table_strokes;
 mod table_style;
 mod table_tsv;
 mod text_effects;
+mod text_flow;
 mod text_style;
 mod xml_tree;
 
@@ -157,7 +159,8 @@ pub use slides::{Layer, Master, Slide, SlideRef, TextBlock};
 pub use table::{CellValue, Table};
 pub use table_cell::{Cell, Formula};
 pub use table_style::{GridLines, TableStyle};
-pub use text_effects::{Capitals, Script, TextEffects, TextLine};
+pub use text_effects::{Capitals, Ligatures, Script, TextEffects, TextLine};
+pub use text_flow::{natural_direction, Columns, WritingDirection};
 pub use text_style::{
     Alignment, CharStyle, Color, ColorSpace, ListLabel, Paragraph, Run, TextLayout, VerticalAlign,
 };

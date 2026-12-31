@@ -2,12 +2,13 @@
 //! effects"): `tracking` (fraction of the font size), `underline` / `strikethru` (0 none,
 //! 1 single), `outline` (1 hollow), `superscript` (0 normal, 1 super, 2 sub),
 //! `baselineShift` (points), `capitalization` (0 none, 1 all, 2 small, 3 title caps) and
-//! `textBackground` (a colour), each the nearest stored value of the style chain.
+//! `textBackground` (a colour), `ligatures` (0 none, 1 default, 2 all; ADR 0045), each the
+//! nearest stored value of the style chain.
 
 use crate::apxl_style_props::color;
 use crate::apxl_styles::{lookup, number};
 use crate::xml_tree::Element;
-use crate::{Capitals, Script, TextEffects, TextLine};
+use crate::{Capitals, Ligatures, Script, TextEffects, TextLine};
 
 /// A stored small integer.
 fn code(value: &Element) -> Option<i64> {
@@ -31,5 +32,6 @@ pub(crate) fn effects(chain: &[&Element]) -> TextEffects {
         capitals: lookup(chain, "capitalization", |v| Capitals::from_code(code(v)?)),
         highlight: lookup(chain, "textBackground", color),
         language: None,
+        ligatures: lookup(chain, "ligatures", |v| Ligatures::from_code(code(v)?)),
     }
 }

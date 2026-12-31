@@ -1,6 +1,7 @@
 /* Tab stops (ADR 0039): every `span.tab` of a paragraph with `data-tabs` (own stops,
    `position kind` with kinds l c r d, in points from the paragraph's left edge, which is
-   the text box's inner edge) or `data-tab` (the default interval after the last own stop)
+   the text box's inner edge; from the right edge in a right-to-left paragraph) or
+   `data-tab` (the default interval after the last own stop)
    becomes as wide as the way to its stop. A tab with no stop keeps the browser's tab.
    `knTabs(root)` runs on load and again from the shrink-to-fit loop. */
 window.knTabs = (root) => {
@@ -32,8 +33,12 @@ window.knTabs = (root) => {
       tab.style.cssText = 'display:inline-block;width:0';
     }
     const scale = p.offsetWidth ? p.getBoundingClientRect().width / p.offsetWidth : 1;
+    // A right-to-left paragraph measures its stops from the right edge (ADR 0045).
+    const rtl = getComputedStyle(p).direction === 'rtl';
     tabs.forEach((tab, index) => {
-      const left = (tab.getBoundingClientRect().left - p.getBoundingClientRect().left) / scale;
+      const box = p.getBoundingClientRect();
+      const at = tab.getBoundingClientRect();
+      const left = (rtl ? box.right - at.right : at.left - box.left) / scale;
       let stop = stops.find((s) => s.at > left + 0.5);
       if (!stop && every > 0) stop = { at: (Math.floor((left + 0.5) / every) + 1) * every, kind: 'l' };
       if (!stop) {

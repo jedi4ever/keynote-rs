@@ -44,3 +44,4 @@
 | 0042 | [Chart symbols, number formats and the second value axis](0042-chart-symbols-and-number-formats.md) | accepted |
 | 0043 | [Comments: place, time, colour and what they are on](0043-comments.md) | accepted |
 | 0044 | [Show settings, slide groups, password-protected decks](0044-show-settings-groups-passwords.md) | accepted |
+| 0045 | [Text direction, text box layout in Keynote 2-5, columns, ligatures, script fonts](0045-text-direction-and-text-box-layout.md) | accepted |

@@ -2,7 +2,7 @@
 //! objects (ADR 0041) and comment places (ADR 0043).
 
 /// (report name, report title, what is compared).
-pub(crate) const REPORTS: [(&str, &str, &str); 9] = [
+pub(crate) const REPORTS: [(&str, &str, &str); 10] = [
     (
         "indents",
         "Paragraph indents vs libetonyek",
@@ -48,10 +48,15 @@ pub(crate) const REPORTS: [(&str, &str, &str); 9] = [
         "Comment places vs libetonyek",
         "Files whose trace gives a comment a frame (libetonyek does so for Keynote 4-5 notes only); per slide the position and size of each free note (`startComment`: `svg:x`, `svg:y`, `svg:width`, `svg:height`), order ignored (ADR 0043).",
     ),
+    (
+        "text-boxes",
+        "Text box layout vs libetonyek",
+        "Files where libetonyek prints a text object's layout; per slide every text object's vertical alignment, shrink-to-fit and auto-growing height (`draw:textarea-vertical-align`, `style:shrink-to-fit`, `draw:auto-grow-height`), each where printed, matched to one of ours by frame (ADR 0045).",
+    ),
 ];
 
 /// (report name, title in the README table, unit) for the parity counts.
-pub(crate) const PARITY: [(&str, &str, &str); 9] = [
+pub(crate) const PARITY: [(&str, &str, &str); 10] = [
     ("indents", "Paragraph indents", "files"),
     ("paragraph-spacing", "Paragraph spacing", "files"),
     ("line-height", "Line spacing", "files"),
@@ -61,4 +66,5 @@ pub(crate) const PARITY: [(&str, &str, &str); 9] = [
     ("header-rows", "Table header rows", "files"),
     ("locks", "Locked objects", "files"),
     ("comment-frames", "Comment places", "files"),
+    ("text-boxes", "Text box layout", "files"),
 ];

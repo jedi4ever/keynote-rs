@@ -36,6 +36,8 @@ pub(crate) fn effects(chains: &[&[Message<'_>]]) -> TextEffects {
         capitals: first(chains, |p| code(p, 13)).and_then(Capitals::from_code),
         highlight: first(chains, |p| p.message(26)).and_then(|c| crate::iwa_fill::color(&c)),
         language: first(chains, |p| p.string(9).map(str::to_owned)).filter(|l| l != "__none"),
+        // Where Keynote 6+ stores ligatures is not known (no deck with them off): ADR 0045.
+        ligatures: None,
     }
 }
 

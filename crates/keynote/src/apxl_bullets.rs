@@ -23,9 +23,13 @@ pub(crate) fn bullet_blocks(context: &Context<'_, '_>, bullets: &Element) -> [Te
     [
         TextBlock {
             title: true,
+            layout: context.placeholder_layout("title-placeholder"),
             ..TextBlock::from_styled(title).at(context.placeholder_frame("title-placeholder"))
         },
-        TextBlock::from_styled(body).at(context.placeholder_frame("body-placeholder")),
+        TextBlock {
+            layout: context.placeholder_layout("body-placeholder"),
+            ..TextBlock::from_styled(body).at(context.placeholder_frame("body-placeholder"))
+        },
     ]
 }
 

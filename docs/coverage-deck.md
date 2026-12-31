@@ -260,6 +260,35 @@ Show settings belong to the whole document, so 85, 87, 88 and 89 are small separ
 - **90.** `Document: German (Germany)` : File > Advanced > Language & Region > German,
   Germany, before saving the coverage deck.
 
+## S. Text direction and text box layout (6 slides)
+
+No public deck has right-to-left, vertical, CJK or Devanagari text, ligatures switched
+off in Keynote 6+, hyphenation or text in columns on a slide (ADR 0045). Build each slide
+once in a Keynote 6+ deck; slides 91, 94 and 95 also in Keynote '09 if you still have it.
+
+- **91.** `Right-to-left: natural direction` : one text box with an Arabic line ("مرحبا
+  بالعالم") and one with a Hebrew line ("שלום עולם"), both typed with the alignment left
+  at its default; a third box with "Hello مرحبا" (Latin first).
+- **92.** `Right-to-left: direction set, list and tabs` : a text box set to right-to-left
+  with Format > Text > the paragraph direction button, holding a bulleted list of three
+  Hebrew items, the second indented one level, and one line "א<tab>ב<tab>ג" with tab
+  stops at 2 cm and 5 cm; next to it the same text with the direction set left-to-right.
+- **93.** `Vertical text` : a text box and a rectangle shape, each with three lines of
+  Japanese ("縦書きの文章です") set to vertical text (right-click > Make Text Vertical,
+  where Keynote offers it). Say if Keynote has no such setting.
+- **94.** `Text box: two and three columns` : a text box with two equal columns
+  (Format > Text > Layout > Columns 2, gutter 1 cm) holding enough text to fill one and a
+  half columns; a second box with three columns of unequal width (untick Equal column
+  width).
+- **95.** `Hyphenation and ligatures` : a narrow text box of long English words with
+  hyphenation on, the same with it off (say where the setting is, or that Keynote has
+  none); and a box "office flight affix" in a font with ligatures (Hoefler Text), once
+  with Format > Font > Ligatures > Use None and once with Use All.
+- **96.** `Text box: shrink text to fit vs grow` : two boxes of the same size with more
+  text than fits, one with Shrink text to fit on, one off; a third, auto-growing box
+  (Format > Text > Text > Auto-size text) with the same text; and a body placeholder of a
+  Bullets layout with the same overflowing text.
+
 ## What I do with it
 
 - Run it through the comparison and send you a per-slide score.

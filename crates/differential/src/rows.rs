@@ -12,9 +12,7 @@ use crate::{comment_compare, geometry_compare, master_compare, oracle_geometry, 
 use crate::{table_compare, table_report, text_compare, text_report};
 
 pub(crate) type Named = (String, PathBuf, bool, Option<String>);
-type Compared = Option<(bool, Option<String>, String)>;
-/// A same/different comparison of a deck with its trace.
-type Fact = fn(&keynote::Presentation, &Path) -> Compared;
+use crate::simple_compare::Compared;
 
 #[derive(Default)]
 pub(crate) struct Rows {
@@ -65,7 +63,10 @@ impl Rows {
             "masters" => self.masters.push(row),
             "characters" => self.characters.push(row),
             _ if crate::paragraph_compare::FACTS.contains(&fact)
-                || matches!(fact, "metadata" | "header-rows" | "locks" | "comment-frames") =>
+                || matches!(
+                    fact,
+                    "metadata" | "header-rows" | "locks" | "comment-frames" | "text-boxes"
+                ) =>
             {
                 self.paragraphs.entry(fact).or_default().push(row);
             }
@@ -85,21 +86,7 @@ impl Rows {
         };
         if let Ok(deck) = &mut opened {
             self.compare(&folder, &path, deck);
-            let theirs = crate::oracle_media::oracle_media(&path);
-            let media = theirs.and_then(|t| crate::media_compare::compare_deck(deck, &t));
-            self.named("media", &folder, &path, media);
-            let backgrounds = crate::background_compare::compare_deck(deck, &path);
-            self.named("backgrounds", &folder, &path, backgrounds);
-            let facts: [(&'static str, Fact); 6] = [
-                ("shapes", crate::shape_compare::compare_deck),
-                ("lists", crate::list_compare::compare_deck),
-                ("metadata", crate::metadata_compare::compare_deck),
-                ("header-rows", crate::header_rows_compare::compare_deck),
-                ("locks", crate::lock_compare::compare_deck),
-                ("comment-frames", crate::comment_frame_compare::compare_deck),
-            ];
-            for (fact, compare) in facts {
-                let compared = compare(deck, &path);
+            for (fact, compared) in crate::simple_compare::compare_all(deck, &path) {
                 self.named(fact, &folder, &path, compared);
             }
         }
