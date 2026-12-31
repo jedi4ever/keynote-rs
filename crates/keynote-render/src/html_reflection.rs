@@ -10,6 +10,12 @@ use keynote::Reflection;
 /// object is not known (one size in the corpus): inferred, coverage-deck slide 54.
 pub(crate) const FADE_SHARE: f64 = 0.37;
 
+/// The longest fade, in points. Keynote's thumbnails of ten larger reflected pictures (own
+/// and downloaded decks, counts only: heights 100 to 750 pt) show the reflection gone 70 to
+/// 170 pt below the picture whatever its height, so the share above holds for small objects
+/// only. A cap fitted to few samples: inferred, coverage-deck slide 54.
+pub(crate) const FADE_MAX: f64 = 110.0;
+
 /// `;-webkit-box-reflect:...` for an element `box_height` px tall whose object (`object_height`
 /// px) ends `gap` px above the element's bottom edge, else nothing.
 pub(crate) fn reflection_css(
@@ -22,10 +28,10 @@ pub(crate) fn reflection_css(
         return String::new();
     };
     // The mask is laid over the unmirrored box: `opacity` at the object's bottom edge,
-    // clear `FADE_SHARE` of its height above it (after mirroring: below the object).
+    // clear `FADE_SHARE` of its height (at most `FADE_MAX`) above it (after mirroring: below).
     let share = |px: f64| (100.0 * px / box_height).clamp(0.0, 100.0);
     let full = share(box_height - gap);
-    let clear = share(box_height - gap - FADE_SHARE * object_height);
+    let clear = share(box_height - gap - (FADE_SHARE * object_height).min(FADE_MAX));
     format!(
         ";-webkit-box-reflect:below {:.2}px linear-gradient(transparent {clear:.1}%, \
 rgba(0,0,0,{:.3}) {full:.1}%)",
@@ -50,6 +56,18 @@ mod tests {
         // Object bottom at 104 of 108 px (96.3 %); clear 37 px above it (62.0 %).
         assert!(
             css.ends_with("(transparent 62.0%, rgba(0,0,0,0.500) 96.3%)"),
+            "{css}"
+        );
+    }
+
+    /// Keynote's thumbnails of large pictures (own and downloaded decks, 10 pictures of 100
+    /// to 750 pt): the reflection is gone 70 to 170 pt below the picture, never 0.37 of a
+    /// 700 pt height.
+    #[test]
+    fn a_tall_object_fades_within_the_longest_measured_reach() {
+        let css = reflection_css(Some(&Reflection { opacity: 0.5 }), 0.0, 715.0, 715.0);
+        assert!(
+            css.ends_with("(transparent 84.6%, rgba(0,0,0,0.500) 100.0%)"),
             "{css}"
         );
     }
