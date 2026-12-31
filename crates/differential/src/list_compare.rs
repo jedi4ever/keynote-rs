@@ -96,8 +96,12 @@ fn theirs(path: &Path) -> Option<Vec<String>> {
     Some(out)
 }
 
-/// `(same, example)`; `None` when neither side has list items or there is no trace.
+/// `(same, example)`; `None` when neither side has list items or there is no trace, and for
+/// Keynote 1, whose bullets libetonyek prints as plain paragraphs (ADR 0030).
 pub(crate) fn compare_deck(deck: &Presentation, path: &Path) -> Option<(bool, Option<String>)> {
+    if deck.generation() == keynote::Generation::Apxl1 {
+        return None;
+    }
     let theirs = theirs(path)?;
     let ours = ours(deck);
     if theirs.is_empty() && ours.is_empty() {

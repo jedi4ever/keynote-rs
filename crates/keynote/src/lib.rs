@@ -10,6 +10,12 @@
 #![warn(missing_docs)]
 
 mod animation;
+mod apxl1_objects;
+mod apxl1_outline;
+mod apxl1_props;
+mod apxl1_slide;
+mod apxl1_table;
+mod apxl1_text;
 mod apxl_animation;
 mod apxl_assets;
 mod apxl_background;

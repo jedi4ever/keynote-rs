@@ -51,7 +51,7 @@
 | Styles outside any stylesheet (inline in a text storage) resolve parents in the storage's `sf:stylesheet-ref` | corpus: dir 3 `text-box.key` `SFWPParagraphStyle-294` |
 | Properties live in `sf:property-map/NAME/value`: `fontName` (`sf:string`), `fontSize`, `bold`, `italic`, `alignment` (0 left, 1 right, 2 centre, 3 justified, 4 natural) (`sf:number`), `fontColor` (`sf:color` r g b a, or w a) | corpus: dir 2-5 `text-format.key` |
 | An empty property element (`<sf:bold/>`, `<sf:fontColor/>`) stops inheritance: the value is unset, not the parent's | corpus: dir 4 `text-format2.key` slide 3, dir 4 `styles.key` (libetonyek prints no bold / no colour) |
-| Reading styles this way matches libetonyek's spans and alignment for 160 of 162 Keynote 2-5 decks; Keynote 1 (`text-attributes`, master bullet styles) is not read yet | `reports/styles.md` |
+| Reading styles this way matches libetonyek's spans and alignment for 160 of 162 Keynote 2-5 decks; Keynote 1 `content` attributes and master bullet styles: see [apxl1.md](apxl1.md) (2 of 2 decks) | `reports/styles.md` |
 
 ## Media
 
