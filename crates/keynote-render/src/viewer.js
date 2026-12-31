@@ -203,7 +203,9 @@
       const text = frame.querySelector('.slide-notes')?.innerHTML || '';
       notes.innerHTML = text || '<p class="empty">No speaker notes.</p>';
     }
-    if (frames.length) history.replaceState(null, '', '#' + (current + 1));
+    /* No address to keep the slide number in when the page has none of its own (the web
+       player shows it in a frame without a URL): replaceState throws there. */
+    if (frames.length) try { history.replaceState(null, '', '#' + (current + 1)); } catch { /* stay */ }
     playback();
   };
 

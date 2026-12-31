@@ -58,6 +58,29 @@ fn keys_move_the_current_slide() {
     });
 }
 
+/// The web player shows the page in a frame without an address of its own, where the slide
+/// number cannot be kept in the URL (`replaceState` throws): the keys still move the slides.
+#[test]
+fn keys_move_the_slides_where_the_address_cannot_change() {
+    browser_test("noaddress", |client, url| async move {
+        open(&client, &url, "/deck/five.key").await;
+        eval(
+            &client,
+            "(history.replaceState = () => { throw new DOMException('no address', 'SecurityError'); }, true)",
+        )
+        .await;
+        press(&client, Key::Right).await;
+        press(&client, Key::Right).await;
+        wait_for(
+            &client,
+            "document.querySelector('.counter').textContent === '3 / 5'",
+        )
+        .await;
+        assert_eq!(current(&client).await, 3);
+        wait_for(&client, "document.querySelector('.deck').scrollTop > 0").await;
+    });
+}
+
 #[test]
 fn slides_fit_the_window_with_and_without_notes() {
     browser_test("fit", |client, url| async move {
