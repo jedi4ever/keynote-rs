@@ -104,7 +104,12 @@ pub(crate) fn styled_paragraphs<'a>(owner: &'a Element, styles: Option<&Styles<'
             link: None,
         };
         walker.walk(p, None);
-        walker.finish();
+        // A break that ends the `sf:p` ends its paragraph; no empty one follows (libetonyek
+        // prints none: dir 5 `table-text.key`, `styles2.key`).
+        let broke = !walker.out.is_empty() && walker.current.text().trim().is_empty();
+        if !broke {
+            walker.finish();
+        }
         out.extend(walker.out);
     }
     out

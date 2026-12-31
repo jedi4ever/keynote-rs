@@ -1,8 +1,9 @@
 //! Tables of Keynote 4-5 (`sf:tabular-info`) and 2-3 (`sf:table-info`) XML.
 //! Facts: `docs/format/apxl-tables.md`.
 
-use crate::apxl_cell_value::{cell_value, span};
+use crate::apxl_cell_value::{cell_value, rich_storage, span};
 use crate::apxl_drawables::Context;
+use crate::apxl_styled_text::styled_paragraphs;
 use crate::table::TableGrid;
 use crate::xml_tree::Element;
 use crate::{apxl_obsolete_table, Cell, CellValue, KeynoteError, Table};
@@ -18,7 +19,7 @@ pub(crate) fn read_table(
 ) -> Result<Option<Table>, KeynoteError> {
     let limits = context.limits;
     if element.name == "table-info" {
-        return apxl_obsolete_table::read_table(element, limits);
+        return apxl_obsolete_table::read_table(element, context.styles, limits);
     }
     let Some(grid) = element
         .child("tabular-model")
@@ -45,11 +46,20 @@ pub(crate) fn read_table(
             return Ok(None);
         };
         let (row_span, column_span) = (span(element, "row-span"), span(element, "col-span"));
-        let cell = Cell::spanning(cell_value(element), row_span, column_span);
+        let mut cell = Cell::spanning(cell_value(element), row_span, column_span);
+        if matches!(cell.value, CellValue::Text(_)) {
+            cell.paragraphs = rich_storage(element)
+                .map(|s| crate::TextBlock::from_styled(styled_paragraphs(s, Some(context.styles))).styled)
+                .unwrap_or_default();
+        }
         if table.place(row, column, cell).is_none() {
             return Ok(None);
         }
-        if let Some(style) = element.attribute("s") {
+        // Keynote 5 names a cell's own style in `sf:s`, Keynote 4 in a `cell-style-ref` child.
+        let own = element
+            .attribute("s")
+            .or_else(|| element.child("cell-style-ref").and_then(|r| r.attribute("IDREF")));
+        if let Some(style) = own {
             styled.push((row, column, style));
         }
     }

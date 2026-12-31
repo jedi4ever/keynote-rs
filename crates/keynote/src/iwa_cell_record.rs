@@ -30,14 +30,18 @@ const DECIMAL: u32 = 0x1;
 const DOUBLE: u32 = 0x2;
 const SECONDS: u32 = 0x4;
 const STRING_ID: u32 = 0x8;
+const RICH_ID: u32 = 0x10;
 const CELL_STYLE_ID: u32 = 0x20;
 const HEADER: usize = 12;
 
-/// A decoded record: the value, or the string-table key a text cell refers to.
+/// A decoded record: the value, or the key a text cell refers to.
 #[derive(Debug, PartialEq)]
 pub(crate) enum Record {
     Value(CellValue),
+    /// A key into the string table.
     Text(u32),
+    /// A key into the rich text table (data store field 17).
+    RichText(u32),
 }
 
 /// The header flags of a well-formed version-5 record whose flagged fields are all present.
@@ -95,7 +99,7 @@ pub(crate) fn v4_cell_style_key(record: &[u8]) -> Option<u32> {
 }
 
 /// Decodes one record; `None` for a malformed record (short, unknown flag bits, other
-/// storage version). Formula placeholders, errors and rich text are [`CellValue::Unread`].
+/// storage version). Formula placeholders and errors are [`CellValue::Unread`].
 pub(crate) fn decode(record: &[u8]) -> Option<Record> {
     let flags = checked_flags(record)?;
     let header = &record[..HEADER];
@@ -109,7 +113,8 @@ pub(crate) fn decode(record: &[u8]) -> Option<Record> {
         5 => Record::Value(CellValue::Date(double(field(SECONDS)?)?)),
         6 => Record::Value(CellValue::Bool(double(field(DOUBLE)?)? > 0.0)),
         7 => Record::Value(CellValue::Duration(double(field(DOUBLE)?)?)),
-        4 | 8 | 9 => Record::Value(CellValue::Unread),
+        9 => Record::RichText(u32::from_le_bytes(field(RICH_ID)?.try_into().ok()?)),
+        4 | 8 => Record::Value(CellValue::Unread),
         _ => return None,
     };
     Some(value)
@@ -155,6 +160,10 @@ mod tests {
         assert_eq!(decode(&number), Some(Record::Value(CellValue::Number(12.5))));
         let truth = record(6, 0x2, &1.0f64.to_le_bytes());
         assert_eq!(decode(&truth), Some(Record::Value(CellValue::Bool(true))));
+        // a Keynote 13 deck's rich text cell (type 9, flag 0x10 = rich id 1)
+        let rich = record(9, 0x10, &[1, 0, 0, 0]);
+        assert_eq!(decode(&rich), Some(Record::RichText(1)));
+        assert_eq!(decode(&record(9, 0, &[])), None, "rich text without its id");
         // corpus: dir 9 table-borders-colors.key, an empty cell with cell style key 2
         let styled = record(0, 0x20, &[2, 0, 0, 0]);
         assert_eq!(cell_style_key(&styled), Some(2));

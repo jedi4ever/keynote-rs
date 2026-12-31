@@ -31,3 +31,4 @@
 | 0028 | [PDF pictures are rasterised for browsers](0028-pdf-pictures-rasterised.md) | accepted; wasm gate superseded by 0029 |
 | 0029 | [The web player rasterises PDF pictures too](0029-pdf-pictures-in-the-web-player.md) | accepted |
 | 0030 | [Keynote 1 read into the shared model; compared where libetonyek prints the fact](0030-keynote-1-reader.md) | accepted |
+| 0031 | [Rich text in table cells](0031-rich-text-cells.md) | accepted |

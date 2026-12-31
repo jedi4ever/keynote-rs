@@ -8,6 +8,7 @@ use iwork_core::{Limits, ObjectStore};
 
 use crate::iwa_cell_record::{cell_style_key, decode, v4_cell_style_key, Record};
 use crate::iwa_media::DataMap;
+use crate::iwa_rich_text::RichTexts;
 use crate::table::TableGrid;
 use crate::{Cell, CellValue, KeynoteError, Table};
 
@@ -53,6 +54,7 @@ pub(crate) fn read_table(
     };
     let mut styled = Vec::new();
     let strings = string_table(store, reference(&data, 4));
+    let rich = RichTexts::new(store, reference(&data, 17));
     let tiles = data
         .message(3)
         .into_iter()
@@ -72,7 +74,8 @@ pub(crate) fn read_table(
             let Some(row) = row else {
                 return Ok(None);
             };
-            if place_row(&mut grid, row, &row_info, &strings, &mut styled).is_none() {
+            let texts = (&strings, &rich);
+            if place_row(&mut grid, row, &row_info, texts, &mut styled).is_none() {
                 return Ok(None);
             }
         }
@@ -120,12 +123,13 @@ fn row_records<'b>(buffer: &'b [u8], offsets: &[u8], scale: usize) -> Vec<(usize
 
 /// One `TileRowInfo` (cell style keys go to `styled`): records in field 6, offsets in field
 /// 7, times 4 when field 8 (wide offsets) is set. Rows without field 6 (pre-BNC storage
-/// only, fields 3 / 4) are left unread but give their cell style keys.
+/// only, fields 3 / 4) are left unread but give their cell style keys. `texts` are the
+/// string and rich text tables.
 fn place_row(
     grid: &mut TableGrid,
     row: usize,
     info: &Message<'_>,
-    strings: &HashMap<u64, String>,
+    (strings, rich): (&HashMap<u64, String>, &RichTexts<'_>),
     styled: &mut Vec<(usize, usize, u32)>,
 ) -> Option<()> {
     let (Some(buffer), Some(offsets)) = (info.bytes(6), info.bytes(7)) else {
@@ -141,16 +145,19 @@ fn place_row(
         if let Some(key) = cell_style_key(record) {
             styled.push((row, column, key));
         }
-        let value = match decode(record) {
-            Some(Record::Value(value)) => value,
-            Some(Record::Text(key)) => strings
-                .get(&u64::from(key))
-                .cloned()
-                .map_or(CellValue::Unread, CellValue::Text),
-            None => CellValue::Unread,
+        let cell = match decode(record) {
+            Some(Record::Value(value)) => Cell::new(value),
+            Some(Record::Text(key)) => Cell::new(
+                strings
+                    .get(&u64::from(key))
+                    .cloned()
+                    .map_or(CellValue::Unread, CellValue::Text),
+            ),
+            Some(Record::RichText(key)) => rich.cell(key).unwrap_or_else(|| Cell::new(CellValue::Unread)),
+            None => Cell::new(CellValue::Unread),
         };
-        if value != CellValue::Empty {
-            grid.place(row, column, Cell::spanning(value, 1, 1))?;
+        if cell.value != CellValue::Empty {
+            grid.place(row, column, cell)?;
         }
     }
     Some(())

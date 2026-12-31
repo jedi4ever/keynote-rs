@@ -33,6 +33,24 @@ fn styles(store: &ObjectStore, id: Option<u64>) -> Vec<Message<'_>> {
     out
 }
 
+/// Vertical alignment and padding of a table cell from cell style properties (6004 field
+/// 11, nearest first): 8 vertical alignment (0 top, 1 middle, 2 bottom), 9 padding
+/// `{1..4}` in points (left, top, right, bottom like text box insets: inferred, the corpus
+/// pads all sides alike).
+pub(crate) fn cell_layout(props: &[Message<'_>]) -> (Option<VerticalAlign>, Option<[f64; 4]>) {
+    let vertical = props.iter().find_map(|p| p.varint(8)).map(|v| match v {
+        1 => VerticalAlign::Middle,
+        2 => VerticalAlign::Bottom,
+        _ => VerticalAlign::Top,
+    });
+    let padding = props.iter().find_map(|p| {
+        let i = p.message(9)?;
+        let side = |f: u32| i.float(f).map_or(0.0, f64::from);
+        Some([side(1), side(2), side(3), side(4)])
+    });
+    (vertical, padding)
+}
+
 /// The layout of the text box whose shape style is `id`; `None` without a shape style.
 pub(crate) fn layout(store: &ObjectStore, id: Option<u64>) -> Option<TextLayout> {
     let chain = styles(store, id);
