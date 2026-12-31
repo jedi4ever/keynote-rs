@@ -1,5 +1,6 @@
 """Printing a page to PDF with headless Chrome and rasterising the pages."""
 
+import os
 import pathlib
 import shutil
 import subprocess
@@ -30,7 +31,10 @@ def print_pdf(page, args, work):
         f"--print-to-pdf={pdf}",
         page.as_uri(),
     ]
-    subprocess.run(chrome, capture_output=True, timeout=300, check=False)
+    # Chrome's own temp folders go inside the profile folder, which is removed below.
+    profile.mkdir(parents=True, exist_ok=True)
+    env = {**os.environ, "TMPDIR": str(profile)}
+    subprocess.run(chrome, capture_output=True, timeout=300, check=False, env=env)
     shutil.rmtree(profile, ignore_errors=True)
     if not pdf.exists():
         return None
