@@ -44,6 +44,7 @@ mod html_chart_paint;
 mod html_chart_pie;
 
 mod html_builds;
+mod html_directions;
 mod html_fill;
 mod html_folder;
 mod html_line_end;

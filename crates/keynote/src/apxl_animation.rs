@@ -1,6 +1,6 @@
 //! Transitions and builds of Keynote 2-5 slides (facts: `docs/format/apxl-animation.md`).
 
-use crate::animation::{self, Build, BuildKind, Delivery, Effect, Transition};
+use crate::animation::{self, Build, BuildKind, Chunk, Delivery, Direction, Effect, Transition};
 use crate::apxl_geometry::Ids;
 use crate::xml_tree::Element;
 use crate::Layer;
@@ -42,6 +42,9 @@ pub(crate) fn transition(slide: &Element, master: Option<&Element>) -> Option<Tr
     transition.delay = value(attributes, "animationDelay");
     transition.automatic = code(attributes, "animationAuto").is_some_and(|v| v != 0);
     transition.direction = code(attributes, "direction");
+    transition.heading = transition
+        .direction
+        .and_then(|c| Direction::of(transition.effect, c));
     Some(transition)
 }
 
@@ -60,19 +63,28 @@ pub(crate) fn builds(slide: &Element, ids: &Ids<'_>, drawn: &Drawn<'_>) -> Vec<B
     if chunks.is_empty() {
         return events.iter().filter_map(|b| read(b, None, drawn)).collect();
     }
+    let parents: Vec<Option<&str>> = chunks
+        .iter()
+        .map(|c| c.child("parent-build-ref").and_then(|r| r.attribute("IDREF")))
+        .collect();
+    let positions = animation::chunk_positions(&parents);
     chunks
         .iter()
-        .filter_map(|chunk| {
-            let parent = chunk.child("parent-build-ref")?.attribute("IDREF")?;
+        .zip(parents.iter().zip(positions))
+        .filter_map(|(chunk, (parent, position))| {
+            let parent = (*parent)?;
             let build = events.iter().find(|b| b.attribute("ID") == Some(parent))?;
-            read(build, Some(chunk), drawn)
+            read(build, Some((chunk, position)), drawn)
         })
         .collect()
 }
 
 /// One `key:build`: `info-ref` names the object, `style` holds the effect (`key:type`) and
-/// its properties; a chunk's own `duration` / `delay` (when not -1) take precedence.
-fn read(build: &Element, chunk: Option<&Element>, drawn: &Drawn<'_>) -> Option<Build> {
+/// its properties; a chunk's own `duration` / `delay` (when not -1) take precedence. A
+/// chunk after the first of its build that defers to it takes the interchunk timing.
+fn read(build: &Element, chunk: Option<(&Element, Chunk)>, drawn: &Drawn<'_>) -> Option<Build> {
+    let position = chunk.map(|(_, p)| p);
+    let chunk = chunk.map(|(c, _)| c);
     let target = build.child("info-ref")?.attribute("IDREF")?;
     let targets = drawn.iter().find(|(names, _)| names.contains(&target))?.1.clone();
     if targets.is_empty() {
@@ -85,9 +97,17 @@ fn read(build: &Element, chunk: Option<&Element>, drawn: &Drawn<'_>) -> Option<B
         2 => BuildKind::Out,
         _ => return None,
     };
+    let interchunk_auto = code(style, "animationInterchunkAuto").is_some_and(|v| v != 0);
+    let interchunk_delay = value(style, "animationInterchunkDelay").unwrap_or(0.0);
+    let later = position.is_some_and(|p| p.index > 0)
+        && chunk.and_then(|c| c.attribute("auto-defers-to-parent")) != Some("false");
     let automatic = code(style, "animationAuto").is_some_and(|v| v != 0);
     let after = code(style, "animationTimingReferent").is_none_or(|v| v != 0);
-    let trigger = animation::trigger(automatic, after);
+    let trigger = if later {
+        animation::trigger(interchunk_auto, true)
+    } else {
+        animation::trigger(automatic, after)
+    };
     let own = |name: &str| {
         chunk
             .and_then(|c| c.attribute(name)?.parse::<f64>().ok())
@@ -100,20 +120,26 @@ fn read(build: &Element, chunk: Option<&Element>, drawn: &Drawn<'_>) -> Option<B
         animation::Trigger::OnClick => "animationDelay",
     };
     let delay = own("delay")
+        .or_else(|| later.then_some(interchunk_delay))
         .or_else(|| value(style, delay_property))
         .or_else(|| value(style, "animationDelay"))
         .unwrap_or(0.0);
+    let effect = Effect::of(&effect_name);
+    let direction = code(style, "direction");
     Some(Build {
         targets,
         kind,
-        effect: Effect::of(&effect_name),
+        heading: direction.and_then(|c| Direction::of(effect, c)),
+        direction,
+        effect,
         effect_name,
-        delivery: match build.attribute("chunking") {
-            Some("0") | None => Delivery::AllAtOnce,
-            Some(other) => Delivery::Other(other.to_owned()),
-        },
+        delivery: build
+            .attribute("chunking")
+            .map_or(Delivery::AllAtOnce, Delivery::from_chunking),
         duration: own("duration").or_else(|| attribute("duration")),
         delay,
         trigger,
+        chunk: position,
+        interchunk: (position.is_none() && interchunk_auto).then_some(interchunk_delay),
     })
 }

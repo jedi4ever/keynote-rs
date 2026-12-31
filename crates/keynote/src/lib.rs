@@ -10,6 +10,8 @@
 #![warn(missing_docs)]
 
 mod animation;
+mod animation_direction;
+mod animation_effect;
 mod apxl_animation;
 mod apxl_assets;
 mod apxl_background;
@@ -86,7 +88,7 @@ mod table_tsv;
 mod text_style;
 mod xml_tree;
 
-pub use animation::{Build, BuildKind, Delivery, Effect, Transition, Trigger};
+pub use animation::{Build, BuildKind, Chunk, Delivery, Direction, Effect, Transition, Trigger};
 pub use calendar::calendar;
 pub use chart::{Chart, ChartKind, ChartSeries, ChartStyle, ValueAxis};
 pub use error::KeynoteError;

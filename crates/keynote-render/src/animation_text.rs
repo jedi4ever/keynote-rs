@@ -2,14 +2,18 @@
 
 use std::fmt::Write;
 
-use keynote::{Build, BuildKind, Layer, Slide, Transition, Trigger};
+use keynote::{Build, BuildKind, Delivery, Layer, Slide, Transition, Trigger};
 
 use crate::escape::escape;
 use crate::html_builds::family_label;
+use crate::html_directions::direction_label;
 
 /// `Push (apple:push), 1.5 s`.
 fn transition_text(t: &Transition) -> String {
     let mut text = format!("{} ({})", family_label(t.effect), t.kind);
+    if let Some(direction) = t.heading {
+        let _ = write!(text, ", {}", direction_label(direction));
+    }
     if let Some(d) = t.duration {
         let _ = write!(text, ", {d} s");
     }
@@ -48,6 +52,22 @@ fn build_text(b: &Build) -> String {
         b.effect_name,
         objects.join(" + ")
     );
+    if let Some(direction) = b.heading {
+        let _ = write!(text, ", {}", direction_label(direction));
+    }
+    let delivery = match &b.delivery {
+        Delivery::ByParagraph => Some("by paragraph"),
+        Delivery::ByBullet => Some("by bullet"),
+        Delivery::ByBulletGroup => Some("by bullet group"),
+        Delivery::ByHighlightedBullet => Some("by highlighted bullet"),
+        Delivery::AllAtOnce | Delivery::Other(_) => None,
+    };
+    if let Some(delivery) = delivery {
+        let _ = write!(text, ", {delivery}");
+        if let Some(chunk) = b.chunk.filter(|c| c.count > 1) {
+            let _ = write!(text, " (step {} of {})", chunk.index + 1, chunk.count);
+        }
+    }
     if b.delay > 0.0 {
         let _ = write!(text, " after {} s", b.delay);
     }

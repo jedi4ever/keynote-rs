@@ -4,7 +4,7 @@
 use iwork_core::protobuf::{Message, WireValue};
 use iwork_core::ObjectStore;
 
-use crate::animation::{self, Build, BuildKind, Delivery, Effect, Transition};
+use crate::animation::{self, Build, BuildKind, Chunk, Delivery, Effect, Transition};
 use crate::iwa_slide_parts::{reference, references};
 use crate::Layer;
 
@@ -49,21 +49,29 @@ pub(crate) fn builds(
     order: &[Layer],
     drawn: &[(u64, std::ops::Range<usize>)],
 ) -> Vec<Build> {
-    references(slide, SLIDE_BUILD_CHUNKS_FIELD)
+    let chunks: Vec<(Message<'_>, Option<u64>)> = references(slide, SLIDE_BUILD_CHUNKS_FIELD)
         .into_iter()
-        .filter_map(|id| {
-            let chunk = payload(store, id, BUILD_CHUNK_TYPE)?;
-            read(store, &chunk, order, drawn)
+        .filter_map(|id| payload(store, id, BUILD_CHUNK_TYPE))
+        .map(|chunk| {
+            let build = reference(&chunk, 1);
+            (chunk, build)
         })
+        .collect();
+    let owners: Vec<Option<u64>> = chunks.iter().map(|(_, build)| *build).collect();
+    chunks
+        .iter()
+        .zip(animation::chunk_positions(&owners))
+        .filter_map(|((chunk, _), position)| read(store, chunk, position, order, drawn))
         .collect()
 }
 
 /// Chunk: 1 build, 3 delay, 4 duration, 5 automatic, 6 referent (1 after, 0 with). Build:
 /// 1 drawable, 2 delivery name, 4 -> 18 `{1: In / Out / Action, 2: effect, 3: duration,
-/// 5: delay}`.
+/// 5: delay}`. `position` is the chunk's place among its build's chunks.
 fn read(
     store: &ObjectStore,
     chunk: &Message<'_>,
+    position: Chunk,
     order: &[Layer],
     drawn: &[(u64, std::ops::Range<usize>)],
 ) -> Option<Build> {
@@ -92,5 +100,9 @@ fn read(
         duration: double(chunk, 4).or_else(|| double(&style, 3)),
         delay: double(chunk, 3).or_else(|| double(&style, 5)).unwrap_or(0.0),
         trigger,
+        direction: None,
+        heading: None,
+        chunk: Some(position),
+        interchunk: None,
     })
 }

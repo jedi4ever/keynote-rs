@@ -123,12 +123,12 @@ fn effect_names_map_to_families() {
         ("apple:dissolve", Effect::Dissolve),
         ("apple:movein", Effect::MoveIn),
         ("apple:push", Effect::Push),
-        ("apple:wipe-iris", Effect::Wipe),
+        ("apple:wipe-iris", Effect::Iris),
         ("apple:scale", Effect::Scale),
         ("apple:movie-start", Effect::MediaStart),
         ("apple:web-video-start", Effect::MediaStart),
         ("apple:action-pulse", Effect::Emphasis),
-        ("apple:3D-cube", Effect::Other),
+        ("apple:3D-cube", Effect::Cube),
     ];
     for (name, family) in cases {
         assert_eq!(Effect::of(name), family, "{name}");
