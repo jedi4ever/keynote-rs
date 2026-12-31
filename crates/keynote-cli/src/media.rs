@@ -81,10 +81,10 @@ pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
 }
 
 /// The file name (the entry's last part, made safe) and bytes to write; with `png`, a TIFF
-/// that converts is written as PNG.
+/// or PDF that converts is written as PNG (a PDF as its first page, ADR 0028).
 fn converted(entry: &str, bytes: Vec<u8>, png: bool) -> (String, Vec<u8>) {
     let name = keynote_render::safe_name(entry.rsplit('/').next().unwrap_or(entry));
-    if !png || mime_type(entry) != "image/tiff" {
+    if !png || !matches!(mime_type(entry), "image/tiff" | "application/pdf") {
         return (name, bytes);
     }
     let bytes = keynote_render::browser_bytes(entry, bytes);

@@ -16,8 +16,11 @@ API: [javascript.md](javascript.md).
   Keynote's thumbnails, `D` Keynote's thumbnail over the slide as a difference (again: a 50%
   onion skin, again: off), `H` skipped slides, `I` info pane, `N` speaker notes. Pictures zoom on
   click; movies play from the deck.
-- Pictures and movies are `blob:` URLs made from the deck's bytes. *Markdown* downloads the
-  deck as Markdown; *open another deck…* replaces it.
+- Pictures and movies are `blob:` URLs made from the deck's bytes (TIFF as PNG). *Markdown*
+  downloads the deck as Markdown; *open another deck…* replaces it.
+- PDF pictures (vector art in Keynote 2-4 decks) stay missing here: `kn` rasterises them,
+  but the rasteriser would make the module four times bigger
+  ([ADR 0028](adrs/0028-pdf-pictures-rasterised.md)).
 - Parameters: `?src=` (an `https://` deck to fetch), `?slide=N` (first slide shown),
   `?embed=1` (minimal chrome): see [embedding.md](embedding.md).
 

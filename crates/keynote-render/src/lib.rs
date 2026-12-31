@@ -28,6 +28,8 @@ mod chart_svg;
 
 mod animation_text;
 mod browser_image;
+#[cfg(not(target_arch = "wasm32"))]
+mod browser_pdf;
 mod entries;
 mod escape;
 mod export;

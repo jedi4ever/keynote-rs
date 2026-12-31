@@ -71,13 +71,13 @@ as stored. Pictures of masters, fills and movie posters are not included.",
         ("--slides LIST", "Only these slides, e.g. `1-3,7` (default: all)"),
         (
             "--png",
-            "With `-o`: write TIFF pictures (pasted screenshots) as PNG, which\nbrowsers can show (default: off, files as stored)",
+            "With `-o`: write TIFF pictures (pasted screenshots) and PDF pictures\n(vector art, first page) as PNG, which browsers can show (default:\noff, files as stored)",
         ),
     ],
     output: "A tab-separated list on standard output, or files in DIR and a one-line summary.",
     examples: &[
         ("kn media talk.key", "What pictures and movies the slides hold"),
         ("kn media -o talk-media talk.key", "Extract them all"),
-        ("kn media -o shots --slides 3-5 --png talk.key", "Pictures of slides 3 to 5, TIFFs as PNG"),
+        ("kn media -o shots --slides 3-5 --png talk.key", "Pictures of slides 3 to 5, TIFFs and PDFs as PNG"),
     ],
 };

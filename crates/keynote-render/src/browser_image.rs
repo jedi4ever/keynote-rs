@@ -1,6 +1,8 @@
 //! Pictures a browser cannot show: TIFF (Keynote stores pasted screenshots as TIFF) is
-//! re-encoded as PNG. Everything else, and any TIFF we cannot decode, passes through as is.
-//! The colour profile is not carried over.
+//! re-encoded as PNG, a PDF's first page is rasterised to PNG (`browser_pdf`, ADR 0028;
+//! native builds only, not the wasm player).
+//! Everything else, and any TIFF or PDF we cannot decode, passes through as is. The colour
+//! profile is not carried over.
 
 use std::io::{Cursor, Write};
 
@@ -12,19 +14,23 @@ const PNG_SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
 /// The largest picture converted, in pixels; bigger ones pass through unchanged.
 const MAX_PIXELS: u64 = 120_000_000;
 
-/// The bytes to hand to a browser for package entry `entry`: a TIFF becomes a PNG.
+/// The bytes to hand to a browser for package entry `entry`: a TIFF or PDF becomes a PNG.
 #[must_use]
 pub fn browser_bytes(entry: &str, bytes: Vec<u8>) -> Vec<u8> {
     let extension = entry.rsplit('.').next().unwrap_or_default();
     let is_tiff = extension.eq_ignore_ascii_case("tif") || extension.eq_ignore_ascii_case("tiff");
-    match is_tiff.then(|| tiff_to_png(&bytes)).flatten() {
-        Some(png) => png,
-        None => bytes,
-    }
+    let converted = if is_tiff {
+        tiff_to_png(&bytes)
+    } else if extension.eq_ignore_ascii_case("pdf") {
+        pdf_to_png(&bytes)
+    } else {
+        None
+    };
+    converted.unwrap_or(bytes)
 }
 
 /// The MIME type of `bytes` stored as `entry`: PNG when the bytes are a PNG (a converted
-/// TIFF), else by the entry's extension.
+/// TIFF or PDF), else by the entry's extension.
 #[must_use]
 pub fn browser_mime(entry: &str, bytes: &[u8]) -> &'static str {
     if bytes.starts_with(PNG_SIGNATURE) {
@@ -32,6 +38,18 @@ pub fn browser_mime(entry: &str, bytes: &[u8]) -> &'static str {
     } else {
         keynote::mime_type(entry)
     }
+}
+
+/// A PDF's first page as PNG (native builds). The web player's wasm module leaves PDFs as
+/// stored: the rasteriser would quadruple its size (ADR 0028).
+#[cfg(not(target_arch = "wasm32"))]
+fn pdf_to_png(bytes: &[u8]) -> Option<Vec<u8>> {
+    crate::browser_pdf::pdf_to_png(bytes)
+}
+
+#[cfg(target_arch = "wasm32")]
+fn pdf_to_png(_bytes: &[u8]) -> Option<Vec<u8>> {
+    None
 }
 
 /// Decodes a TIFF and encodes it as an 8-bit PNG; `None` for layouts we do not handle.
