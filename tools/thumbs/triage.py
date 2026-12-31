@@ -18,6 +18,8 @@ import subprocess
 import sys
 import tempfile
 
+import triage_lists
+
 # KN_TRIAGE=blurred ranks by the blurred score (edge noise cancelled): close <= 1, bad > 2.
 BLURRED = os.environ.get("KN_TRIAGE") == "blurred"
 KEY = "blurred" if BLURRED else "slides"
@@ -97,6 +99,7 @@ def features(section):
     if EMOJI.search(text):
         found.add("emoji")
     found |= text_features(section, text)
+    found |= triage_lists.list_features(section)
     for family in set(re.findall(r"font-family:'?([^,;'\"]+)", section)):
         if not family.startswith("Helvetica"):
             found.add("other font")
@@ -135,7 +138,7 @@ def main(kn, report, work, only=None):
             total[b] += 1
             bad += b == 2
             hidden = {"hidden slide"} if "frame skipped" in match.group(0)[:60] else set()
-            found = features(match.group(0)) | hidden
+            found = triage_lists.generation_features(kn, deck, features(match.group(0)) | hidden)
             if b == 2 and only in found:
                 print(f"{label} slide {match.group(1)} {score:.1f}: {', '.join(sorted(found - {only}))}")
             for name in found:

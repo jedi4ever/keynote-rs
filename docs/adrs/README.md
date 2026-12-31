@@ -45,3 +45,4 @@
 | 0043 | [Comments: place, time, colour and what they are on](0043-comments.md) | accepted |
 | 0044 | [Show settings, slide groups, password-protected decks](0044-show-settings-groups-passwords.md) | accepted |
 | 0045 | [Text direction, text box layout in Keynote 2-5, columns, ligatures, script fonts](0045-text-direction-and-text-box-layout.md) | accepted |
+| 0047 | [List labels: pictures, colours, indents and spacing as Keynote shows them](0047-list-labels-as-keynote-shows-them.md) | accepted |

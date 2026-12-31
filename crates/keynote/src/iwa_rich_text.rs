@@ -47,7 +47,9 @@ impl<'s> RichTexts<'s> {
     pub(crate) fn cell(&self, key: u32) -> Option<Cell> {
         let storage = payload(self.store, *self.storages.get(&u64::from(key))?, STORAGE_TYPE)?;
         let text = storage.string(3)?;
-        let styled = crate::iwa_text_style::styled_paragraphs(self.store, &storage, text);
+        // Picture labels in cells are not resolved (no data map here): they draw a dot.
+        let no_data = crate::iwa_media::DataMap::default();
+        let styled = crate::iwa_text_style::styled_paragraphs(self.store, &no_data, &storage, text);
         let block = TextBlock::from_styled(styled);
         let mut cell = Cell::new(CellValue::Text(block.paragraphs.join("\n")));
         cell.paragraphs = block.styled;

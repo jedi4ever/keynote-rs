@@ -98,8 +98,17 @@ pub struct Paragraph {
     pub parent_label: Option<ListLabel>,
     /// Where the label starts, in points from the text box's inner left edge.
     pub label_indent: Option<f64>,
-    /// Where the text starts, in points from the inner left edge, when stored (Keynote 2-5).
+    /// Keynote 2-5: where the text starts, in points after the label indent, when stored
+    /// (ADR 0047).
     pub text_indent: Option<f64>,
+    /// Label colour: the list style's own label colour, else the paragraph style's text
+    /// colour (not the runs' overrides), when stored (ADR 0047).
+    pub label_color: Option<Color>,
+    /// Label font (PostScript name), when the list style gives the label its own.
+    pub label_font: Option<String>,
+    /// A picture label's picture of Keynote's own theme (`theme/name`), named by the deck
+    /// but not stored in it (ADR 0047).
+    pub label_asset: Option<String>,
     /// Width of the label in ems of the text (Keynote 6+): the text starts this far after
     /// the label indent.
     pub label_width: Option<f64>,

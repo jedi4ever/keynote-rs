@@ -55,7 +55,12 @@ impl DataMap {
 
     /// The theme asset a data reference names when its data is not in the package.
     pub(crate) fn asset(&self, message: &Message<'_>, field: u32) -> Option<String> {
-        self.1.get(&message.message(field)?.varint(1)?).cloned()
+        self.asset_by_id(message.message(field)?.varint(1)?)
+    }
+
+    /// The theme asset data record `id` names when its data is not in the package.
+    pub(crate) fn asset_by_id(&self, id: u64) -> Option<String> {
+        self.1.get(&id).cloned()
     }
 }
 
