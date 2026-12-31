@@ -8,6 +8,7 @@ use iwork_core::protobuf::{Message, WireValue};
 use iwork_core::ObjectStore;
 
 use crate::iwa_media::DataMap;
+use crate::iwa_text_layout::cell_layout;
 use crate::table_style::Region;
 use crate::{Fill, Table};
 
@@ -88,11 +89,8 @@ pub(crate) fn apply(
         table.style.column_widths = sizes(store, columns, table.columns, default_size(17));
     }
     let area_fill = |field: u32| {
-        first_fill(
-            &style_properties(store, reference(model, field), CELL_STYLE_TYPE),
-            1,
-            data,
-        )
+        let props = style_properties(store, reference(model, field), CELL_STYLE_TYPE);
+        (first_fill(&props, 1, data), cell_layout(&props))
     };
     let areas = [
         (Region::Body, area_fill(18)),
@@ -116,7 +114,9 @@ pub(crate) fn apply(
     for row in 0..rows {
         for column in 0..columns {
             let region = table.style.region(row, column, rows);
-            let mut fill = areas.iter().find(|a| a.0 == region).and_then(|a| a.1.clone());
+            let area = areas.iter().find(|a| a.0 == region).map(|a| &a.1);
+            let mut fill = area.and_then(|a| a.0.clone());
+            let mut layout = area.map(|a| a.1).unwrap_or_default();
             // Banded rows: every second body row, starting with the second.
             if region == Region::Body && (row - header_rows) % 2 == 1 && band_fill.is_some() {
                 fill.clone_from(&band_fill);
@@ -125,9 +125,12 @@ pub(crate) fn apply(
                 if props.iter().any(|p| p.message(1).is_some()) {
                     fill = first_fill(props, 1, data);
                 }
+                let own = cell_layout(props);
+                layout = (own.0.or(layout.0), own.1.or(layout.1));
             }
             let cell = &mut table.cells[row * columns + column];
             cell.fill = fill;
+            (cell.vertical, cell.padding) = layout;
             if let Some((_, (style, alignment))) = texts.iter().find(|t| t.0 == region) {
                 cell.text_style.clone_from(style);
                 cell.alignment = *alignment;

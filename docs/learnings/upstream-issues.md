@@ -106,6 +106,20 @@ set, so its maintainers have every file).
 - **Impact**: missing first-level bullets and wrong bullet sizes on every Keynote 2-5 body.
 - **Status**: ready (ADR 0021; the lists gate leaves Keynote 2-5 out).
 
+### 8. Keynote 4-5: banded table rows are not printed
+
+- **Reproduction**: `5/tables.key` slide 6 (banded rows on, banded fill a 30 % grey) and
+  `4/tables.key` slide 6 (the same table): libetonyek prints no `fo:background-color` on
+  any body row. `5/table-borders-colors.key` (banded fill `#dcdfe2`): libetonyek prints
+  `#ffffff` on every body cell without an own style.
+- **Expected**: the second (and fourth, ...) body row filled, as Keynote's thumbnail of
+  `5/tables.key` slide 6 (`thumbs/st5.jpg`, the middle row grey) and the preview of the
+  same table saved by Keynote 6 (`6/table-borders-colors.key`, rows 2 and 4 grey) show.
+- **Proposed fix**: apply `SFTTableBandedCellFillProperty` to every second body row when
+  `SFTTableBandedRowsProperty` is set, unless the cell's own style sets a fill.
+- **Impact**: banded Keynote 4-5 tables come out unstriped.
+- **Status**: ready (`reports/cell-styles.md`: 7 cells).
+
 ## libetonyek: drafts
 
 | Finding | Evidence | Still to check | Status |

@@ -2,7 +2,6 @@ use std::fmt::Write;
 
 use keynote::{CellValue, Table};
 
-use crate::escape::escape;
 use crate::html_fill::fill_css;
 
 /// A table as an absolutely positioned `<table>` (covered cells left out, spanning cells
@@ -48,14 +47,14 @@ pub(crate) fn table_html(table: &Table, url: &dyn Fn(&str) -> String) -> String 
             }
             let fill = cell.fill.as_ref().map(|f| fill_css(f, url)).unwrap_or_default();
             let mut text = crate::html_table_text::text_css(cell);
-            // Numbers, dates and the like stay on one line (clipped), text wraps.
-            if !matches!(cell.value, CellValue::Text(_) | CellValue::Empty) {
+            if crate::html_table_text::one_line(cell) {
                 text.push_str("white-space:nowrap;");
             }
             if !fill.is_empty() || !border.is_empty() || !text.is_empty() {
                 let _ = write!(out, " style=\"{fill}{border}{text}\"");
             }
-            // Text never grows a row past its stored height (td padding is 2px each side).
+            let content = crate::html_table_text::content_html(cell, &value_text(&cell.value));
+            // Text never grows a row past its stored height (inside the cell's padding).
             let span = edges
                 .as_ref()
                 .and_then(|e| e.rows.get(r + cell.row_span as usize).zip(e.rows.get(r)));
@@ -63,13 +62,12 @@ pub(crate) fn table_html(table: &Table, url: &dyn Fn(&str) -> String) -> String 
                 Some((bottom, top)) => {
                     let _ = write!(
                         out,
-                        "><div style=\"max-height:{:.2}px;overflow:hidden\">{}</div></td>",
-                        (bottom - top - 4.0).max(0.0),
-                        escape(&value_text(&cell.value))
+                        "><div style=\"max-height:{:.2}px;overflow:hidden\">{content}</div></td>",
+                        crate::html_table_text::inner_height(cell, bottom - top),
                     );
                 }
                 None => {
-                    let _ = write!(out, ">{}</td>", escape(&value_text(&cell.value)));
+                    let _ = write!(out, ">{content}</td>");
                 }
             }
         }

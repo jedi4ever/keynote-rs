@@ -2,15 +2,20 @@
 
 use iwork_core::Limits;
 
-use crate::apxl_text::body_paragraphs;
+use crate::apxl_styled_text::styled_paragraphs;
+use crate::apxl_styles::Styles;
 use crate::table::TableGrid;
 use crate::xml_tree::Element;
 use crate::{Cell, CellValue, KeynoteError, Table};
 
 /// A table vector is a grid line: axis 1 = vertical (x = along), axis 0 = horizontal.
 /// Column edges are the distinct x positions, row edges the distinct y positions; a cell
-/// spans from the positions of its min side to its max side.
-pub(crate) fn read_table(element: &Element, limits: &Limits) -> Result<Option<Table>, KeynoteError> {
+/// spans from the positions of its min side to its max side. Cell text keeps its runs.
+pub(crate) fn read_table<'a>(
+    element: &'a Element,
+    styles: &Styles<'a>,
+    limits: &Limits,
+) -> Result<Option<Table>, KeynoteError> {
     let mut vectors = Vec::new();
     element.find_all("table-vector", &mut vectors);
     let Some(lines) = vectors.iter().map(|v| line(v)).collect::<Option<Vec<_>>>() else {
@@ -51,13 +56,20 @@ pub(crate) fn read_table(element: &Element, limits: &Limits) -> Result<Option<Ta
         let (Some(column_span), Some(row_span)) = (span(x0, x1), span(y0, y1)) else {
             return Ok(None);
         };
-        let value = stored_value(cell)
-            .or_else(|| cell_text(cell).map(CellValue::Text))
-            .unwrap_or(CellValue::Empty);
-        if table
-            .place(y0, x0, Cell::spanning(value, row_span, column_span))
-            .is_none()
-        {
+        let text = || {
+            let storage = cell.child("tableCellContent")?.child("text-storage")?;
+            let block = crate::TextBlock::from_styled(styled_paragraphs(storage, Some(styles)));
+            (!block.paragraphs.is_empty()).then_some(block)
+        };
+        let (value, paragraphs) = match stored_value(cell) {
+            Some(value) => (value, Vec::new()),
+            None => text().map_or((CellValue::Empty, Vec::new()), |b| {
+                (CellValue::Text(b.paragraphs.join("\n")), b.styled)
+            }),
+        };
+        let mut placed = Cell::spanning(value, row_span, column_span);
+        placed.paragraphs = paragraphs;
+        if table.place(y0, x0, placed).is_none() {
             return Ok(None);
         }
     }
@@ -76,12 +88,6 @@ fn stored_value(cell: &Element) -> Option<CellValue> {
         .child("number")?
         .attribute("number")?;
     number.parse().ok().map(CellValue::Number)
-}
-
-fn cell_text(cell: &Element) -> Option<String> {
-    let storage = cell.child("tableCellContent")?.child("text-storage")?;
-    let text = body_paragraphs(storage).join("\n");
-    (!text.trim().is_empty()).then_some(text)
 }
 
 /// A vector's `(ID, axis, along)`.

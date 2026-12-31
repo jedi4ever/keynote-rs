@@ -37,6 +37,13 @@ pub struct Cell {
     pub text_style: crate::CharStyle,
     /// Paragraph alignment of the cell's style, when read.
     pub alignment: Option<crate::Alignment>,
+    /// Rich text (several runs or paragraphs), in order; empty for a plain value. The
+    /// value then holds the same text, plain.
+    pub paragraphs: Vec<crate::Paragraph>,
+    /// Vertical alignment of the cell's style, when read.
+    pub vertical: Option<crate::VerticalAlign>,
+    /// Space between the cell's edges and its text, in points (left, top, right, bottom).
+    pub padding: Option<[f64; 4]>,
 }
 
 impl Cell {
@@ -56,6 +63,9 @@ impl Cell {
             fill: None,
             text_style: crate::CharStyle::default(),
             alignment: None,
+            paragraphs: Vec::new(),
+            vertical: None,
+            padding: None,
         }
     }
 }

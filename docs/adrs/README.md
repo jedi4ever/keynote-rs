@@ -29,3 +29,4 @@
 | 0026 | [Keynote 2-5 lists compared with libetonyek one level apart](0026-lists-compared-one-level-apart.md) | accepted |
 | 0027 | [thirtyfour replaces fantoccini for the browser tests](0027-thirtyfour-webdriver-client.md) | accepted |
 | 0028 | [PDF pictures are rasterised for browsers](0028-pdf-pictures-rasterised.md) | accepted |
+| 0031 | [Rich text in table cells](0031-rich-text-cells.md) | accepted |

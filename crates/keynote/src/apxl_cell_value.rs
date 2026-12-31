@@ -57,10 +57,17 @@ fn cell_text(element: &Element) -> Option<String> {
     if let Some(text) = holder.attribute("s").or_else(|| holder.attribute("string")) {
         return Some(text.to_owned());
     }
-    let storage = holder
+    Some(body_paragraphs(rich_storage(element)?).join("\n"))
+}
+
+/// The `so` / `cell-storage` (a text body) of a text cell holding rich text.
+pub(crate) fn rich_storage(element: &Element) -> Option<&Element> {
+    let holder = element
         .elements()
-        .find(|c| c.name == "so" || c.name == "cell-storage")?;
-    Some(body_paragraphs(storage).join("\n"))
+        .find(|c| c.name == "ct" || c.name == "cell-text")?;
+    holder
+        .elements()
+        .find(|c| c.name == "so" || c.name == "cell-storage")
 }
 
 /// The stored result of a formula: the child of `r` / `result-cell`, read as the plain cell

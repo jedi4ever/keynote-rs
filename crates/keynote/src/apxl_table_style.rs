@@ -3,12 +3,21 @@
 //! else the table style's area cell style, else banded rows) and grid lines (table style
 //! vector styles, then the grid's explicit gridline runs).
 
+use crate::apxl_cell_layout::{cell_layout, merged as merged_layout};
 use crate::apxl_drawables::Context;
 use crate::apxl_style_props::{alignment, char_style};
 use crate::apxl_styles::{lookup, number};
 use crate::table_style::Region;
 use crate::xml_tree::Element;
 use crate::{Alignment, CharStyle, Fill, Table};
+
+/// The table style property holding each area's cell style.
+const AREAS: [(Region, &str); 4] = [
+    (Region::Body, "SFTDefaultBodyCellStyleProperty"),
+    (Region::HeaderRow, "SFTDefaultHeaderRowCellStyleProperty"),
+    (Region::HeaderColumn, "SFTDefaultHeaderColumnCellStyleProperty"),
+    (Region::Footer, "SFTDefaultFooterRowCellStyleProperty"),
+];
 
 /// The style chain (nearest first) of a style element or `*-ref`.
 pub(crate) fn chain<'a>(context: &Context<'a, '_>, style: &'a Element) -> Vec<&'a Element> {
@@ -85,33 +94,14 @@ pub(crate) fn apply(
         .map(|s| chain(context, s))
         .unwrap_or_default();
     let area = |name: &str| fill(context, &sub_chain(context, &table_style, name), "fill");
-    let areas = [
-        (Region::Body, area("SFTDefaultBodyCellStyleProperty")),
-        (Region::HeaderRow, area("SFTDefaultHeaderRowCellStyleProperty")),
+    let areas = AREAS.map(|(region, name)| (region, area(name)));
+    let texts = AREAS.map(|(region, name)| (region, text(context, name, &table_style)));
+    let layouts = AREAS.map(|(region, name)| {
         (
-            Region::HeaderColumn,
-            area("SFTDefaultHeaderColumnCellStyleProperty"),
-        ),
-        (Region::Footer, area("SFTDefaultFooterRowCellStyleProperty")),
-    ];
-    let texts = [
-        (
-            Region::Body,
-            text(context, "SFTDefaultBodyCellStyleProperty", &table_style),
-        ),
-        (
-            Region::HeaderRow,
-            text(context, "SFTDefaultHeaderRowCellStyleProperty", &table_style),
-        ),
-        (
-            Region::HeaderColumn,
-            text(context, "SFTDefaultHeaderColumnCellStyleProperty", &table_style),
-        ),
-        (
-            Region::Footer,
-            text(context, "SFTDefaultFooterRowCellStyleProperty", &table_style),
-        ),
-    ];
+            region,
+            cell_layout(context, &sub_chain(context, &table_style, name)),
+        )
+    });
     let banded = lookup(&table_style, "SFTTableBandedRowsProperty", number).is_some_and(|n| n != 0.0);
     let band = banded
         .then(|| fill(context, &table_style, "SFTTableBandedCellFillProperty"))
@@ -130,6 +120,9 @@ pub(crate) fn apply(
                 cell.text_style.clone_from(style);
                 cell.alignment = *alignment;
             }
+            if let Some((_, layout)) = layouts.iter().find(|l| l.0 == region) {
+                (cell.vertical, cell.padding) = *layout;
+            }
         }
     }
     for &(row, column, id) in own {
@@ -144,6 +137,8 @@ pub(crate) fn apply(
         let (own_text, own_alignment) = cell_text(context, &style_chain);
         cell.text_style = merged(own_text, &cell.text_style);
         cell.alignment = own_alignment.or(cell.alignment);
+        let own_layout = cell_layout(context, &style_chain);
+        (cell.vertical, cell.padding) = merged_layout(own_layout, (cell.vertical, cell.padding));
     }
     crate::apxl_table_lines::lines(context, &table_style, grid, table);
 }
