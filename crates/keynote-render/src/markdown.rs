@@ -1,4 +1,4 @@
-//! A deck as Markdown: per slide its text, tables, pictures and movies, and notes.
+//! A deck as Markdown: per slide its text, tables, pictures and movies, notes and comments.
 
 use std::fmt::Write;
 
@@ -73,6 +73,28 @@ pub fn deck_markdown(deck: &Presentation, title: &str, url: &dyn Fn(&str) -> Str
             }
             out.push('\n');
         }
+        comments_markdown(&slide.comments, &mut out);
     }
     out
+}
+
+/// Each comment as a quote, its heading (author, time, what it is on) in bold first.
+fn comments_markdown(comments: &[keynote::Comment], out: &mut String) {
+    if comments.is_empty() {
+        return;
+    }
+    out.push_str("Comments:\n\n");
+    for comment in comments {
+        let heading = comment.heading();
+        if heading.is_empty() && comment.paragraphs.is_empty() {
+            continue;
+        }
+        if !heading.is_empty() {
+            let _ = writeln!(out, "> **{heading}:**  ");
+        }
+        for paragraph in &comment.paragraphs {
+            let _ = writeln!(out, "> {}  ", paragraph.trim_end());
+        }
+        out.push('\n');
+    }
 }

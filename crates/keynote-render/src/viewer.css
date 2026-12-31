@@ -161,3 +161,23 @@ body.view-markdown .info-pane, body.view-markdown .notes-pane { display: none; }
 .media button.play:hover { background: rgba(0, 0, 0, .75); }
 .media button.play[hidden] { display: none; }
 body.grid .media button.play { display: none; }
+
+/* Comments (ADR 0043): a numbered pin at the top left of each comment's place, in its
+   colour; hovering the pin outlines the place. C (or the Comments button) hides them;
+   printing never shows them. */
+.comment { display: block; position: absolute; box-sizing: border-box; pointer-events: none; }
+.comment:has(.comment-pin:hover) { outline: calc(var(--sw) / 400) dashed var(--c); }
+.comment-pin {
+  position: absolute; left: 0; top: 0; pointer-events: auto; cursor: help;
+  display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+  width: calc(var(--sw) / 36); height: calc(var(--sw) / 36);
+  font: bold calc(var(--sw) / 64) sans-serif; color: #333;
+  background: var(--c); border: calc(var(--sw) / 640) solid #0006; box-shadow: 0 1px 3px #0008;
+}
+body.no-comments .comment, body.grid .comment { display: none; }
+@media print { .comment { display: none !important; } }
+.info-pane ol.comments { padding-left: 20px; margin: 0; }
+.info-pane ol.comments li { border-left: 4px solid var(--c); padding-left: 6px; word-break: normal; }
+.info-pane .comment-heading { display: block; color: #bbb; font-size: 12px; }
+.info-pane ol.comments p { margin: 2px 0; }
+.info-pane ol.comments p.empty { color: #888; font-style: italic; }

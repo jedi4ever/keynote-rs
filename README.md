@@ -15,7 +15,7 @@ Keynote) without Keynote, LibreOffice or a Mac, as a Rust library and the `kn` c
 | --- | --- |
 | A Keynote 1 deck (`presentation.apxl`) | slides laid out and styled: text, bullets, shapes and lines, pictures, tables, master backgrounds, speaker notes; rendered as HTML |
 | A Keynote 2-5 / iWork '05-'09 deck (`index.apxl`) | text, notes, comments, tables, pictures and movies, shapes, charts (2D and 3D), masters and themes, builds and transitions; rendered as HTML |
-| A Keynote 6+ deck (`Index/*.iwa`) | the same (3D charts excepted), plus connection lines, Display P3 colours, slide numbers, pictures' and shapes' accessibility descriptions (as alt text) and every stored object with decoded protobuf fields |
+| A Keynote 6+ deck (`Index/*.iwa`) | the same (3D charts excepted), plus connection lines, Display P3 colours, slide numbers, comments with author, time and the object they are on, pictures' and shapes' accessibility descriptions (as alt text) and every stored object with decoded protobuf fields |
 
 Out of it: an HTML page per deck (folder or one file), Markdown, a print page to save as
 PDF, the pictures and movies, a viewer (`kn serve`), a
@@ -26,7 +26,8 @@ Not yet: 3D charts in Keynote 6+; donut, radar, bubble and interactive charts, l
 trendlines and error bars (no sample deck); corner connection lines, hyphenation, custom
 cell formats and table names or captions on the slide, build directions in Keynote 6+,
 object titles and captions, paragraph borders and backgrounds, slide numbers in Keynote 1-5
-(no public deck shows them), writing or editing decks,
+(no public deck shows them), comment replies and resolved state (no sample deck), writing
+or editing decks,
 a native PDF writer. Several stored values are read on a guess where no public deck shows
 them (marked "inferred" in the [format notes](docs/format/README.md)); a
 [coverage deck](docs/coverage-deck.md) is planned to settle them. See the
@@ -149,6 +150,7 @@ target/release/kn dump --fields talk.key
 | [Document facts](reports/metadata.md) | 286 | 0 | 286 of 286 files | 0 |
 | [Table header rows](reports/header-rows.md) | 34 | 0 | 34 of 34 files | 0 |
 | [Locked objects](reports/locks.md) | 3 | 0 | 3 of 3 files | 0 |
+| [Comment places](reports/comment-frames.md) | 9 | 0 | 9 of 9 files | 0 |
 <!-- parity:end -->
 
 - Rendered slides against Keynote's own thumbnails: **645 of 699** public slides close, 42
