@@ -22,6 +22,11 @@
 //! The guide is `docs/library.md`.
 #![warn(missing_docs)]
 
+mod chart_3d;
+mod chart_3d_paint;
+mod chart_3d_shadow;
+#[cfg(test)]
+mod chart_3d_test;
 mod chart_plot;
 mod chart_scale;
 mod chart_svg;
@@ -38,6 +43,9 @@ mod font_face;
 mod fonts;
 mod html;
 mod html_chart;
+mod html_chart_3d;
+mod html_chart_3d_lines;
+mod html_chart_3d_pie;
 mod html_chart_bars;
 mod html_chart_lines;
 mod html_chart_paint;

@@ -31,8 +31,10 @@ pub struct Chart {
     pub kind: ChartKind,
     /// Series sit on top of each other (stacked columns, bars and areas).
     pub stacked: bool,
-    /// Keynote draws it in 3D; the data and colours are those of the 2D kind.
+    /// Keynote draws it in 3D (`view` says how); the data are those of the 2D kind.
     pub three_d: bool,
+    /// How a 3D chart is viewed and lit; `None` for 2D charts.
+    pub view: Option<crate::ChartView>,
     /// Where the chart sits (plot area with its axis labels), when stored.
     pub frame: Option<Frame>,
     /// Where the legend sits, in slide coordinates, when shown.
@@ -70,6 +72,9 @@ pub struct ChartSeries {
     pub second_axis: bool,
     /// Value labels are shown on the bars, points or wedges.
     pub value_labels: bool,
+    /// 3D charts: the colour of the series' material (its texture picture's mean colour
+    /// times the diffuse colour), when the picture is known.
+    pub material: Option<crate::Color>,
 }
 
 /// Range settings of the value axis; unset values are worked out from the data.
@@ -116,6 +121,7 @@ impl Chart {
             kind,
             stacked: false,
             three_d: false,
+            view: None,
             frame: None,
             legend: None,
             title: None,

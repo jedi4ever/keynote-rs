@@ -130,5 +130,6 @@ fn read(context: &Context<'_, '_>, info: &Element, offset: (f64, f64)) -> Option
     };
     chart.value_axis.two_axes = code == 24;
     crate::apxl_chart_style::apply(context, info, model, &mut chart);
+    crate::apxl_chart_3d::apply(context, info, &mut chart);
     Some(chart)
 }
