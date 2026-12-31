@@ -1,5 +1,7 @@
 //! Keynote 6+ table style builders shared by the table style tests.
 
+pub mod styled;
+
 use iwork_testkit::ProtoWriter;
 
 pub fn reference(id: u64) -> ProtoWriter {
@@ -57,12 +59,24 @@ pub fn record_with_style(style_key: u32) -> Vec<u8> {
 
 /// The table style (6003) of the styled test table.
 pub fn table_style() -> ProtoWriter {
+    table_style_with(&[])
+}
+
+/// The table style of the styled test table with extra varint properties `switches`
+/// (field, value) and a header column line stroke (53, 9 points).
+pub fn table_style_with(switches: &[(u32, u64)]) -> ProtoWriter {
     // Table style 30: banded rows (1, 2), strokes 46 header row separator, 47 header row
     // border, 50 header column border, 51 header column separator, 58 / 59 body borders,
     // 60 / 61 body lines.
     let mut table_style = ProtoWriter::new();
     let mut props = ProtoWriter::new();
     props.varint(1, 1).message(2, &fill(0.9, 0.9, 0.9));
+    for &(field, value) in switches {
+        props.varint(field, value);
+    }
+    if !switches.is_empty() {
+        props.message(53, &stroke(9.0, 1, &[]));
+    }
     for (field, width) in [
         (46, 1.0),
         (47, 2.0),

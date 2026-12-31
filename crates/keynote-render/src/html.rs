@@ -28,7 +28,7 @@ width:min(calc(100cqw - 32px),calc((100cqh - 32px) * var(--r)))}\
 .box p{margin:0}.box .label{display:inline-block;white-space:nowrap;line-height:0}.auto{width:max-content}\
 .media{position:absolute;overflow:hidden}.shape{position:absolute;pointer-events:none}.shape-fill,.shape svg{position:absolute;left:0;top:0;width:100%;height:100%}.shape svg{overflow:visible}.media img,.media video{position:absolute;object-fit:fill}\
 table.kn{position:absolute;border-collapse:collapse;table-layout:fixed}\
-table.kn td{border:1px solid #999;padding:2px 4px;font-size:14px;overflow:hidden}table.kn p{margin:0}\
+table.kn td{border:1px solid #999;padding:2px 4px;font-size:14px;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word}table.kn p{margin:0}table.kn .label{display:inline-block;white-space:nowrap;line-height:0}\
 .chart{position:absolute}.chart svg{position:absolute;left:0;top:0;overflow:visible}\
 "
 );

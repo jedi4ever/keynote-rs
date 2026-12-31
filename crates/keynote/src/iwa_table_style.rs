@@ -15,7 +15,6 @@ use crate::{Fill, Table};
 pub(crate) const CELL_STYLE_TYPE: u32 = 6004;
 pub(crate) const TABLE_STYLE_TYPE: u32 = 6003;
 const HEADER_BUCKET_TYPE: u32 = 6006;
-const DATA_LIST_TYPE: u32 = 6005;
 const MAX_PARENTS: usize = 16;
 
 /// The property messages (field 11) of style `id` of `type_id` and its parents
@@ -87,6 +86,8 @@ pub(crate) fn apply(
         let columns = reference(data_store, 2);
         table.style.row_heights = sizes(store, rows, table.rows, default_size(16));
         table.style.column_widths = sizes(store, columns, table.columns, default_size(17));
+        table.style.natural_size =
+            !table.style.row_heights.is_empty() && !table.style.column_widths.is_empty();
     }
     let area_fill = |field: u32| {
         let props = style_properties(store, reference(model, field), CELL_STYLE_TYPE);
@@ -148,16 +149,9 @@ fn own_styles<'s>(
     data_store: Option<&Message<'_>>,
     styled: &[(usize, usize, u32)],
 ) -> HashMap<(usize, usize), Vec<Message<'s>>> {
-    let list = data_store
-        .and_then(|d| reference(d, 5))
-        .and_then(|id| store.get(id))
-        .filter(|o| o.type_id() == Some(DATA_LIST_TYPE))
-        .and_then(|o| o.message(0));
-    let keys: HashMap<u64, u64> = list
-        .iter()
-        .flat_map(|l| l.repeated_messages(3).collect::<Vec<_>>())
-        .filter_map(|e| Some((e.varint(1)?, reference(&e, 4)?)))
-        .collect();
+    let keys = data_store
+        .map(|d| crate::iwa_cell_text_style::style_table(store, d))
+        .unwrap_or_default();
     styled
         .iter()
         .filter_map(|&(row, column, key)| {

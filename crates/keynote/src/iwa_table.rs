@@ -7,7 +7,7 @@ use iwork_core::protobuf::Message;
 use iwork_core::{Limits, ObjectStore};
 
 use crate::iwa_cell_extras::Extras;
-use crate::iwa_cell_record::{cell_style_key, decode, v4_cell_style_key, Record};
+use crate::iwa_cell_record::{cell_style_key, decode, text_style_key, Record};
 use crate::iwa_media::DataMap;
 use crate::iwa_rich_text::RichTexts;
 use crate::table::TableGrid;
@@ -55,6 +55,7 @@ pub(crate) fn read_table(
         return Ok(Some(table));
     };
     let mut styled = Vec::new();
+    let mut text_styled = Vec::new();
     let mut extras = Vec::new();
     let strings = string_table(store, reference(&data, 4));
     let rich = RichTexts::new(store, reference(&data, 17));
@@ -78,7 +79,7 @@ pub(crate) fn read_table(
                 return Ok(None);
             };
             let texts = (&strings, &rich);
-            let found = (&mut styled, &mut extras);
+            let found = (&mut styled, &mut text_styled, &mut extras);
             if place_row(&mut grid, row, &row_info, texts, found).is_none() {
                 return Ok(None);
             }
@@ -86,13 +87,15 @@ pub(crate) fn read_table(
     }
     let mut table = finish(grid, &model);
     crate::iwa_table_style::apply(store, &model, &styled, data_map, &mut table);
+    crate::iwa_cell_text_style::apply(store, &data, &text_styled, &mut table);
     crate::iwa_cell_extras::apply(store, &data, &extras, data_map, &mut table);
     table.name = model.string(8).map(str::to_owned);
     Ok(Some(table))
 }
 
-/// Where `place_row` puts the cell style keys and the extras it finds.
+/// Where `place_row` puts the cell style keys, the text style keys and the extras it finds.
 type Found<'a> = (
+    &'a mut Vec<(usize, usize, u32)>,
     &'a mut Vec<(usize, usize, u32)>,
     &'a mut Vec<(usize, usize, Extras)>,
 );
@@ -141,32 +144,34 @@ fn row_records<'b>(buffer: &'b [u8], offsets: &[u8], scale: usize) -> Vec<(usize
     out
 }
 
-/// One `TileRowInfo` (cell style keys go to `styled`): records in field 6, offsets in field
-/// 7, times 4 when field 8 (wide offsets) is set. Rows without field 6 (pre-BNC storage
-/// only, fields 3 / 4) are left unread but give their cell style keys. `texts` are the
-/// string and rich text tables; each record's extras go to `extras`.
+/// One `TileRowInfo` (cell and text style keys go to `styled`): records in field 6, offsets
+/// in field 7, times 4 when field 8 (wide offsets) is set; rows without field 6 keep
+/// pre-BNC records in fields 3 / 4 (`iwa_cell_old`). `texts` are the string and rich text
+/// tables; each BNC record's extras go to `extras`.
 fn place_row(
     grid: &mut TableGrid,
     row: usize,
     info: &Message<'_>,
     (strings, rich): (&HashMap<u64, String>, &RichTexts<'_>),
-    (styled, extras): Found<'_>,
+    (styled, text_styled, extras): Found<'_>,
 ) -> Option<()> {
-    let (Some(buffer), Some(offsets)) = (info.bytes(6), info.bytes(7)) else {
-        if let (Some(buffer), Some(offsets)) = (info.bytes(3), info.bytes(4)) {
-            for (column, record) in row_records(buffer, offsets, 1) {
-                styled.extend(v4_cell_style_key(record).map(|key| (row, column, key)));
-            }
-        }
-        return grid.fill_row(row, &CellValue::Unread);
+    let wide = info.varint(8).unwrap_or(0) != 0;
+    let (buffer, offsets, scale, old) = match (info.bytes(6), info.bytes(7), info.bytes(3), info.bytes(4)) {
+        (Some(b), Some(o), ..) => (b, o, if wide { 4 } else { 1 }, false),
+        (.., Some(b), Some(o)) => (b, o, 1, true),
+        _ => return grid.fill_row(row, &CellValue::Unread),
     };
-    let scale = if info.varint(8).unwrap_or(0) != 0 { 4 } else { 1 };
     for (column, record) in row_records(buffer, offsets, scale) {
-        if let Some(key) = cell_style_key(record) {
-            styled.push((row, column, key));
-        }
-        extras.extend(crate::iwa_cell_extras::extras(record).map(|e| (row, column, e)));
-        let cell = match decode(record) {
+        let (value, keys) = if old {
+            let read = crate::iwa_cell_old::decode_old(record).unwrap_or_default();
+            (read.value, [read.cell_style, read.text_style])
+        } else {
+            extras.extend(crate::iwa_cell_extras::extras(record).map(|e| (row, column, e)));
+            (decode(record), [cell_style_key(record), text_style_key(record)])
+        };
+        styled.extend(keys[0].map(|key| (row, column, key)));
+        text_styled.extend(keys[1].map(|key| (row, column, key)));
+        let cell = match value {
             Some(Record::Value(value)) => Cell::new(value),
             Some(Record::Text(key)) => Cell::new(
                 strings

@@ -289,6 +289,19 @@ once in a Keynote 6+ deck; slides 91, 94 and 95 also in Keynote '09 if you still
   (Format > Text > Text > Auto-size text) with the same text; and a body placeholder of a
   Bullets layout with the same overflowing text.
 
+## T. Table lines (2 slides)
+
+The downloaded decks show which table style switches hide which lines only through small
+thumbnails (ADR 0046). Build both slides in a current Keynote.
+
+- **97.** `Table gridlines one by one` : six copies of the same 4 x 4 table with one
+  header row, one header column and one footer row, all lines on; in each copy turn off
+  ONE item in Format > Table > Gridlines (body horizontal, body vertical, header column,
+  header row, footer) or the Table Outline, and say in the title which one.
+- **98.** `Header separators` : two copies of that table, one with the header row
+  separator and one with the header column separator set to a 4 pt red line, the other
+  lines left as they are.
+
 ## What I do with it
 
 - Run it through the comparison and send you a per-slide score.
