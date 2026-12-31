@@ -2,7 +2,13 @@
 # `main` (`git log --first-parent main`), times UTC, with the number that commit measured:
 # its `reports/*-baseline.txt` and commit message for libetonyek, `reports/thumbnails.md` and
 # commit messages for Keynote's thumbnails. The progress chart (docs/media/progress.svg) and
-# the timelapse read this file. Private-set numbers are aggregate counts only.
+# the timelapse read this file. Private and downloaded-deck numbers are aggregate counts only.
+
+# The span the chart and the timelapse show: the last moment drawn (`end`) and the quiet
+# hours drawn narrow (`night`: no commits from its start to its end).
+[span]
+end = "2026-12-31 23:00"  # the time of the last commit or measurement
+night = ["2026-12-31 00:10", "2026-12-31 04:40"]
 
 # Facts matching libetonyek's output, per public test-set file (`make differential`).
 [[libetonyek]]
@@ -15,10 +21,14 @@ label = "Masters"
 colour = "#5fa8d3"
 points = [{ at = "2026-12-30 08:38", matching = 284, of = 286 }]
 
+# Keynote 1 styles read from 07:18 on the second day.
 [[libetonyek]]
 label = "Text styles"
 colour = "#9c36b5"
-points = [{ at = "2026-12-30 09:51", matching = 284, of = 286 }]
+points = [
+  { at = "2026-12-30 09:51", matching = 284, of = 286 },
+  { at = "2026-12-31 07:18", matching = 286, of = 286 },
+]
 
 [[libetonyek]]
 label = "Geometry"
@@ -41,6 +51,7 @@ colour = "#0b7285"
 points = [
   { at = "2026-12-30 11:12", matching = 118, of = 122 },
   { at = "2026-12-30 21:27", matching = 279, of = 284 },  # Keynote 2-5 decks compared too
+  { at = "2026-12-31 07:18", matching = 281, of = 286 },  # and Keynote 1
 ]
 
 [[libetonyek]]
@@ -48,17 +59,23 @@ label = "Comments"
 colour = "#c2255c"
 points = [{ at = "2026-12-30 08:29", matching = 21, of = 25 }]
 
+# Keynote 2-5 lists were left out at 21:27 and compared again, one level apart, at 23:02.
 [[libetonyek]]
 label = "Lists"
 colour = "#e8590c"
-points = [{ at = "2026-12-30 13:01", matching = 25, of = 30 }]
+points = [
+  { at = "2026-12-30 13:01", matching = 25, of = 30 },
+  { at = "2026-12-30 21:27", matching = 16, of = 21 },
+  { at = "2026-12-30 23:02", matching = 25, of = 30 },
+]
 
 [[libetonyek]]
 label = "Pictures and movies"
 colour = "#a07a00"
 points = [{ at = "2026-12-30 11:00", matching = 24, of = 29 }]
 
-# Shapes: Keynote 6+ only (50 files) until 14:53, then Keynote 2-9 (111 files).
+# Shapes: Keynote 6+ only (50 files) until 14:53, then Keynote 2-9 (111 files), then
+# Keynote 1 too (112).
 [[libetonyek]]
 label = "Shape paths"
 colour = "#d00000"
@@ -67,17 +84,78 @@ points = [
   { at = "2026-12-30 14:41", matching = 42, of = 50 },
   { at = "2026-12-30 14:53", matching = 91, of = 111 },
   { at = "2026-12-30 20:20", matching = 104, of = 111 },
+  { at = "2026-12-31 07:16", matching = 105, of = 111 },
+  { at = "2026-12-31 07:18", matching = 106, of = 112 },
 ]
 
 # Table cells (not files) whose fill and borders match.
 [[libetonyek]]
 label = "Table cell styles"
 colour = "#7048e8"
-points = [{ at = "2026-12-30 21:25", matching = 148, of = 224 }]
+points = [
+  { at = "2026-12-30 21:25", matching = 148, of = 224 },
+  { at = "2026-12-31 07:36", matching = 158, of = 224 },
+]
 
-# Rendered slides close (mean pixel difference <= 3 %) to Keynote's own thumbnails.
+[[libetonyek]]
+label = "Character effects"
+colour = "#862e9c"
+points = [{ at = "2026-12-31 11:32", matching = 286, of = 286 }]
+
+[[libetonyek]]
+label = "Paragraph indents"
+colour = "#364fc7"
+points = [{ at = "2026-12-31 11:37", matching = 286, of = 286 }]
+
+[[libetonyek]]
+label = "Paragraph spacing"
+colour = "#1864ab"
+points = [{ at = "2026-12-31 11:37", matching = 283, of = 286 }]
+
+[[libetonyek]]
+label = "Line spacing"
+colour = "#0c8599"
+points = [{ at = "2026-12-31 11:37", matching = 286, of = 286 }]
+
+[[libetonyek]]
+label = "Tab stops"
+colour = "#087f5b"
+points = [{ at = "2026-12-31 11:37", matching = 8, of = 8 }]
+
+[[libetonyek]]
+label = "Tabs and line breaks"
+colour = "#5c940d"
+points = [{ at = "2026-12-31 11:37", matching = 3, of = 3 }]
+
+[[libetonyek]]
+label = "Document facts"
+colour = "#868e96"
+points = [{ at = "2026-12-31 11:37", matching = 286, of = 286 }]
+
+[[libetonyek]]
+label = "Table header rows"
+colour = "#2f9e44"
+points = [{ at = "2026-12-31 11:37", matching = 34, of = 34 }]
+
+[[libetonyek]]
+label = "Locked objects"
+colour = "#e67700"
+points = [{ at = "2026-12-31 13:15", matching = 3, of = 3 }]
+
+[[libetonyek]]
+label = "Comment places"
+colour = "#a61e4d"
+points = [{ at = "2026-12-31 14:27", matching = 9, of = 9 }]
+
+[[libetonyek]]
+label = "Text box layout"
+colour = "#5f3dc4"
+points = [{ at = "2026-12-31 14:33", matching = 63, of = 68 }]
+
+# Rendered slides close (mean pixel difference <= 3 %) to Keynote's own thumbnails. From 07:18
+# on the second day Keynote 1's thumbnails are scored too (694 slides).
 [[thumbnails]]
-label = "Public test set (689 slides)"
+label = "Public test set"
 colour = "#2f6fdf"
 points = [
   { at = "2026-12-30 12:17", matching = 601, of = 689 },
@@ -87,21 +165,46 @@ points = [
   { at = "2026-12-30 16:33", matching = 625, of = 689 },
   { at = "2026-12-30 20:24", matching = 626, of = 689 },
   { at = "2026-12-30 21:27", matching = 633, of = 689 },
+  { at = "2026-12-31 09:24", matching = 640, of = 694 },  # reports/thumbnails.md
+  { at = "2026-12-31 13:16", matching = 641, of = 694 },
+  { at = "2026-12-31 14:33", matching = 642, of = 694 },
+  { at = "2026-12-31 20:55", matching = 647, of = 694 },
 ]
 
-# The private set (65 decks): counts only. `earlier` runs used substitute fonts on the
-# measuring machine; the last one has the real Mac fonts installed there.
+# The private set (65 decks): counts only. The first two `earlier` runs used substitute
+# fonts on the measuring machine; from 21:27 on the first day it has the real Mac fonts.
+# The block holds the latest run; move it into `earlier` when a newer one is added.
 [private]
-at = "2026-12-30 21:27"
+at = "2026-12-31 22:46"
 decks = 65
 slides = 14449
-close = 10596
-partial = 3201
-different = 652
-median_percent = 2.1
+close = 12631
+partial = 1772
+different = 46
 earlier = [
   { at = "2026-12-30 16:52", close = 6884 },
   { at = "2026-12-30 18:25", close = 6940 },
+  { at = "2026-12-30 21:27", close = 10596, partial = 3201, different = 652 },
+  { at = "2026-12-31 09:24", close = 11851, partial = 2545, different = 53 },
+  { at = "2026-12-31 11:40", close = 11887, partial = 2509, different = 53 },
+  { at = "2026-12-31 13:30", close = 12612, partial = 1786, different = 51 },
+]
+
+# The downloaded decks: 318 decks collected from public archives, measured like the private
+# set and never named (counts only). The renderer was not tuned on them, so they are the
+# unbiased ruler. Same shape as [private].
+[downloaded]
+at = "2026-12-31 21:35"  # every merge of the second day
+decks = 318
+slides = 10504
+close = 5769
+partial = 3970
+different = 765
+earlier = [
+  # baseline; the run time was not recorded, it measured main as of the 14:33 merge
+  { at = "2026-12-31 14:33", close = 4987, partial = 3812, different = 1705 },
+  { at = "2026-12-31 17:41", close = 5065, partial = 4177, different = 1262 },  # theme stand-ins
+  { at = "2026-12-31 18:50", close = 5132, partial = 4211, different = 1161 },  # gradient stand-ins
 ]
 
 # A measurement fix, not a renderer change: one private deck (85 slides) before and after
@@ -126,16 +229,8 @@ at = "2026-12-30 12:17"
 label = "thumbnail ruler"
 
 [[milestone]]
-at = "2026-12-30 14:15"
-label = "shapes"
-
-[[milestone]]
 at = "2026-12-30 14:45"
-label = "Display P3 fix"
-
-[[milestone]]
-at = "2026-12-30 15:21"
-label = "print in batches of 15"
+label = "shapes, Display P3 fix"
 
 [[milestone]]
 at = "2026-12-30 16:46"
@@ -146,13 +241,41 @@ at = "2026-12-30 17:36"
 label = "library, web player"
 
 [[milestone]]
-at = "2026-12-30 18:25"
-label = "desktop app, e2e tests"
-
-[[milestone]]
 at = "2026-12-30 20:24"
 label = "charts, callouts, builds"
 
 [[milestone]]
 at = "2026-12-30 21:27"
-label = "tables, themes, fonts"
+label = "tables, themes, real fonts"
+
+[[milestone]]
+at = "2026-12-30 23:54"
+label = "causes from flagged slides"
+
+[[milestone]]
+at = "2026-12-31 07:18"
+label = "Keynote 1, cells, colour, 3D"
+
+[[milestone]]
+at = "2026-12-31 09:29"
+label = "prior art, proven differences"
+
+[[milestone]]
+at = "2026-12-31 11:37"
+label = "text formatting"
+
+[[milestone]]
+at = "2026-12-31 13:20"
+label = "survey gaps, wave 1"
+
+[[milestone]]
+at = "2026-12-31 14:33"
+label = "survey gaps, wave 2"
+
+[[milestone]]
+at = "2026-12-31 17:41"
+label = "theme stand-ins"
+
+[[milestone]]
+at = "2026-12-31 20:55"
+label = "fixes from downloaded decks"

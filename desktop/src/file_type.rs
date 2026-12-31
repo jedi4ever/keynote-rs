@@ -51,7 +51,7 @@ pub fn paths_from_args<I: IntoIterator<Item = OsString>>(args: I, base: Option<&
         .collect()
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))] // both tests use Unix paths (file:///tmp/..., an AppImage)
 mod tests {
     use super::*;
 
@@ -59,7 +59,6 @@ mod tests {
         paths_from_args(list.iter().map(OsString::from), base)
     }
 
-    #[cfg(unix)] // file:///tmp/... is no Windows path
     #[test]
     fn options_are_skipped_and_file_urls_become_paths() {
         assert_eq!(
@@ -71,7 +70,6 @@ mod tests {
         );
     }
 
-    #[cfg(unix)]
     #[test]
     fn relative_paths_of_an_appimage_mean_the_callers_folder() {
         let k = || Some(OsString::from("/x/K.AppImage"));

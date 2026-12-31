@@ -2,7 +2,7 @@
 
 One source for the progress chart and the timelapse. Edit the TOML file, not this module.
 The numbers are the ones in docs/HISTORY.md (each from a commit on main, measured then);
-times are UTC. Private-set numbers are aggregate counts only.
+times are UTC. Private and downloaded-deck numbers are aggregate counts only.
 """
 
 from datetime import datetime
@@ -28,13 +28,30 @@ def _series(rows: list[dict]) -> list[Series]:
     return out
 
 
+def _deck_set(key: str) -> tuple[dict, list[dict]]:
+    """A deck set's latest run (its block) and every run, oldest first, times as stamps."""
+    block = _DATA[key]
+    latest = {**block, "at": stamp(block["at"])}
+    runs = [{**p, "at": stamp(p["at"])} for p in block.get("earlier", [])]
+    return latest, [*runs, latest]
+
+
 _DATA = load("measurements")
+# The last moment drawn, and the quiet night (start, end) drawn narrow.
+END = t(stamp(_DATA["span"]["end"]))
+NIGHT = tuple(t(stamp(at)) for at in _DATA["span"]["night"])
 LIBETONYEK = _series(_DATA["libetonyek"])
 THUMBNAILS = _series(_DATA["thumbnails"])
-PRIVATE = {**_DATA["private"], "at": stamp(_DATA["private"]["at"])}
+PRIVATE, PRIVATE_RUNS = _deck_set("private")
+DOWNLOADED, DOWNLOADED_RUNS = _deck_set("downloaded")
 # Every private-set measurement, oldest first: (time, slides close).
-PRIVATE_POINTS = [(stamp(p["at"]), p["close"]) for p in _DATA["private"].get("earlier", [])]
-PRIVATE_POINTS.append((PRIVATE["at"], PRIVATE["close"]))
+PRIVATE_POINTS = [(r["at"], r["close"]) for r in PRIVATE_RUNS]
+DOWNLOADED_POINTS = [(r["at"], r["close"]) for r in DOWNLOADED_RUNS]
+# (name, latest run, [(time, close)], colour) for the deck sets reported as counts only.
+DECK_SETS = [
+    (f"Private set ({PRIVATE['decks']} decks)", PRIVATE, PRIVATE_POINTS, "#6741d9"),
+    (f"Downloaded decks ({DOWNLOADED['decks']})", DOWNLOADED, DOWNLOADED_POINTS, "#c92a2a"),
+]
 JUMPS = [{**j, "at": stamp(j["at"])} for j in _DATA["jump"]]
 MILESTONES = [(stamp(r["at"]), r["label"]) for r in _DATA["milestone"]]
 # label -> [(time, matching, of)], for the timelapse's counters.

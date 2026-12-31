@@ -196,3 +196,175 @@ text = "Zero-width text boxes grow by alignment"
 [[caption]]
 at = "2026-12-30 22:34"
 text = "kn media: list or extract pictures and movies"
+
+[[caption]]
+at = "2026-12-30 22:46"
+text = "History: the evening in parallel; chart and timelapse"
+
+[[caption]]
+at = "2026-12-30 23:02"
+text = "Keynote 2-5 lists compared again, one level apart (25/30)"
+
+[[caption]]
+at = "2026-12-30 23:05"
+text = "Browser tests on thirtyfour; the advisory ignore is gone"
+
+[[caption]]
+at = "2026-12-30 23:15"
+text = "Triage tool: scores by what is on each slide"
+
+[[caption]]
+at = "2026-12-30 23:54"
+text = "Four causes on flagged slides: P3, empty lines, text fill, print"
+
+[[caption]]
+at = "2026-12-31 04:50"
+text = "Browser tests leave no Chrome profiles behind"
+
+[[caption]]
+at = "2026-12-31 05:32"
+text = "Instant Alpha: a picture's outline clips it"
+
+[[caption]]
+at = "2026-12-31 05:47"
+text = "PDF pictures reach browsers as PNG"
+
+[[caption]]
+at = "2026-12-31 05:51"
+text = "Comparison tool cleans up Chrome's temp folders"
+
+[[caption]]
+at = "2026-12-31 06:32"
+text = "Web player rasterises PDF pictures too"
+
+[[caption]]
+at = "2026-12-31 07:16"
+text = "Movie styles from the right field; shapes 105/111"
+
+[[caption]]
+at = "2026-12-31 07:18"
+text = "Keynote 1 laid out and styled; its thumbnails scored"
+
+[[caption]]
+at = "2026-12-31 07:36"
+text = "Rich text in table cells: cell styles 158/224"
+
+[[caption]]
+at = "2026-12-31 08:12"
+text = "Builds by paragraph, with directions"
+
+[[caption]]
+at = "2026-12-31 08:17"
+text = "Colour spaces: Display P3 kept wide, TIFF profiles kept"
+
+[[caption]]
+at = "2026-12-31 08:23"
+text = "3D charts drawn in 3D (Keynote 2-5)"
+
+[[caption]]
+at = "2026-12-31 08:24"
+text = "Probe tools: best shift per slide, font tracking"
+
+[[caption]]
+at = "2026-12-31 08:38"
+text = "Keynote 6+ connection lines drawn"
+
+[[caption]]
+at = "2026-12-31 08:50"
+text = "Shift probe lists the slides a shift helps"
+
+[[caption]]
+at = "2026-12-31 09:06"
+text = "Web player: the arrow keys move the slides"
+
+[[caption]]
+at = "2026-12-31 09:24"
+text = "Prior-art rule (ADR 0037), make fonts; Keynote 1 gamma"
+
+[[caption]]
+at = "2026-12-31 09:29"
+text = "Proven libetonyek errors pinned; corrected counts"
+
+[[caption]]
+at = "2026-12-31 09:41"
+text = "Keynote 2-5 movies play their real file; blurred score"
+
+[[caption]]
+at = "2026-12-31 11:30"
+text = "Auto-sizing text boxes wrap at the slide's width"
+
+[[caption]]
+at = "2026-12-31 11:32"
+text = "Character effects: underline, strike, spacing, caps, shadow"
+
+[[caption]]
+at = "2026-12-31 11:37"
+text = "Paragraph layout: indents, tabs, line spacing"
+
+[[caption]]
+at = "2026-12-31 13:14"
+text = "Cause ranking by text-formatting categories"
+
+[[caption]]
+at = "2026-12-31 13:15"
+text = "Objects: alt text, reflections, slide numbers, locks"
+
+[[caption]]
+at = "2026-12-31 13:16"
+text = "Charts: symbols, number formats, second axis"
+
+[[caption]]
+at = "2026-12-31 13:20"
+text = "Tables: merged cells, formats, checkboxes, highlights"
+
+[[caption]]
+at = "2026-12-31 14:27"
+text = "Comments: place, time, colour, what they are on"
+
+[[caption]]
+at = "2026-12-31 14:28"
+text = "Show settings, slide groups, password-protected decks"
+
+[[caption]]
+at = "2026-12-31 14:33"
+text = "Right-to-left text, columns, Keynote 2-5 box layout"
+
+[[caption]]
+at = "2026-12-31 17:41"
+text = "Theme pictures not in the file: measured colours"
+
+[[caption]]
+at = "2026-12-31 17:55"
+text = "Reflections fade within 110 pt"
+
+[[caption]]
+at = "2026-12-31 18:50"
+text = "Uneven theme backgrounds drawn as gradients"
+
+[[caption]]
+at = "2026-12-31 19:12"
+text = "Strike-through and highlight confirmed on real slides"
+
+[[caption]]
+at = "2026-12-31 20:47"
+text = "Layout placeholders hidden, text shapes grow, PDF art box"
+
+[[caption]]
+at = "2026-12-31 20:52"
+text = "Tables of current Keynote: old cell records, own styles"
+
+[[caption]]
+at = "2026-12-31 20:55"
+text = "List labels: picture bullets, indents, spacing"
+
+[[caption]]
+at = "2026-12-31 21:34"
+text = "Version 1.0.0 (public thumbnails 647)"
+
+[[caption]]
+at = "2026-12-31 21:52"
+text = "Release jobs: browser tests ask for motion; Windows licence list"
+
+[[caption]]
+at = "2026-12-31 23:00"
+text = "History for 1.0.0: two days, three deck sets"
