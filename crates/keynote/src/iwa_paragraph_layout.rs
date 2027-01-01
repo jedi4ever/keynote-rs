@@ -36,3 +36,15 @@ pub(crate) fn apply(styles: &[Message<'_>], paragraph: &mut Paragraph) {
         .map(|t| stops(&t))
         .unwrap_or_default();
 }
+
+/// `ObjectAttributeTable` entries `(UTF-16 index, object)`, in order.
+pub(crate) fn table(storage: &Message<'_>, field: u32) -> Vec<(usize, Option<u64>)> {
+    let Some(table) = storage.message(field) else {
+        return Vec::new();
+    };
+    let entries = table.repeated_messages(1).filter_map(|e| {
+        let index = usize::try_from(e.varint(1)?).ok()?;
+        Some((index, e.message(2).and_then(|r| r.varint(1))))
+    });
+    entries.collect()
+}

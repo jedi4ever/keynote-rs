@@ -40,12 +40,9 @@ pub(crate) fn paragraph_html_marked(
     let (tab_marks, tab_css) = crate::html_paragraph_layout::tab_attributes(paragraph);
     css.push_str(&tab_css);
     let first = paragraph.runs.first().map(|r| &r.style);
+    crate::html_paragraph_layout::blank_lines(paragraph, &css, out);
     if let Some(size) = first.and_then(|s| s.size) {
         let _ = write!(css, "font-size:calc(var(--k,1)*{size}px);");
-    }
-    // Empty paragraphs before this one: empty lines of its size and spacing.
-    for _ in 0..paragraph.blank_before.min(40) {
-        let _ = write!(out, "<p style=\"{css}\"><br></p>");
     }
     let label = paragraph.label.as_ref().map(|label| {
         // Text starts at the stored text indent (Keynote 2-5, after the label indent), else

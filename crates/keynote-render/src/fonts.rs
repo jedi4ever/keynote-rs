@@ -9,7 +9,8 @@ pub(crate) fn font_css(postscript: &str) -> String {
     let (base, _) = postscript.split_once('-').unwrap_or((postscript, ""));
     let family = spaced(base);
     format!(
-        "font-family:'{}','{}',{}{}{}'kn Scripts',{};",
+        "font-family:{}'{}','{}',{}{}{}'kn Scripts',{};",
+        line_face(&family),
         clean(postscript),
         clean(&family),
         fallback_face(&family, postscript),
@@ -17,6 +18,16 @@ pub(crate) fn font_css(postscript: &str) -> String {
         crate::font_kind::shape_twins(postscript),
         crate::font_kind::generic(postscript)
     )
+}
+
+/// Our face of Helvetica, whose stored line (1 em) is shorter than Keynote draws it
+/// (1.15 em): named before the font itself, so its line is Keynote's everywhere. (Times
+/// and Courier store 1 em too, but no slide was better for the same treatment.)
+fn line_face(family: &str) -> &'static str {
+    match family {
+        "Helvetica" => "'kn Helvetica',",
+        _ => "",
+    }
 }
 
 /// Our own `@font-face` fallbacks (`fonts.css`): free fonts with Keynote's line metrics.
@@ -113,9 +124,29 @@ mod tests {
             font_css("TimesNewRomanPSMT"),
             "font-family:'TimesNewRomanPSMT','Times New Roman','Liberation Serif','Tinos','kn Scripts',serif;"
         );
+    }
+
+    /// Helvetica stores lines 1 em tall; Keynote draws them 1.15 em apart. Our face of it
+    /// carries that line (`fonts.css`) and comes before the font itself.
+    #[test]
+    fn helvetica_gets_keynotes_line_height() {
         assert_eq!(
             font_css("Helvetica-Light"),
-            "font-family:'Helvetica-Light','Helvetica','Arial','Liberation Sans','Arimo','kn Scripts',sans-serif;"
+            "font-family:'kn Helvetica','Helvetica-Light','Helvetica','Arial','Liberation Sans','Arimo','kn Scripts',sans-serif;"
         );
+        assert!(font_css("Times-Roman").starts_with("font-family:'Times-Roman',"));
+        assert!(font_css("Courier-Bold").starts_with("font-family:'Courier-Bold',"));
+        // The newer namesakes store their own, taller lines.
+        assert!(font_css("TimesNewRomanPSMT").starts_with("font-family:'TimesNewRomanPSMT',"));
+        assert!(font_css("CourierNewPSMT").starts_with("font-family:'CourierNewPSMT',"));
+        assert!(font_css("HelveticaNeue").starts_with("font-family:'HelveticaNeue',"));
+        let faces = include_str!("fonts.css");
+        let lines: Vec<&str> = faces
+            .lines()
+            .filter(|l| l.starts_with("@font-face{font-family:'kn Helvetica';"))
+            .collect();
+        assert!(lines.len() >= 4, "regular, bold, italic, bold italic");
+        let metrics = "ascent-override:92%;descent-override:23%;line-gap-override:0%";
+        assert!(lines.iter().all(|l| l.contains(metrics)));
     }
 }

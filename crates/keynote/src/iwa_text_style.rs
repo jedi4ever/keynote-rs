@@ -4,6 +4,7 @@
 use iwork_core::protobuf::Message;
 use iwork_core::ObjectStore;
 
+use crate::iwa_paragraph_layout::table;
 use crate::{Alignment, CharStyle, Paragraph};
 
 const PARAGRAPH_STYLE_TYPE: u32 = 2022;
@@ -12,18 +13,6 @@ const HYPERLINK_TYPE: u32 = 2032;
 /// A slide-number field, anchored at a U+FFFC through the attachment table (storage field 9).
 const SLIDE_NUMBER_TYPE: u32 = 2043;
 const MAX_PARENTS: usize = 32;
-
-/// `ObjectAttributeTable` entries `(UTF-16 index, object)`, in order.
-fn table(storage: &Message<'_>, field: u32) -> Vec<(usize, Option<u64>)> {
-    let Some(table) = storage.message(field) else {
-        return Vec::new();
-    };
-    let entries = table.repeated_messages(1).filter_map(|e| {
-        let index = usize::try_from(e.varint(1)?).ok()?;
-        Some((index, e.message(2).and_then(|r| r.varint(1))))
-    });
-    entries.collect()
-}
 
 /// A style and its parents (style field 1 `super`, its field 3 `parent`).
 fn chain(store: &ObjectStore, id: Option<u64>, type_id: u32) -> Vec<Message<'_>> {
@@ -149,6 +138,20 @@ pub(crate) fn styled_paragraphs(
             (paragraph, chain)
         });
         if c == '\n' || c == '\u{2029}' {
+            if paragraph.runs.is_empty() {
+                // An empty line is as tall as the text before it; the first has its own style.
+                let before = paragraphs
+                    .last()
+                    .and_then(|p: &Paragraph| p.runs.last().map(|r| &r.style).or(p.blank_styles.last()));
+                let style = before.cloned().unwrap_or_else(|| {
+                    let mut first = CharStyle::default();
+                    let id = at(&char_styles, index, false);
+                    fill(&mut first, &chain(store, id, CHARACTER_STYLE_TYPE));
+                    fill(&mut first, para_chain);
+                    first
+                });
+                paragraph.blank_styles = vec![style];
+            }
             paragraphs.push(std::mem::take(paragraph));
             current = None;
             cached = None; // the paragraph style (part of every run's style) may change

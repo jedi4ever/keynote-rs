@@ -132,9 +132,17 @@ impl TextBlock {
             }
             paragraph.runs.retain(|r| !r.text.is_empty());
         }
-        let mut blank = 0;
+        let (mut blank, mut fonts) = (0, Vec::new());
         for paragraph in &mut styled {
             let empty = paragraph.text().trim().is_empty();
+            if empty {
+                // Its own style: as read, else that of its (blank) text.
+                let own = paragraph.blank_styles.pop();
+                let own = own.or_else(|| paragraph.runs.first().map(|r| r.style.clone()));
+                fonts.push(own.unwrap_or_default());
+            } else {
+                paragraph.blank_styles = std::mem::take(&mut fonts);
+            }
             paragraph.blank_before = if empty { 0 } else { std::mem::take(&mut blank) };
             blank += u32::from(empty);
         }

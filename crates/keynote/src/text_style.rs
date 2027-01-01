@@ -137,6 +137,9 @@ pub struct Paragraph {
     /// How many empty paragraphs sit right before this one in the text (they are not
     /// kept as paragraphs, but Keynote shows their lines).
     pub blank_before: u32,
+    /// The character style of each of those empty paragraphs, in order (Keynote 6+: the
+    /// style at its line end); a field left `None` is not known.
+    pub blank_styles: Vec<CharStyle>,
     /// The writing direction, when stored; `None` = 'natural' (see
     /// [`Paragraph::writing_direction`]).
     pub direction: Option<crate::WritingDirection>,
