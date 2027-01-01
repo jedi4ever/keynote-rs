@@ -35,13 +35,13 @@ for a private repository the GitHub CLI `gh`, logged in.",
         ("--force", "Reinstall even when already up to date (default: off)"),
         (
             "--version TAG",
-            "Install this release, e.g. v1.0.0, also an older one (default: latest)",
+            "Install this release, e.g. v1.1.0, also an older one (default: latest)",
         ),
     ],
     output: "Progress on standard output; the binary next to this kn is replaced.",
     examples: &[
         ("kn update", "Update when a newer release exists"),
-        ("kn update --version v1.0.0", "Install a given release"),
+        ("kn update --version v1.1.0", "Install a given release"),
     ],
 };
 

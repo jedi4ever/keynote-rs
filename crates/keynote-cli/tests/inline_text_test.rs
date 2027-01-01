@@ -63,7 +63,9 @@ fn deck() -> Vec<u8> {
 }
 
 fn kn_text(flags: &[&str]) -> String {
-    let dir = std::env::temp_dir().join(format!("kn-inline-text-{}", std::process::id()));
+    // One folder per call: the tests of this file run at the same time.
+    let name = format!("kn-inline-text-{}-{}", std::process::id(), flags.len());
+    let dir = std::env::temp_dir().join(name);
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("inline.key");
     std::fs::write(&path, deck()).unwrap();

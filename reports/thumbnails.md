@@ -9,7 +9,7 @@ Chrome, scaled to the thumbnail and compared; the score is the mean pixel differ
 | 2 | 0 | 0 | 0 | 0 |
 | 3 | 0 | 0 | 0 | 0 |
 | 4 | 0 | 0 | 0 | 0 |
-| 5 | 33 | 128 | 19 | 12 |
+| 5 | 33 | 129 | 18 | 12 |
 | 6 | 30 | 127 | 2 | 0 |
 | 7 | 31 | 132 | 9 | 0 |
 | 8 | 32 | 129 | 2 | 0 |
@@ -29,31 +29,31 @@ Chrome, scaled to the thumbnail and compared; the score is the mean pixel differ
 - 5/masters.key slide 11: 9.8%
 - 5/masters.key slide 10: 9.4%
 - 5/masters.key slide 12: 9.0%
-- 7/macwrite.key slide 6: 7.4%
 - 7/macwrite.key slide 5: 6.3%
 - 7/macwrite.key slide 9: 5.9%
 - 9/shape-style.key slide 5: 5.8%
 - 8/shape-style.key slide 5: 5.8%
 - 7/shape-style.key slide 5: 5.8%
-- 7/macwrite.key slide 8: 5.4%
+- 7/macwrite.key slide 8: 5.5%
 - 5/charts.key slide 11: 5.3%
 - 6/shape-style.key slide 5: 5.2%
 - 5/charts.key slide 13: 5.1%
 - 5/charts.key slide 6: 4.8%
-- 7/macwrite.key slide 4: 4.5%
 - 9/slide-bg.key slide 6: 4.5%
 - 8/slide-bg.key slide 6: 4.5%
 - 7/slide-bg.key slide 6: 4.5%
 - 6/slide-bg.key slide 6: 4.5%
 - 5/charts.key slide 7: 4.4%
+- 7/macwrite.key slide 6: 4.4%
 - 5/charts.key slide 4: 4.4%
 - 5/charts.key slide 5: 4.4%
+- 7/macwrite.key slide 4: 4.3%
 - 5/charts.key slide 8: 4.3%
 - 5/tables.key slide 2: 4.2%
 - 5/tables.key slide 3: 4.1%
 - 7/macwrite.key slide 3: 3.9%
-- 5/media.key slide 11: 3.8%
 - 1/test1.key slide 2: 3.6%
 - 5/charts.key slide 3: 3.6%
 - 5/charts.key slide 16: 3.6%
 - 5/charts.key slide 14: 3.5%
+- 5/charts.key slide 2: 3.3%

@@ -431,7 +431,7 @@ for a private repository the GitHub CLI `gh`, logged in.
 Options:
       --check        Only report the installed and the latest version (default: off)
       --force        Reinstall even when already up to date (default: off)
-      --version TAG  Install this release, e.g. v1.0.0, also an older one (default: latest)
+      --version TAG  Install this release, e.g. v1.1.0, also an older one (default: latest)
   -h, --help         Print this help
 
 Output:
@@ -439,7 +439,7 @@ Output:
 
 Examples:
   kn update                   Update when a newer release exists
-  kn update --version v1.0.0  Install a given release
+  kn update --version v1.1.0  Install a given release
 ```
 
 ## `kn help`

@@ -6,7 +6,7 @@
 name = "keynote-desktop"
 description = "Keynote Viewer: the keynote-rs web player as a desktop app (Tauri)"
 # Keep equal to the workspace version in ../Cargo.toml (a unit test checks it).
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/jedi4ever/keynote-rs"

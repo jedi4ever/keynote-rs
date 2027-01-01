@@ -266,7 +266,7 @@ dependencies = [
 
 [[package]]
 name = "differential"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "keynote",
 ]
@@ -820,7 +820,7 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
 name = "iwork-core"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "aes",
  "cbc",
@@ -835,7 +835,7 @@ dependencies = [
 
 [[package]]
 name = "iwork-testkit"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "aes",
  "cbc",
@@ -861,7 +861,7 @@ dependencies = [
 
 [[package]]
 name = "keynote"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "flate2",
  "iwork-core",
@@ -871,7 +871,7 @@ dependencies = [
 
 [[package]]
 name = "keynote-cli"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "iwork-core",
  "iwork-testkit",
@@ -887,7 +887,7 @@ dependencies = [
 
 [[package]]
 name = "keynote-pptx"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "iwork-testkit",
  "keynote",
@@ -897,7 +897,7 @@ dependencies = [
 
 [[package]]
 name = "keynote-render"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "flate2",
  "hayro",
@@ -909,7 +909,7 @@ dependencies = [
 
 [[package]]
 name = "keynote-wasm"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "iwork-testkit",
  "keynote",

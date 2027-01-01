@@ -4,7 +4,7 @@
 #   curl -fsSL https://raw.githubusercontent.com/jedi4ever/keynote-rs/main/install.sh | sh
 #
 # Environment:
-#   KN_VERSION      release tag to install (default: latest), e.g. v1.0.0
+#   KN_VERSION      release tag to install (default: latest), e.g. v1.1.0
 #   KN_INSTALL_DIR  where to put `kn` (default: $HOME/.local/bin)
 #   KN_BASE_URL     download from this URL instead of GitHub (mirrors, testing)
 #

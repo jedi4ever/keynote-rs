@@ -57,7 +57,7 @@ kn version --check     # installed version, and whether a newer release exists
 kn update              # replace kn with the latest release
 ```
 
-It installs to `~/.local/bin` (`KN_INSTALL_DIR` changes that, `KN_VERSION=v1.0.0` picks a
+It installs to `~/.local/bin` (`KN_INSTALL_DIR` changes that, `KN_VERSION=v1.1.0` picks a
 release) and checks the download against the release's `SHA256SUMS`. If the plain download
 fails and the GitHub CLI is logged in, the script uses `gh` instead. Release builds come
 from `.github/workflows/release.yml` on a `v*`
@@ -175,7 +175,7 @@ target/release/kn dump --fields talk.key
 
 - Rendered slides against Keynote's own thumbnails, on three sets of decks (`make thumbs`
   writes the per-folder [report](reports/thumbnails.md) for the public one):
-  - the public test set (286 decks, 694 slides with thumbnails): **647 of 694** close, 35
+  - the public test set (286 decks, 694 slides with thumbnails): **648 of 694** close, 34
     partial, 12 different;
   - the maintainer's own decks (65 decks, 14,449 slides, counts only): 12,631 close,
     1,772 partial, 46 different;
