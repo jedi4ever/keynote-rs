@@ -28,7 +28,7 @@ const PICTURES: [(&str, &[u32]); 18] = [
     ("graphpaper_plain", &[0xe6_e7_e9]),
     ("industrial_10x7", &[0x16_10_17]),
     ("leatherbook_cover_hd", &[0x34_25_1e]),
-    ("leatherbook_plain_hd", &[0xd7_cf_c2]),
+    ("leatherbook_plain_hd", &[0xf4_ed_dd]),
     ("showroom2_1024x768", &[0xdf_e2_e7, 0xef_f0_f4]),
     ("showroom2_hd", &[0xdc_df_e4]),
     (
