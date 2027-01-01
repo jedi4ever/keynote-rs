@@ -1,0 +1,3 @@
+# Words the docs use as names, not code (the workspace's clippy.toml does not travel with
+# this crate if it moves into a repository of its own).
+doc-valid-idents = ["PowerPoint", "DrawingML", "PresentationML", "ONLYOFFICE", ".."]

@@ -1156,6 +1156,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "pptx-writer"
+version = "0.1.0"
+dependencies = [
+ "zip",
+]
+
+[[package]]
 name = "proc-macro2"
 version = "1.0.113"
 source = "registry+https://github.com/rust-lang/crates.io-index"
