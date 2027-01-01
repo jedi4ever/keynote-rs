@@ -49,6 +49,7 @@ mod tests {
                 text: text.to_owned(),
                 style: keynote::CharStyle::default(),
                 link: None,
+                picture: None,
             }],
             alignment,
             ..Paragraph::default()

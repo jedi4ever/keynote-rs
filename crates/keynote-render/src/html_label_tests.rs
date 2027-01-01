@@ -9,6 +9,7 @@ fn list(label: ListLabel) -> Paragraph {
                 ..CharStyle::default()
             },
             link: None,
+            picture: None,
         }],
         label: Some(label),
         ..Paragraph::default()
@@ -31,7 +32,7 @@ fn keynote_2_5_text_starts_its_text_indent_after_the_label() {
     paragraph.text_indent = Some(45.0);
     let out = html(&paragraph);
     assert!(out.contains("padding-left:105.0px;"), "{out}");
-    assert!(out.contains("margin-left:-45.0px;width:45.0px"), "{out}");
+    assert!(out.contains("margin-left:-45.0px;min-width:45.0px"), "{out}");
 }
 
 #[test]
@@ -85,4 +86,32 @@ fn a_scaled_text_label_stays_centred_on_the_text() {
     assert!(out.contains("vertical-align:calc(var(--k,1)*-5.2px)"), "{out}");
     paragraph.label_scale = Some(1.0);
     assert!(!html(&paragraph).contains("vertical-align"));
+}
+
+/// Keynote 6+ stores a label's width in ems of the text, so in a shrink-to-fit box the text
+/// indent shrinks with the text (own decks: a list shrunk to 0.4 starts its text 46 pt after
+/// the bullet, not the unshrunk 117 pt); the label indent is in points and stays.
+#[test]
+fn a_label_width_in_ems_shrinks_with_the_text() {
+    let mut paragraph = list(ListLabel::Bullet("•".to_owned()));
+    paragraph.label_indent = Some(10.0);
+    paragraph.label_width = Some(1.5);
+    let out = html(&paragraph);
+    assert!(
+        out.contains("padding-left:calc(10.0px + var(--k,1)*30.0px);"),
+        "{out}"
+    );
+    let label = "margin-left:calc(var(--k,1)*-30.0px);min-width:calc(var(--k,1)*30.0px)";
+    assert!(out.contains(label), "{out}");
+}
+
+/// A label wider than its stored width pushes its text along (Keynote: "10." in a list
+/// whose labels are 0.78 em wide is followed directly by its text, not drawn under it).
+#[test]
+fn a_label_wider_than_its_width_pushes_the_text() {
+    let mut paragraph = list(ListLabel::Number("10.".to_owned()));
+    paragraph.label_width = Some(0.78);
+    let out = html(&paragraph);
+    assert!(out.contains(";min-width:calc(var(--k,1)*"), "{out}");
+    assert!(!out.contains(";width:"), "{out}");
 }

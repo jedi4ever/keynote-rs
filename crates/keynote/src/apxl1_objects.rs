@@ -123,6 +123,9 @@ pub(crate) fn image<'a>(k1: &Keynote1<'a, '_>, element: &'a Element) -> Media {
         source: None,
         reflection: None,
         info: locked_info(element),
+        flip: (false, false),
+        rotation: 0.0,
+        baseline: None,
     }
 }
 

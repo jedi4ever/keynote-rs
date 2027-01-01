@@ -10,6 +10,7 @@ fn keynote_run(text: &str, style: CharStyle) -> keynote::Run {
         text: text.to_owned(),
         style,
         link: None,
+        picture: None,
     }
 }
 
@@ -120,4 +121,32 @@ fn title_case_changes_the_text_and_hollow_or_shadowed_text_is_counted() {
     });
     assert_eq!(r.text, "The Quick Fox");
     assert_eq!(left.count(Loss::OutlinedText), 1);
+}
+
+/// A picture inside a line of text is not written (level 1): it is counted.
+#[test]
+fn a_picture_inside_text_is_counted_as_not_carried_over() {
+    let mut r = keynote_run("", CharStyle::default());
+    r.picture = Some(Box::new(keynote::Media {
+        kind: keynote::MediaKind::Image,
+        frame: None,
+        entry: Some("pic.png".into()),
+        poster: None,
+        crop: None,
+        playback: None,
+        opacity: None,
+        shadow: None,
+        cutout: None,
+        source: None,
+        reflection: None,
+        info: keynote::ObjectInfo::default(),
+        flip: (false, false),
+        rotation: 0.0,
+        baseline: None,
+    }));
+    let counted = with_context(|cx| {
+        let _ = run(&r, 12.0, 1.0, cx);
+        cx.left_out.count(Loss::InlinePicture)
+    });
+    assert_eq!(counted, 1);
 }

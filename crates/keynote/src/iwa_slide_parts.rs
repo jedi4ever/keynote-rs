@@ -22,9 +22,11 @@ pub(crate) struct SlideContent {
 }
 
 /// Adds `shape` (turned by the enclosing groups, innermost last in `turns`). A shape of size
-/// 0 x 0 is auto-sizing text, not a drawn shape.
+/// 0 x 0 is auto-sizing text, not a drawn shape, unless it has a fill or a line: those are
+/// painted around its text.
 pub(crate) fn push_shape(content: &mut SlideContent, turns: &[Turn], shape: Option<Shape>) {
-    let Some(mut shape) = shape.filter(|s| s.frame.width > 0.0 || s.frame.height > 0.0) else {
+    let painted = |s: &Shape| s.fill.is_some() || s.stroke.is_some();
+    let Some(mut shape) = shape.filter(|s| s.frame.width > 0.0 || s.frame.height > 0.0 || painted(s)) else {
         return;
     };
     for turn in turns.iter().rev() {

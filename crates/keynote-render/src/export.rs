@@ -124,7 +124,7 @@ pub fn print_html(
 </style></head><body class=\"print\"><main class=\"deck\">{}</main><script>{SHRINK_JS}</script>{script}</body></html>",
         escape(title),
         slides_html_for(deck, indices, url).replace(" loading=\"lazy\"", "")
-            .replace("<video controls ", "<video "),
+            .replace("controls preload=\"none\"", "preload=\"none\""),
         w = size.width,
         h = size.height,
     )
@@ -163,6 +163,7 @@ pub fn used_entries_for(deck: &Presentation, indices: &[usize]) -> BTreeSet<Stri
         }
         entries.extend(slide.thumbnail.iter().cloned());
         entries.extend(crate::html_label::picture_entries(slide, master));
+        entries.extend(crate::html_run::picture_entries(slide, master));
         let chart_fills = slide
             .charts
             .iter()

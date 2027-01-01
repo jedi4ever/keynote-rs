@@ -28,6 +28,7 @@ mod chart_3d_shadow;
 #[cfg(test)]
 mod chart_3d_test;
 mod chart_format;
+mod chart_guides;
 mod chart_plot;
 mod chart_range;
 mod chart_scale;
@@ -74,6 +75,7 @@ mod html_meta;
 mod html_paragraph;
 mod html_paragraph_layout;
 mod html_reflection;
+mod html_run;
 mod html_shadow;
 mod html_shape;
 mod html_show;

@@ -47,6 +47,7 @@ mod tests {
                 height: 768.0,
             }),
             asset: None,
+            tint: None,
         }
     }
 

@@ -124,7 +124,10 @@ fn deck(kind: u64) -> Vec<u8> {
     add(
         40,
         5023,
-        ProtoWriter::new().message(10000, ProtoWriter::new().varint(21, 1).string(23, "Sales")),
+        ProtoWriter::new().message(
+            10000,
+            ProtoWriter::new().varint(20, 1).varint(21, 1).string(23, "Sales"),
+        ),
     );
     zip_package(&[("Index/Document.iwa", &w.finish())], false)
 }
@@ -160,8 +163,8 @@ fn keynote_6_charts_read_the_grid_by_row_with_frame_legend_and_title() {
     assert_eq!(
         chart.legend,
         Some(Frame {
-            x: 10.0,
-            y: 120.0,
+            x: 160.0,
+            y: 195.0,
             width: 150.0,
             height: 12.0
         })
@@ -181,6 +184,6 @@ fn keynote_6_pie_charts_use_the_pie_fill() {
     let chart = &pie.slides()[0].charts[0];
     assert_eq!(chart.kind, ChartKind::Pie);
     assert_eq!(chart.series[0].fill, rgb(1.0, 0.0, 0.0));
-    let other = open_bytes(deck(7)).unwrap();
-    assert_eq!(other.slides()[0].charts[0].kind, ChartKind::Other(7));
+    let other = open_bytes(deck(11)).unwrap();
+    assert_eq!(other.slides()[0].charts[0].kind, ChartKind::Other(11));
 }

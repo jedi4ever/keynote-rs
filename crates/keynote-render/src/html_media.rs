@@ -14,12 +14,13 @@ pub(crate) fn media_html(media: &Media, url: &dyn Fn(&str) -> String, out: &mut 
     crate::html_shadow::contact_html(&visible, media.shadow.as_ref(), out);
     let _ = write!(
         out,
-        "<div class=\"media\" style=\"left:{}px;top:{}px;width:{}px;height:{}px{}{}{}\">",
+        "<div class=\"media\" style=\"left:{}px;top:{}px;width:{}px;height:{}px{}{}{}{}\">",
         visible.x,
         visible.y,
         visible.width,
         visible.height,
         opacity_css(media.opacity),
+        turn_css(media.rotation),
         crate::html_shadow::shadow_css(media.shadow.as_ref()),
         crate::html_reflection::reflection_css(
             media.reflection.as_ref(),
@@ -29,11 +30,12 @@ pub(crate) fn media_html(media: &Media, url: &dyn Fn(&str) -> String, out: &mut 
         )
     );
     let inner = format!(
-        "style=\"left:{}px;top:{}px;width:{}px;height:{}px\"",
+        "style=\"left:{}px;top:{}px;width:{}px;height:{}px{}\"",
         frame.x - visible.x,
         frame.y - visible.y,
         frame.width,
-        frame.height
+        frame.height,
+        flip_css(media.flip)
     );
     // Instant Alpha: only the inside of the outline shows.
     let inner = match &media.cutout {
@@ -104,6 +106,25 @@ fn playback_attributes(media: &Media) -> String {
         out.push_str(" data-autoplay=\"no\"");
     }
     out
+}
+
+/// `;transform:rotate(..)` for a turned object (Keynote counts counter-clockwise).
+pub(crate) fn turn_css(degrees: f64) -> String {
+    let turn = degrees % 360.0;
+    if turn.abs() < 0.01 || (360.0 - turn.abs()) < 0.01 {
+        return String::new();
+    }
+    format!(";transform:rotate({:.2}deg)", -turn)
+}
+
+/// `;transform:scale(..)` mirroring a flipped picture about its own centre.
+pub(crate) fn flip_css(flip: (bool, bool)) -> &'static str {
+    match flip {
+        (true, true) => ";transform:scale(-1,-1)",
+        (true, false) => ";transform:scale(-1,1)",
+        (false, true) => ";transform:scale(1,-1)",
+        (false, false) => "",
+    }
 }
 
 /// `;opacity:x` for an object drawn see-through, else nothing.

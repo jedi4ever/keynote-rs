@@ -4,10 +4,8 @@ use std::fmt::Write as _;
 
 use keynote::{Alignment, CharStyle, Paragraph};
 
-use crate::escape::escape;
 use crate::font_face::face_css;
 use crate::fonts::font_css;
-use crate::html_char_effects::{effects_css, lang_attribute};
 
 pub(crate) fn paragraph_html(paragraph: &Paragraph, out: &mut String) {
     paragraph_html_marked(paragraph, None, None, out);
@@ -40,12 +38,9 @@ pub(crate) fn paragraph_html_marked(
     let (tab_marks, tab_css) = crate::html_paragraph_layout::tab_attributes(paragraph);
     css.push_str(&tab_css);
     let first = paragraph.runs.first().map(|r| &r.style);
+    crate::html_paragraph_layout::blank_lines(paragraph, &css, out);
     if let Some(size) = first.and_then(|s| s.size) {
         let _ = write!(css, "font-size:calc(var(--k,1)*{size}px);");
-    }
-    // Empty paragraphs before this one: empty lines of its size and spacing.
-    for _ in 0..paragraph.blank_before.min(40) {
-        let _ = write!(out, "<p style=\"{css}\"><br></p>");
     }
     let label = paragraph.label.as_ref().map(|label| {
         // Text starts at the stored text indent (Keynote 2-5, after the label indent), else
@@ -53,13 +48,14 @@ pub(crate) fn paragraph_html_marked(
         let indent = paragraph.label_indent.unwrap_or(0.0);
         let size = first.and_then(|s| s.size).unwrap_or(24.0);
         let gap = (0.6 + 0.6 * paragraph.label_scale.unwrap_or(1.0)) * size;
-        let text = match (paragraph.label_width, paragraph.text_indent) {
-            (Some(width), _) if width > 0.0 => indent + width * size,
-            (_, Some(text)) if text > 0.0 => indent + text,
-            _ => indent + gap,
+        // (width, in ems of the text): a width in ems shrinks with the text (`--k`).
+        let (width, ems) = match (paragraph.label_width, paragraph.text_indent) {
+            (Some(width), _) if width > 0.0 => (width * size, true),
+            (_, Some(text)) if text > 0.0 => (text, false),
+            _ => (gap, true),
         };
-        let _ = write!(css, "padding-left:{text:.1}px;");
-        crate::html_label::label_html(paragraph, label, first, text - indent, url)
+        css.push_str(&crate::html_label::text_start_css(indent, width, ems));
+        crate::html_label::label_html(paragraph, label, first, (width, ems), url)
     });
     css.push_str(&crate::html_paragraph_layout::indent_css(
         paragraph,
@@ -89,23 +85,7 @@ pub(crate) fn paragraph_html_marked(
     }
     marks.push_str(&tab_marks);
     let _ = write!(out, "<p {marks}style=\"{css}\">{}", label.unwrap_or_default());
-    for run in &paragraph.runs {
-        let style = run_css(&run.style) + &effects_css(&run.style);
-        let lang = lang_attribute(&run.style);
-        let text = crate::html_paragraph_layout::text_with_tabs(&escape(&run.text));
-        match &run.link {
-            Some(link) => {
-                let _ = write!(
-                    out,
-                    "<a href=\"{}\"{lang} style=\"{style}\">{text}</a>",
-                    escape(link)
-                );
-            }
-            None => {
-                let _ = write!(out, "<span{lang} style=\"{style}\">{text}</span>");
-            }
-        }
-    }
+    crate::html_run::runs_html(paragraph, url, out);
     out.push_str("</p>");
 }
 
@@ -139,6 +119,7 @@ mod tests {
                     ..CharStyle::default()
                 },
                 link: None,
+                picture: None,
             }],
             ..Paragraph::default()
         };
@@ -176,6 +157,7 @@ mod tests {
             text: "souligné".to_owned(),
             style,
             link: None,
+            picture: None,
         });
         let mut out = String::new();
         super::paragraph_html(&paragraph, &mut out);

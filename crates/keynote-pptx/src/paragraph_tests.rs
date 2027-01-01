@@ -14,6 +14,7 @@ fn para(text: &str, size: f64) -> keynote::Paragraph {
             text: text.into(),
             style,
             link: None,
+            picture: None,
         }],
         ..keynote::Paragraph::default()
     }

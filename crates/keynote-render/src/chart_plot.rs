@@ -36,7 +36,16 @@ impl Plot {
         let scale = scale_for(chart, &|i| !(two && chart.series[i].second_axis));
         let second = two.then(|| second_scale(chart));
         let axis = &chart.value_axis;
-        let tick_width = |s: &Scale, f| widest(s.ticks().into_iter().map(|t| format_value(t, f)), fs);
+        let tick_width = |s: &Scale, f| {
+            let hidden = axis.hide_labels;
+            widest(
+                s.ticks()
+                    .into_iter()
+                    .filter(|_| !hidden)
+                    .map(|t| format_value(t, f)),
+                fs,
+            )
+        };
         let (left, right) = if chart.kind == ChartKind::Bar {
             let categories = widest(chart.categories.iter().cloned(), fs);
             (
@@ -49,6 +58,18 @@ impl Plot {
             });
             (tick_width(&scale, axis.format.as_ref()) + 0.85 * fs, right)
         };
+        if chart.frame_is_plot {
+            // Keynote 6+: the frame is the plot area; labels sit outside it.
+            let right = if second.is_some() { right.min(width) } else { width };
+            return Self {
+                left: 0.0,
+                top,
+                right,
+                bottom: height,
+                scale,
+                second,
+            };
+        }
         Self {
             left,
             top: top + fs * 2.0 / 3.0,
@@ -83,13 +104,10 @@ impl Plot {
             if let Some(grid) = &style.gridlines {
                 line(svg, (self.left, y), (self.right, y), Some(grid));
             }
-            svg.label(
-                self.left - 0.95 * fs,
-                y,
-                Anchor::End,
-                &style.labels,
-                &format_value(tick, chart.value_axis.format.as_ref()),
-            );
+            if !chart.value_axis.hide_labels {
+                let text = format_value(tick, chart.value_axis.format.as_ref());
+                svg.label(self.left - 0.95 * fs, y, Anchor::End, &style.labels, &text);
+            }
         }
         if let Some(second) = &self.second {
             for tick in second.ticks() {
@@ -126,13 +144,10 @@ impl Plot {
             if let Some(grid) = style.gridlines.as_ref().filter(|_| chart.kind == ChartKind::Bar) {
                 line(svg, (x, self.top), (x, self.bottom), Some(grid));
             }
-            svg.text(
-                x,
-                self.bottom + 1.45 * fs,
-                Anchor::Middle,
-                &style.labels,
-                &format_value(tick, format),
-            );
+            if !(chart.kind == ChartKind::Bar && chart.value_axis.hide_labels) {
+                let text = format_value(tick, format);
+                svg.text(x, self.bottom + 1.45 * fs, Anchor::Middle, &style.labels, &text);
+            }
         }
         if chart.kind == ChartKind::Bar {
             line(
@@ -146,15 +161,14 @@ impl Plot {
 
     /// Category names under the plot at `xs`.
     pub(crate) fn category_labels(&self, chart: &Chart, xs: &[f64], svg: &mut Svg<'_>) {
-        let fs = font_size(&chart.style.labels);
+        let style = chart
+            .style
+            .category_labels
+            .as_ref()
+            .unwrap_or(&chart.style.labels);
+        let fs = font_size(style);
         for (name, x) in chart.categories.iter().zip(xs) {
-            svg.text(
-                *x,
-                self.bottom + 1.45 * fs,
-                Anchor::Middle,
-                &chart.style.labels,
-                name,
-            );
+            svg.text(*x, self.bottom + 1.45 * fs, Anchor::Middle, style, name);
         }
     }
 }

@@ -23,7 +23,8 @@ pub(crate) fn grown_paint(
     let frame = text.get(j)?.frame?;
     let s = shape.frame;
     let same = |a: f64, b: f64| (a - b).abs() < 0.01;
-    let grows = s.height == 0.0 && s.width > 0.0;
+    // Its height, its width or both are the text's own.
+    let grows = s.height == 0.0 || s.width == 0.0;
     if !grows || !same(s.x, frame.x) || !same(s.y, frame.y) || !same(s.width, frame.width) {
         return None;
     }
@@ -145,6 +146,36 @@ mod tests {
         assert!(bottom.ends_with("transform:translateY(-100%);"), "{bottom}");
         let turned = with_paint("top:5px;height:0px;transform:rotate(-9.00deg);", "box middle", "");
         assert_eq!(turned, "top:5px;transform:translateY(-50%) rotate(-9.00deg);");
+    }
+
+    /// A box as wide as its text (width 0) is painted around its text too (downloaded
+    /// decks: red labels behind three lines of a closing slide, a black band behind a
+    /// turned caption).
+    #[test]
+    fn a_filled_shape_of_width_0_paints_the_text_box_after_it() {
+        let url = |s: &str| s.to_owned();
+        let spot = Frame {
+            width: 0.0,
+            ..frame(0.0)
+        };
+        let shape = Shape {
+            frame: spot,
+            ..band(0.0)
+        };
+        let text = [TextBlock {
+            frame: Some(spot),
+            ..TextBlock::default()
+        }];
+        let paint = grown_paint(&[shape], 0, Some(&Layer::Text(0)), &text, &url).unwrap();
+        let css = with_paint(
+            "left:-3px;top:-1.5px;height:0px;max-width:var(--sw);",
+            "box auto",
+            &paint,
+        );
+        assert!(
+            css.contains("background:rgba(") && !css.contains("height:0px"),
+            "{css}"
+        );
     }
 
     #[test]

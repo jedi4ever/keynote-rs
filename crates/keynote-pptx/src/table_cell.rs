@@ -31,6 +31,7 @@ pub(crate) fn cell(
                 text: shown,
                 style: cell.text_style.clone(),
                 link: None,
+                picture: None,
             };
             let p = keynote::Paragraph {
                 runs: vec![run],

@@ -15,7 +15,7 @@ Keynote) without Keynote, LibreOffice or a Mac, as a Rust library and the `kn` c
 | --- | --- |
 | A Keynote 1 deck (`presentation.apxl`) | slides laid out and styled: text, bullets, shapes and lines, pictures, tables, master backgrounds, speaker notes; rendered as HTML |
 | A Keynote 2-5 / iWork '05-'09 deck (`index.apxl`) | text with character effects (underline, strike-through, letter spacing, capitals, shadow, highlight) and paragraph layout (indents, tab stops, line spacing), lists with picture bullets, notes, comments, tables with rich text cells, pictures (TIFF and PDF too) and movies (played from the file that holds their data), shapes, charts (2D and 3D), masters and themes, builds and transitions; rendered as HTML |
-| A Keynote 6+ deck (`Index/*.iwa`) | the same (3D charts excepted), plus connection lines, Instant Alpha cut-outs, Display P3 colours, reflections, slide numbers, merged cells, cell formats, checkboxes and star ratings, conditional highlighting, chart symbols, number formats and a second value axis, comments with author, time and the object they are on, pictures' and shapes' accessibility descriptions (as alt text), columns and right-to-left text, and every stored object with decoded protobuf fields. Theme pictures a deck names but does not store (Keynote draws them from the app) are drawn as measured stand-in colours or gradients |
+| A Keynote 6+ deck (`Index/*.iwa`) | the same (3D charts excepted), plus connection lines, Instant Alpha cut-outs, Display P3 colours, reflections, slide numbers, pictures inside a line of text (equations on their own baseline), merged cells, cell formats, checkboxes and star ratings, conditional highlighting, chart symbols, number formats and a second value axis, comments with author, time and the object they are on, pictures' and shapes' accessibility descriptions (as alt text), columns and right-to-left text, and every stored object with decoded protobuf fields. Theme pictures a deck names but does not store (Keynote draws them from the app) are drawn as measured stand-in colours or gradients |
 | Any deck, with `kn info` | generation, contents, the document's language and locale, the build history (which Keynote saved it), and the show settings it stores |
 | A password-protected deck | opened with `--password` (or `KN_PASSWORD`); without it, `kn` says the deck is locked and shows the stored hint |
 
@@ -31,7 +31,8 @@ trendlines and error bars (no sample deck); corner connection lines, hyphenation
 text, a stored right-to-left direction (right-to-left text is drawn by its letters),
 Keynote 6+ ligatures and columns of unequal widths, custom
 cell formats and table names or captions on the slide, build directions in Keynote 6+,
-object titles and captions, paragraph borders and backgrounds, slide numbers in Keynote 1-5
+object titles and captions, paragraph borders and backgrounds, text boxes and groups inside a
+line of text (pictures there are drawn), slide numbers in Keynote 1-5
 (no public deck shows them), comment replies and resolved state (no sample deck),
 self-playing, links-only and looping shows as stored (present mode plays them, the reader
 knows only the default), collapsed slide groups, passwords in the web player, writing

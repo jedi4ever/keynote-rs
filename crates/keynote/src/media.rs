@@ -40,6 +40,14 @@ pub struct Media {
     pub reflection: Option<crate::Reflection>,
     /// Accessibility description and locking.
     pub info: crate::ObjectInfo,
+    /// Mirrored left-right, top-bottom (before the turn).
+    pub flip: (bool, bool),
+    /// Turned by this many degrees counter-clockwise about the frame's centre.
+    pub rotation: f64,
+    /// A picture of an equation (Keynote 6+ picture field 102): how far the equation's
+    /// baseline sits above the picture's bottom edge, in points (below it when negative). In
+    /// a line of text the picture stands on that baseline (ADR 0050).
+    pub baseline: Option<f64>,
 }
 
 /// What happens when a movie reaches its end.

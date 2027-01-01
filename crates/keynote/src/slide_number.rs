@@ -54,10 +54,10 @@ fn fill(block: &mut TextBlock, number: &str) {
         block
             .styled
             .iter_mut()
-            .for_each(|p| p.runs.retain(|r| !r.text.is_empty()));
+            .for_each(|p| p.runs.retain(|r| !r.text.is_empty() || r.picture.is_some()));
         // Blank paragraphs were dropped on reading; one holding only the field goes too.
-        block.styled.retain(|p| !p.text().trim().is_empty());
-        block.paragraphs = block.styled.iter().map(crate::Paragraph::text).collect();
+        block.styled.retain(crate::Paragraph::has_content);
+        block.paragraphs = TextBlock::plain(&block.styled);
     }
 }
 

@@ -64,14 +64,56 @@ impl Svg<'_> {
         };
         let _ = write!(
             self.body,
-            "<text x=\"{x:.2}\" y=\"{y:.2}\" text-anchor=\"{anchor}\" font-size=\"{size}\" fill=\"{color}\" style=\"{}{weight}\">{}</text>",
-            escape(&font),
-            escape(text)
+            "<text x=\"{x:.2}\" y=\"{y:.2}\" text-anchor=\"{anchor}\" font-size=\"{size}\" fill=\"{color}\" style=\"{}{weight}\">",
+            escape(&font)
         );
+        // One line per stored line (a category name may hold a line break), 1.2 em apart.
+        let lines: Vec<&str> = text.split(['\n', '\u{2028}']).collect();
+        if lines.len() == 1 {
+            self.body.push_str(&escape(text));
+        } else {
+            for (i, line) in lines.iter().enumerate() {
+                let dy = if i == 0 { 0.0 } else { 1.2 * size };
+                let _ = write!(
+                    self.body,
+                    "<tspan x=\"{x:.2}\" dy=\"{dy:.2}\">{}</tspan>",
+                    escape(line)
+                );
+            }
+        }
+        self.body.push_str("</text>");
     }
 
     /// Text centred vertically on `y` (baseline a third of an em below).
     pub(crate) fn label(&mut self, x: f64, y: f64, anchor: Anchor, style: &CharStyle, text: &str) {
-        self.text(x, y + font_size(style) * 0.35, anchor, style, text);
+        #[allow(clippy::cast_precision_loss)] // few lines
+        let above = text.split(['\n', '\u{2028}']).count().saturating_sub(1) as f64 * 0.6;
+        self.text(x, y + font_size(style) * (0.35 - above), anchor, style, text);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Anchor, Svg};
+
+    #[test]
+    fn line_breaks_become_lines_not_html_breaks() {
+        let url = |e: &str| e.to_owned();
+        let mut svg = Svg {
+            body: String::new(),
+            defs: String::new(),
+            url: &url,
+        };
+        svg.label(
+            10.0,
+            50.0,
+            Anchor::End,
+            &keynote::CharStyle::default(),
+            "Top\nBottom",
+        );
+        assert!(!svg.body.contains("<br"), "{}", svg.body);
+        assert_eq!(svg.body.matches("<tspan").count(), 2, "{}", svg.body);
+        // Centred on 50: the first line half a line above the single-line baseline.
+        assert!(svg.body.contains("y=\"47.00\""), "{}", svg.body);
     }
 }

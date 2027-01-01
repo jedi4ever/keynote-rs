@@ -86,6 +86,24 @@ pub(crate) fn tab_attributes(paragraph: &Paragraph) -> (String, String) {
 pub(crate) fn text_with_tabs(escaped: &str) -> String {
     escaped.replace('\t', "<span class=\"tab\">\t</span>")
 }
+/// The empty paragraphs before `paragraph`: an empty line each, with the paragraph's
+/// spacing (`css`) and in the empty paragraph's own font and size where known, else
+/// the size of the text that follows.
+pub(crate) fn blank_lines(paragraph: &Paragraph, css: &str, out: &mut String) {
+    let next = paragraph.runs.first().and_then(|r| r.style.size);
+    for index in 0..paragraph.blank_before.min(40) as usize {
+        let own = paragraph.blank_styles.get(index);
+        let _ = write!(out, "<p style=\"{css}");
+        if let Some(size) = own.and_then(|s| s.size).or(next) {
+            let _ = write!(out, "font-size:calc(var(--k,1)*{size}px);");
+        }
+        if let Some(font) = own.and_then(|s| s.font.as_deref()) {
+            out.push_str(&crate::fonts::font_css(font));
+        }
+        out.push_str("\"><br></p>");
+    }
+}
+
 #[cfg(test)]
 #[path = "html_paragraph_layout_tests.rs"]
 mod tests;

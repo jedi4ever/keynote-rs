@@ -37,11 +37,13 @@ impl Slide {
     }
 
     /// The text of every text block in stored order, as `kn text` prints it: one paragraph
-    /// per line, a blank line between blocks. Tables, notes and comments are not included.
+    /// per line, a blank line between blocks (a block holding only pictures has no text and is
+    /// left out). Tables, notes and comments are not included.
     #[must_use]
     pub fn plain_text(&self) -> String {
         self.text
             .iter()
+            .filter(|b| !b.paragraphs.is_empty() || b.styled.is_empty())
             .map(TextBlock::plain_text)
             .collect::<Vec<_>>()
             .join("\n\n")
@@ -91,7 +93,15 @@ mod tests {
     fn plain_text_turns_line_breaks_into_lines() {
         assert_eq!(block(&["a\u{2028}b", "c"], false).plain_text(), "a\nb\nc");
         let s = slide(
-            vec![block(&["one"], false), block(&["two"], false)],
+            vec![
+                block(&["one"], false),
+                // A block holding only a picture: styled paragraphs, no plain text.
+                TextBlock {
+                    styled: vec![crate::Paragraph::default()],
+                    ..TextBlock::default()
+                },
+                block(&["two"], false),
+            ],
             &["x\u{2028}y"],
         );
         assert_eq!(s.plain_text(), "one\n\ntwo");

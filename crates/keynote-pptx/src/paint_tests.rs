@@ -22,6 +22,7 @@ fn picture(entry: Option<&str>, scale: PictureScale, size: Option<Size>) -> keyn
         scale,
         size,
         asset: None,
+        tint: None,
     }
 }
 

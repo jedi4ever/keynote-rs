@@ -14,6 +14,7 @@ fn block(frame: Frame, alignment: Option<Alignment>, layout: Option<TextLayout>)
             text: "Hello".into(),
             style,
             link: None,
+            picture: None,
         }],
         alignment,
         ..keynote::Paragraph::default()

@@ -34,6 +34,8 @@ pub enum Loss {
     PictureBullet,
     /// A paragraph's right indent.
     RightIndent,
+    /// A picture inside a line of text.
+    InlinePicture,
 }
 
 impl Loss {
@@ -58,6 +60,7 @@ impl Loss {
             Loss::TextShadow => ("text shadow", "text shadows"),
             Loss::PictureBullet => ("picture bullet (as a dot)", "picture bullets (as dots)"),
             Loss::RightIndent => ("right indent", "right indents"),
+            Loss::InlinePicture => ("picture inside a line of text", "pictures inside lines of text"),
         }
     }
 }

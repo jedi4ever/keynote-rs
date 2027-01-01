@@ -40,6 +40,8 @@ pub enum Fill {
         /// The application theme picture this fill names when `entry` is `None` (Keynote 6+:
         /// such pictures ship with Keynote and are not in the file).
         asset: Option<String>,
+        /// A colour laid over the stored picture at its alpha (Keynote 6+).
+        tint: Option<Color>,
     },
 }
 

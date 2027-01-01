@@ -16,6 +16,10 @@ const SUBSCRIPT: f64 = -0.25;
 /// A run at `default_size` points when its style stores none; `fade` is the text box's
 /// opacity.
 pub(crate) fn run(r: &keynote::Run, default_size: f64, fade: f64, cx: &mut Context) -> Run {
+    if r.picture.is_some() {
+        // Level 1 writes no pictures inside text: counted, the run stays empty.
+        cx.left_out.add(Loss::InlinePicture, 1);
+    }
     let style = &r.style;
     let size = style.size.filter(|s| *s > 0.0).unwrap_or(default_size);
     let effects = &style.effects;

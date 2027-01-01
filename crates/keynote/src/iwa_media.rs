@@ -65,9 +65,11 @@ impl DataMap {
 }
 
 /// A picture: field 1 drawable (geometry), data in field 11, else 12 (both observed on
-/// nearly every picture), field 5 the mask (3006) whose geometry is the visible part.
+/// nearly every picture), field 5 the mask (3006) whose geometry is the visible part. A
+/// picture with image adjustments (field 14) is shown as its adjusted data (field 15).
 pub(crate) fn image(store: &ObjectStore, message: &Message<'_>, data: &DataMap, offset: (f64, f64)) -> Media {
     let frame = iwa_geometry::drawable_frame(message).map(|f| iwa_geometry::shifted(f, offset));
+    let turn = iwa_geometry::drawable_turn(message);
     let crop = message
         .message(5)
         .and_then(|r| r.varint(1))
@@ -78,7 +80,9 @@ pub(crate) fn image(store: &ObjectStore, message: &Message<'_>, data: &DataMap, 
                 .message(0)
         })
         .and_then(|mask| iwa_geometry::drawable_frame(&mask));
-    let entry = data.entry(message, 11).or_else(|| data.entry(message, 12));
+    let entry = [15, 11, 12]
+        .into_iter()
+        .find_map(|field| data.entry(message, field));
     Media {
         kind: MediaKind::Image,
         frame,
@@ -92,6 +96,9 @@ pub(crate) fn image(store: &ObjectStore, message: &Message<'_>, data: &DataMap, 
         source: None,
         reflection: crate::iwa_object_info::reflection(store, crate::iwa_opacity::style_ref(message, false)),
         info: crate::iwa_object_info::info(message.message(1).as_ref()),
+        flip: (turn.0, false),
+        rotation: turn.1,
+        baseline: message.float(102).map(f64::from),
     }
 }
 
@@ -122,6 +129,7 @@ fn cutout(message: &Message<'_>, frame: Option<crate::Frame>) -> Option<Vec<Path
 /// field 28 set on 1,761.
 pub(crate) fn movie(store: &ObjectStore, message: &Message<'_>, data: &DataMap, offset: (f64, f64)) -> Media {
     let frame = iwa_geometry::drawable_frame(message).map(|f| iwa_geometry::shifted(f, offset));
+    let turn = iwa_geometry::drawable_turn(message);
     Media {
         kind: MediaKind::Movie,
         frame,
@@ -145,6 +153,9 @@ pub(crate) fn movie(store: &ObjectStore, message: &Message<'_>, data: &DataMap, 
         source: None,
         reflection: crate::iwa_object_info::reflection(store, movie_style(message)),
         info: crate::iwa_object_info::info(message.message(1).as_ref()),
+        flip: (turn.0, false),
+        rotation: turn.1,
+        baseline: None,
     }
 }
 

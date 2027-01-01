@@ -26,6 +26,7 @@ pub(crate) fn content_paragraphs(chain: &Chain<'_>) -> Vec<Paragraph> {
                 text: text.to_owned(),
                 style: style.clone(),
                 link: None,
+                picture: None,
             }],
             ..template.clone()
         })

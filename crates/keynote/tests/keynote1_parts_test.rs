@@ -24,6 +24,7 @@ fn slides_show_their_master_background() {
             scale: PictureScale::Stretch,
             size: None,
             asset: None,
+            tint: None,
         })
     );
 }
