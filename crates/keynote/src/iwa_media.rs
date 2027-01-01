@@ -65,7 +65,8 @@ impl DataMap {
 }
 
 /// A picture: field 1 drawable (geometry), data in field 11, else 12 (both observed on
-/// nearly every picture), field 5 the mask (3006) whose geometry is the visible part.
+/// nearly every picture), field 5 the mask (3006) whose geometry is the visible part. A
+/// picture with image adjustments (field 14) is shown as its adjusted data (field 15).
 pub(crate) fn image(store: &ObjectStore, message: &Message<'_>, data: &DataMap, offset: (f64, f64)) -> Media {
     let frame = iwa_geometry::drawable_frame(message).map(|f| iwa_geometry::shifted(f, offset));
     let turn = iwa_geometry::drawable_turn(message);
@@ -79,7 +80,9 @@ pub(crate) fn image(store: &ObjectStore, message: &Message<'_>, data: &DataMap, 
                 .message(0)
         })
         .and_then(|mask| iwa_geometry::drawable_frame(&mask));
-    let entry = data.entry(message, 11).or_else(|| data.entry(message, 12));
+    let entry = [15, 11, 12]
+        .into_iter()
+        .find_map(|field| data.entry(message, field));
     Media {
         kind: MediaKind::Image,
         frame,

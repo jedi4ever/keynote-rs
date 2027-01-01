@@ -99,7 +99,8 @@ fn iwa_images_resolve_data_through_metadata_and_keep_their_mask() {
         5,
         ProtoWriter::new()
             .message(7, &reference(20))
-            .message(7, &reference(30)),
+            .message(7, &reference(30))
+            .message(7, &reference(22)),
     );
     // Picture: data id 129 in field 11, mask 21 at (37.5, -12.5) relative to the picture.
     add(
@@ -114,6 +115,16 @@ fn iwa_images_resolve_data_through_metadata_and_keep_their_mask() {
         21,
         3006,
         ProtoWriter::new().message(1, &drawable(37.5, -12.5, 100.0, 100.0)),
+    );
+    // A picture with image adjustments (field 14): the adjusted picture is data 133 in
+    // field 15, which is what Keynote shows; field 11 keeps the original.
+    add(
+        22,
+        3005,
+        ProtoWriter::new()
+            .message(1, &drawable(0.0, 0.0, 10.0, 10.0))
+            .message(11, &reference(129))
+            .message(15, &reference(133)),
     );
     // Movie: poster data 130 in field 15, movie data 131 in field 14.
     add(
@@ -130,6 +141,7 @@ fn iwa_images_resolve_data_through_metadata_and_keep_their_mask() {
         (130, "poster.png", "poster-130.png"),
         (131, "clip.mov", "clip-131.mov"),
         (132, "st-a.jpg", "st-a-132.jpg"),
+        (133, "pic-adjusted.jpg", "pic-adjusted-133.jpg"),
     ] {
         let mut entry = ProtoWriter::new();
         entry.varint(1, id).string(3, name).string(4, stored);
@@ -143,6 +155,7 @@ fn iwa_images_resolve_data_through_metadata_and_keep_their_mask() {
             ("Data/poster-130.png", b"png"),
             ("Data/clip-131.mov", b"mov"),
             ("Data/st-a-132.jpg", b"thumb"),
+            ("Data/pic-adjusted-133.jpg", b"adjusted"),
         ],
         false,
     );
@@ -155,5 +168,6 @@ fn iwa_images_resolve_data_through_metadata_and_keep_their_mask() {
         (MediaKind::Movie, Some("Data/poster-130.png"))
     );
     assert_eq!(media[1].entry.as_deref(), Some("Data/clip-131.mov"));
+    assert_eq!(media[2].entry.as_deref(), Some("Data/pic-adjusted-133.jpg"));
     assert_eq!(deck.slides()[0].thumbnail.as_deref(), Some("Data/st-a-132.jpg"));
 }
