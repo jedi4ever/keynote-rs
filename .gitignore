@@ -8,3 +8,4 @@ __pycache__/
 /web/dist
 fonts-private/
 fonts-src/
+/tools/pptx/vendor

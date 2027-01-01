@@ -1,9 +1,9 @@
-//! Help for the commands that export with a browser the user has: `pdf`, `movie`.
+//! Help for the export commands: `pdf` and `movie` (with a browser the user has), `pptx`.
 
 use super::{convert, CommandHelp, FILE};
 
 /// The overview's Convert group, in order.
-pub(crate) const CONVERT: &[&CommandHelp] = &[&convert::HTML, &PDF, &MOVIE, &convert::SERVE];
+pub(crate) const CONVERT: &[&CommandHelp] = &[&convert::HTML, &PDF, &PPTX, &MOVIE, &convert::SERVE];
 
 pub(crate) const PDF: CommandHelp = CommandHelp {
     name: "pdf",
@@ -74,6 +74,46 @@ works too)",
         (
             "kn movie --seconds 8 --width 1280 -o talk.mp4 talk.key",
             "Eight seconds a slide, 1280 pixels wide, as MP4",
+        ),
+    ],
+};
+
+pub(crate) const PPTX: CommandHelp = CommandHelp {
+    name: "pptx",
+    summary: "The deck as a PowerPoint file",
+    usage: &["pptx [-o FILE.pptx] [--slides LIST] FILE"],
+    about: "Writes a PowerPoint (.pptx) file with one slide per slide: text boxes (fonts, sizes,\n\
+colours, bold, italic, underline, strike-through, alignment, line spacing, indents,\n\
+bullets and numbers), shapes from their outlines (fills, lines, shadows, opacity),\n\
+pictures (cropped, faded, Instant Alpha outlines; TIFF and PDF pictures as PNG), movies\n\
+and sounds, tables, backgrounds, speaker notes and links. Every object is placed on its\n\
+slide as it is drawn, the master's objects under the slide's own; slides skipped in the\n\
+show stay in the file, hidden. Text is laid out by PowerPoint with the deck's font names,\n\
+so it can wrap differently; boxes Keynote grows with their text get an estimated height.\n\n\
+Not carried over, and counted on one line on standard error: builds, transitions,\n\
+charts, comments, pictures and movies not in the file, Keynote's theme pictures (grey),\n\
+text shadows, outlined text (written filled), right indents, picture bullets (written as\n\
+dots). Contact and curved shadows become drop shadows; title case is written as\n\
+capitalised text; line-end marks are shapes of their own. No masters, layouts or\n\
+placeholders are written.",
+    arguments: &[FILE],
+    options: &[
+        (
+            "-o, --output FILE",
+            "The file to write (default: FILE with the extension .pptx)",
+        ),
+        (
+            "--slides LIST",
+            "Only these slides, e.g. 1-3,7 or 10- (default: all)",
+        ),
+    ],
+    output: "The .pptx file; a summary line on standard output, and what was not carried over\n\
+on standard error.",
+    examples: &[
+        ("kn pptx talk.key", "Write talk.pptx"),
+        (
+            "kn pptx --slides 1-10 -o start.pptx talk.key",
+            "The first ten slides",
         ),
     ],
 };

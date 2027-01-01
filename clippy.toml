@@ -1,1 +1,1 @@
-doc-valid-idents = ["iWork", "Keynote", "LibreOffice", "..", "APXL", "IWA"]
+doc-valid-idents = ["iWork", "Keynote", "LibreOffice", "..", "APXL", "IWA", "PowerPoint", "DrawingML", "PresentationML", "ONLYOFFICE", "PostScript"]

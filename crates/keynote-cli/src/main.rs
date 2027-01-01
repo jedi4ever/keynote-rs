@@ -12,6 +12,7 @@ mod movie;
 mod movie_tools;
 mod password;
 mod pdf;
+mod pptx;
 mod serve;
 mod styles;
 mod table;
@@ -84,6 +85,7 @@ fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
         "html" => html::run(rest, out),
         "movie" => movie::run(rest, out),
         "pdf" => pdf::run(rest, out),
+        "pptx" => pptx::run(rest, out),
         "serve" => serve::run(rest, out),
         other => Err(Failure::Usage(format!("unknown command `{other}`"))),
     }

@@ -1,0 +1,22 @@
+[package]
+name = "keynote-pptx"
+description = "Maps Keynote presentations read by the keynote crate to PowerPoint files (pptx-writer)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+keynote = { path = "../keynote" }
+# Only for the bytes of pictures a browser (and PowerPoint) cannot show: TIFF and PDF
+# pictures become PNG (`browser_bytes`).
+keynote-render = { path = "../keynote-render" }
+pptx-writer = { path = "../pptx-writer" }
+
+[dev-dependencies]
+iwork-testkit = { path = "../iwork-testkit" }
+
+[lints]
+workspace = true

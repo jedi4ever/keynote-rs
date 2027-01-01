@@ -48,4 +48,5 @@
 | 0046 | [Keynote 6+ tables as current Keynote draws them: old cell records, own text styles, line switches, stored sizes](0046-current-keynote-tables.md) | accepted |
 | 0047 | [List labels: pictures, colours, indents and spacing as Keynote shows them](0047-list-labels-as-keynote-shows-them.md) | accepted |
 | 0048 | [What a slide takes from its layout, grown text shapes, PDF art boxes, font kinds](0048-layout-objects-grown-shapes-pdf-art-font-kinds.md) | accepted |
+| 0049 | [PowerPoint export: our own writer crate, a mapping crate, level 1](0049-powerpoint-export.md) | accepted |
 | 0050 | [Pictures inside a line of text](0050-pictures-inside-a-line-of-text.md) | accepted |

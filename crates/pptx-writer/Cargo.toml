@@ -1,0 +1,25 @@
+[package]
+name = "pptx-writer"
+description = "Writes PowerPoint (.pptx) files: slides with text, pictures, shapes, tables, notes and media"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/jedi4ever/keynote-rs"
+rust-version = "1.95"
+keywords = ["pptx", "powerpoint", "presentationml", "ooxml", "slides"]
+categories = ["encoding", "multimedia"]
+readme = "README.md"
+publish = false
+
+# Stand-alone on purpose: no path dependency on any other crate of the repository it lives
+# in, so the folder can move into a repository of its own.
+[dependencies]
+zip = { version = "9", default-features = false, features = ["deflate"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
