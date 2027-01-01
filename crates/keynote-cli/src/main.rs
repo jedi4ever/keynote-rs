@@ -7,6 +7,8 @@ mod html;
 mod info;
 mod info_show;
 mod media;
+mod movie;
+mod movie_tools;
 mod password;
 mod serve;
 mod styles;
@@ -78,6 +80,7 @@ fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
         "table" => table::run(rest, out),
         "media" => media::run(rest, out),
         "html" => html::run(rest, out),
+        "movie" => movie::run(rest, out),
         "serve" => serve::run(rest, out),
         other => Err(Failure::Usage(format!("unknown command `{other}`"))),
     }

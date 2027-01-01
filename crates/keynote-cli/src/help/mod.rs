@@ -36,7 +36,7 @@ const HELP: (&str, &str) = ("-h, --help", "Print this help");
 /// The overview's groups, in order.
 const GROUPS: [(&str, &[&CommandHelp]); 4] = [
     ("Read", &[&read::TEXT, &read::TABLE, &read::MEDIA]),
-    ("Convert", &[&convert::HTML, &convert::SERVE]),
+    ("Convert", &[&convert::HTML, &convert::MOVIE, &convert::SERVE]),
     ("Inspect", &[&inspect::INFO, &inspect::DUMP]),
     ("Other", &[&other::VERSION, &other::UPDATE, &other::HELP]),
 ];

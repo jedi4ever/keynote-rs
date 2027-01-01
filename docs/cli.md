@@ -22,6 +22,7 @@ Read:
 
 Convert:
   html     Every slide as an HTML page, with its pictures and movies
+  movie    The deck as a slideshow movie, with a chapter per slide
   serve    A read-only web viewer for the decks in a folder
 
 Inspect:
@@ -186,6 +187,43 @@ Examples:
   kn html talk.key -o talk-html --slides 1-5   The first five slides into talk-html/
   kn html --print talk.key                     Also talk.html/print.html, to save as PDF
   kn html --single-file -o talk.html talk.key  One self-contained file
+```
+
+## `kn movie`
+
+```text
+kn movie - The deck as a slideshow movie, with a chapter per slide
+
+Usage: kn movie [-o FILE.mov] [--seconds N] [--slides LIST] [--width PX] FILE
+
+Writes a QuickTime movie (H.264) that shows each slide as a still for N seconds,
+with a chapter per slide named by the slide's title (else `Slide N`), so a player's
+chapter menu jumps between slides. Slides skipped in the show are left out.
+
+It needs two programs you have installed; neither is part of kn: Chrome or Chromium
+draws the slides (as `kn html --print` shows them) and ffmpeg writes the movie. Set
+KN_CHROME or KN_FFMPEG to name them, KN_CHROME_ARGS for extra browser options.
+
+Stills only: builds, transitions, sound and movies on slides do not play (a movie
+shows its poster), and slide timings stored in the deck are not used.
+
+Arguments:
+  FILE  A .key file or .key bundle folder (Keynote 1 to today)
+
+Options:
+  -o, --output FILE  The movie to write (default: FILE with the extension .mov; .mp4
+                     works too)
+      --seconds N    How long each slide shows, e.g. 5 or 2.5 (default: 5)
+      --slides LIST  Only these slides, e.g. 1-3,7 or 10- (default: all)
+      --width PX     Scale the movie to this width (default: the slide's own size)
+  -h, --help         Print this help
+
+Output:
+  The movie file; a summary line on standard output.
+
+Examples:
+  kn movie talk.key                                       Write talk.mov, five seconds a slide
+  kn movie --seconds 8 --width 1280 -o talk.mp4 talk.key  Eight seconds a slide, 1280 pixels wide, as MP4
 ```
 
 ## `kn serve`
