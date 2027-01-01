@@ -170,6 +170,7 @@ stores them with the hinted type and the default value, nothing more.
 | Fact | Source |
 | --- | --- |
 | Slide (5) field 1 -> slide style (9); style field 11 = properties, whose field 1 is the background fill; parent style in style field 1 -> field 3 | corpus: dir 6 `black.key`, dir 9 `slide-bg.key` |
+| A slide style whose properties hold field 1 as an empty message stores "no fill": Keynote shows the slide black, not the parent style's fill | a second own set: 10 such styles in 9 of 132 decks, two used by a slide; thumbs: that slide (white parent, white text) 41.5% -> 2.2% in both decks, nothing else moved |
 | Fill: field 1 colour, field 2 gradient {1 kind (0 linear, 1 radial), 2 stops {1 colour, 2 position, 3 inflection}, 3 opacity, 5 {2 angle in radians}}, field 3 image {2 technique (2 = tile), 4 tile size, 6 data id} | corpus: dir 9 `slide-bg.key` (libetonyek: linear / radial / bitmap) |
 | A slide without its own fill shows its master's (slide field 17 -> master's style) | corpus: 118/122 Keynote 6+ decks match libetonyek's `startSlide` fill |
 | Keynote draws a tiled picture fill at the picture's own pixel size over black; the stored tile size (fill 3 field 4) is half of it in the one sample | thumbnail of dir 9 `slide-bg.key` slide 6 |

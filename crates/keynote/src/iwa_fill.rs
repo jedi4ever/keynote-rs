@@ -114,11 +114,15 @@ fn style_fill(store: &ObjectStore, style: Option<u64>, data: &DataMap) -> Option
             .get(next?)
             .filter(|o| o.type_id() == Some(SLIDE_STYLE_TYPE))?
             .message(0)?;
-        if let Some(fill) = message
-            .message(11)
-            .and_then(|p| p.message(1))
-            .and_then(|f| fill(&f, data))
-        {
+        let own = message.message(11).and_then(|p| p.message(1));
+        // An empty fill is "no fill": Keynote shows the slide black, not the parent's fill.
+        if own.as_ref().is_some_and(|f| f.fields().is_empty()) {
+            return Some(Fill::Color(crate::Color {
+                alpha: 1.0,
+                ..crate::Color::default()
+            }));
+        }
+        if let Some(fill) = own.and_then(|f| fill(&f, data)) {
             return Some(fill);
         }
         next = message
