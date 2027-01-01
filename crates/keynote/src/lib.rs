@@ -41,6 +41,7 @@ mod apxl_media;
 mod apxl_obsolete_table;
 mod apxl_page;
 mod apxl_paragraph_layout;
+mod apxl_placeholder_fill;
 mod apxl_shape;
 mod apxl_shape_style;
 mod apxl_slides;

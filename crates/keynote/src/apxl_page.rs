@@ -35,6 +35,8 @@ impl PageContent {
             self.tables.len(),
         );
         collect_shapes(context, drawable, &mut self.shapes);
+        self.shapes
+            .extend(crate::apxl_placeholder_fill::painted(context, drawable));
         collect_media(context, drawable, &mut self.media);
         let blocks = context.drawable_blocks(drawable);
         self.text.extend(blocks.into_iter().filter(|b| !b.is_empty()));

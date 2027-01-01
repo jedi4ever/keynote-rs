@@ -1,6 +1,6 @@
 //! Pre-BNC cell records of Keynote 6 tables (rows without field 6; facts:
 //! `docs/format/keynote-iwa.md`, "Tables"). A 12-byte header: version 4 with the cell type in
-//! byte 1, or version 3 with byte 3 = `0xff` and the type in byte 2; flags (u32) in bytes
+//! byte 1, or version 3 with the type in byte 2 (byte 3 is `0xff`, 0 or 5); flags (u32) in bytes
 //! 4-7, a second flag word in bytes 8-11. Then 4-byte fields in ascending flag order:
 //! `0x2` cell style key, `0x4` text (paragraph) style key, `0x10` a format key (or the
 //! string key when `0x80` is absent), `0x80` string key (a format key in number cells),
@@ -21,6 +21,8 @@ const RICH: u32 = 0x200;
 const WORDS: [u32; 5] = [CELL_STYLE, TEXT_STYLE, FORMAT_OR_STRING, STRING, RICH];
 /// A flag seen with no bytes of its own.
 const EMPTY_FLAG: u32 = 0x1_0000;
+/// Flags seen in version-3 records whose length shows they carry no bytes.
+const NO_BYTES: u32 = 0x08f0_0000;
 /// The 8-byte value (a double) of number and boolean cells.
 const VALUE: u32 = 0x20;
 const HEADER: usize = 12;
@@ -38,11 +40,11 @@ pub(crate) fn decode_old(record: &[u8]) -> Option<OldRecord> {
     let header = record.get(..HEADER)?;
     let kind = match (header[0], header[3]) {
         (4, _) => header[1],
-        (3, 0xff) => header[2],
+        (3, _) => header[2],
         _ => return None,
     };
     let flags = u32::from_le_bytes(header[4..8].try_into().ok()?);
-    let known: u32 = WORDS.iter().sum::<u32>() | EMPTY_FLAG | VALUE;
+    let known: u32 = WORDS.iter().sum::<u32>() | EMPTY_FLAG | NO_BYTES | VALUE;
     let words = WORDS.iter().filter(|b| flags & **b != 0).count();
     let word = |bit: u32| -> Option<u32> {
         if flags & bit == 0 {
@@ -143,9 +145,14 @@ mod tests {
         );
         let cut = old([4, 2, 0, 0], 0x24, 0, &[3, 0]);
         assert_eq!(decode_old(&cut).unwrap().value, None, "value cut short");
-        let odd = old([3, 0, 0, 0xff], 0x08f0_0002, 0, &[4]);
+        let odd = old([3, 0, 0, 0xff], 0x0800_0042, 0, &[4]);
         assert_eq!(decode_old(&odd).unwrap().cell_style, Some(4), "a lone first key");
         assert_eq!(decode_old(&odd).unwrap().value, None);
+        // version 3 with byte 3 = 5 (an own deck): rich text 110, flags without bytes
+        let rich = old([3, 0, 9, 5], 0x0820_0286, 0, &[1506, 1666, 1, 110]);
+        let read = decode_old(&rich).unwrap();
+        assert_eq!(read.value, Some(Record::RichText(110)));
+        assert_eq!((read.cell_style, read.text_style), (Some(1506), Some(1666)));
         assert_eq!(
             decode_old(&old([4, 3, 0, 0], 0x94, 0, &[1])).unwrap().value,
             None,
@@ -153,9 +160,9 @@ mod tests {
         );
         assert_eq!(decode_old(&[5; 16]), None, "BNC record");
         assert_eq!(
-            decode_old(&[3, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+            decode_old(&[2, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
             None,
-            "version 3 without 0xff"
+            "version 2"
         );
     }
 }
