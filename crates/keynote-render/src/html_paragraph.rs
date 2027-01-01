@@ -4,10 +4,8 @@ use std::fmt::Write as _;
 
 use keynote::{Alignment, CharStyle, Paragraph};
 
-use crate::escape::escape;
 use crate::font_face::face_css;
 use crate::fonts::font_css;
-use crate::html_char_effects::{effects_css, lang_attribute};
 
 pub(crate) fn paragraph_html(paragraph: &Paragraph, out: &mut String) {
     paragraph_html_marked(paragraph, None, None, out);
@@ -87,23 +85,7 @@ pub(crate) fn paragraph_html_marked(
     }
     marks.push_str(&tab_marks);
     let _ = write!(out, "<p {marks}style=\"{css}\">{}", label.unwrap_or_default());
-    for run in &paragraph.runs {
-        let style = run_css(&run.style) + &effects_css(&run.style);
-        let lang = lang_attribute(&run.style);
-        let text = crate::html_paragraph_layout::text_with_tabs(&escape(&run.text));
-        match &run.link {
-            Some(link) => {
-                let _ = write!(
-                    out,
-                    "<a href=\"{}\"{lang} style=\"{style}\">{text}</a>",
-                    escape(link)
-                );
-            }
-            None => {
-                let _ = write!(out, "<span{lang} style=\"{style}\">{text}</span>");
-            }
-        }
-    }
+    crate::html_run::runs_html(paragraph, url, out);
     out.push_str("</p>");
 }
 

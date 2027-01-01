@@ -109,7 +109,7 @@ fn playback_attributes(media: &Media) -> String {
 }
 
 /// `;transform:rotate(..)` for a turned object (Keynote counts counter-clockwise).
-fn turn_css(degrees: f64) -> String {
+pub(crate) fn turn_css(degrees: f64) -> String {
     let turn = degrees % 360.0;
     if turn.abs() < 0.01 || (360.0 - turn.abs()) < 0.01 {
         return String::new();
@@ -118,7 +118,7 @@ fn turn_css(degrees: f64) -> String {
 }
 
 /// `;transform:scale(..)` mirroring a flipped picture about its own centre.
-fn flip_css(flip: (bool, bool)) -> &'static str {
+pub(crate) fn flip_css(flip: (bool, bool)) -> &'static str {
     match flip {
         (true, true) => ";transform:scale(-1,-1)",
         (true, false) => ";transform:scale(-1,1)",
