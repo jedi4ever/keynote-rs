@@ -43,7 +43,7 @@ impl Slide {
     pub fn plain_text(&self) -> String {
         self.text
             .iter()
-            .filter(|b| !b.paragraphs.is_empty())
+            .filter(|b| !b.paragraphs.is_empty() || b.styled.is_empty())
             .map(TextBlock::plain_text)
             .collect::<Vec<_>>()
             .join("\n\n")
