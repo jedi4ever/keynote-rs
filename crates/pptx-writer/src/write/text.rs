@@ -34,10 +34,19 @@ pub(crate) fn shape_body(t: &TextBody, fade: f64, cx: &mut PartContext) -> Strin
             emu(gap, 0, hi)
         );
     }
+    let scale = if t.font_scale.is_finite() {
+        t.font_scale.clamp(0.01, 1.0)
+    } else {
+        1.0
+    };
     let fit = match t.autofit {
-        Autofit::None => "<a:noAutofit/>",
-        Autofit::Shape => "<a:spAutoFit/>",
-        Autofit::Shrink => "<a:normAutofit/>",
+        Autofit::None => "<a:noAutofit/>".to_owned(),
+        Autofit::Shape => "<a:spAutoFit/>".to_owned(),
+        Autofit::Shrink if scale < 1.0 => {
+            // ST_TextFontScalePercentOrPercentString: thousandths of a percent.
+            format!("<a:normAutofit fontScale=\"{}\"/>", (scale * 100_000.0).round())
+        }
+        Autofit::Shrink => "<a:normAutofit/>".to_owned(),
     };
     let mut out =
         format!("<p:txBody><a:bodyPr{attrs} rtlCol=\"0\" anchor=\"{anchor}\">{fit}</a:bodyPr><a:lstStyle/>");

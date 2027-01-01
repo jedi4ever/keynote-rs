@@ -45,6 +45,11 @@ fn the_box_keeps_insets_anchoring_wrapping_and_growth() {
         .find("a:bodyPr")
         .clone();
     assert!(shrink.has("a:normAutofit"));
+    assert_eq!(shrink.find("a:normAutofit").attrs.len(), 0, "shown at full size");
+    let smaller = one_box(TextBody::new().autofit(Autofit::Shrink).font_scale(0.625))
+        .find("a:bodyPr")
+        .clone();
+    assert_eq!(smaller.find("a:normAutofit").at("fontScale"), "62500");
     let fixed = one_box(TextBody::new()).find("a:bodyPr").clone();
     assert_eq!((fixed.at("anchor"), fixed.at("wrap")), ("t", "square"));
     assert!(fixed.has("a:noAutofit"));

@@ -36,6 +36,8 @@ object titles and captions, paragraph borders and backgrounds, slide numbers in 
 self-playing, links-only and looping shows as stored (present mode plays them, the reader
 knows only the default), collapsed slide groups, passwords in the web player, writing
 or editing decks,
+in `kn pptx`: builds, transitions, charts, PowerPoint masters and placeholders (every object is
+placed on its slide) and a check in PowerPoint itself,
 a PDF writer of its own (`kn pdf` prints with your browser), a movie with builds, transitions and sound (`kn movie` shows stills). Theme pictures not in the file are stand-ins (a colour or gradient
 measured from Keynote's thumbnails; an unknown one stays grey), and Keynote 2-5 background
 photos come out darker than Keynote draws them. Several stored values are read on a guess where no public deck shows

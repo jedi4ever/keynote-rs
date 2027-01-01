@@ -17,6 +17,9 @@ pub struct TextBody {
     pub autofit: Autofit,
     /// Equal columns: how many, and the gap between two.
     pub columns: Option<(u32, Emu)>,
+    /// With [`Autofit::Shrink`]: the fraction of their size the text is shown at until
+    /// PowerPoint recomputes it (1 is full size; held to 0.01..=1).
+    pub font_scale: f64,
 }
 
 impl Default for TextBody {
@@ -28,6 +31,7 @@ impl Default for TextBody {
             anchor: Anchor::Top,
             autofit: Autofit::None,
             columns: None,
+            font_scale: 1.0,
         }
     }
 }
@@ -68,6 +72,12 @@ impl TextBody {
     #[must_use]
     pub fn autofit(self, autofit: Autofit) -> TextBody {
         TextBody { autofit, ..self }
+    }
+
+    /// Shown at this fraction of its size (with [`Autofit::Shrink`]).
+    #[must_use]
+    pub fn font_scale(self, font_scale: f64) -> TextBody {
+        TextBody { font_scale, ..self }
     }
 
     /// `count` equal columns `gap` apart.

@@ -151,6 +151,23 @@ fn a_shape_of_height_0_before_its_text_paints_the_grown_box() {
 }
 
 #[test]
+fn a_shrinking_box_stores_the_scale_its_text_fits_at() {
+    let shrink = TextLayout {
+        shrink_to_fit: true,
+        insets: Some([0.0; 4]),
+        ..TextLayout::default()
+    };
+    let mut b = block(frame(0.0, 0.0, 400.0, 12.0), None, Some(shrink));
+    b.styled.push(b.styled[0].clone());
+    let body = shape(with_context(|cx| text_box(&b, None, cx))).text.unwrap();
+    // Two lines of 24 points in a 12-point box: a quarter of the size.
+    assert_eq!(
+        (body.autofit, format!("{:.2}", body.font_scale)),
+        (Autofit::Shrink, "0.25".into())
+    );
+}
+
+#[test]
 fn an_empty_box_shows_nothing() {
     let mut b = block(frame(0.0, 0.0, 10.0, 10.0), None, None);
     b.styled.clear();

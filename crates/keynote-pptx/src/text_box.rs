@@ -6,7 +6,7 @@ use pptx_writer::{Anchor, Autofit, Insets, Item, Shape, TextBody, Transform};
 
 use crate::context::Context;
 use crate::paragraph::paragraphs;
-use crate::text_height::estimate;
+use crate::text_height::{estimate, shrink_scale};
 use crate::units::{emu, opacity};
 
 /// Keynote's size for text that stores none.
@@ -55,8 +55,11 @@ pub(crate) fn text_box(block: &TextBlock, grown: Option<&keynote::Shape>, cx: &m
         height = needed;
         autofit = Autofit::Shape;
     }
+    let mut font_scale = 1.0;
     if layout.shrink_to_fit && autofit == Autofit::None {
+        // PowerPoint shrinks only when the text is edited: the scale is stored.
         autofit = Autofit::Shrink;
+        font_scale = shrink_scale(&paras, width - left - right, height - top - bottom);
     }
     let anchor = match layout.vertical {
         VerticalAlign::Top => Anchor::Top,
@@ -66,7 +69,8 @@ pub(crate) fn text_box(block: &TextBlock, grown: Option<&keynote::Shape>, cx: &m
     let mut body = TextBody::new()
         .insets(Insets::new(emu(left), emu(top), emu(right), emu(bottom)))
         .anchor(anchor)
-        .autofit(autofit);
+        .autofit(autofit)
+        .font_scale(font_scale);
     body.paragraphs = paras;
     if let Some(columns) = layout.columns.filter(|c| c.count > 1) {
         body = body.columns(columns.count, emu(columns.gap * (width - left - right)));

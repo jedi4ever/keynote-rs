@@ -9,7 +9,9 @@ use crate::Loss;
 
 pub(crate) fn slide(s: &Slide, master: Option<&Master>, cx: &mut Context) -> pptx_writer::Slide {
     let mut out = pptx_writer::Slide::new().hidden(s.skipped);
-    out.background = crate::background::background(s.background.as_ref(), cx);
+    let (background, underlay) = crate::background::background(s.background.as_ref(), cx);
+    out.background = background;
+    out.items.extend(underlay);
     if let Some(m) = master {
         let order = order_or_default(&m.order, m.shapes.len(), m.media.len(), m.text.len(), 0, 0);
         let kinds = Kinds {

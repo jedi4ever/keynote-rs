@@ -20,6 +20,34 @@ pub(crate) fn estimate(paragraphs: &[Paragraph], width: Option<f64>) -> f64 {
     paragraphs.iter().map(|p| paragraph_height(p, width)).sum()
 }
 
+/// The fraction of their size `paragraphs` must be shown at to fit `height` points set
+/// `width` points wide: Keynote's shrink-to-fit, in steps of 2.5 %, at least 25 %.
+pub(crate) fn shrink_scale(paragraphs: &[Paragraph], width: f64, height: f64) -> f64 {
+    let mut scale = 1.0;
+    while scale > 0.25 {
+        let scaled: Vec<Paragraph> = paragraphs.iter().map(|p| scaled(p, scale)).collect();
+        if estimate(&scaled, Some(width)) <= height {
+            break;
+        }
+        scale -= 0.025;
+    }
+    scale
+}
+
+fn scaled(p: &Paragraph, scale: f64) -> Paragraph {
+    let mut p = p.clone();
+    for r in &mut p.runs {
+        r.size = Some(r.size.unwrap_or(24.0) * scale);
+    }
+    p.end_size = p.end_size.map(|s| s * scale);
+    for spacing in [&mut p.line_spacing, &mut p.space_before, &mut p.space_after] {
+        if let Some(Spacing::Points(pt)) = spacing {
+            *pt *= scale;
+        }
+    }
+    p
+}
+
 fn paragraph_height(p: &Paragraph, width: Option<f64>) -> f64 {
     let size = p
         .runs
@@ -96,6 +124,14 @@ mod tests {
             ),
             "36.0"
         );
+    }
+
+    #[test]
+    fn text_too_tall_for_its_box_is_shown_smaller() {
+        let lines: Vec<Paragraph> = (0..4).map(|_| para("x", 10.0)).collect();
+        // Four lines of 12 points in a 24-point box: half size fits.
+        assert_eq!(format!("{:.3}", shrink_scale(&lines, 100.0, 24.0)), "0.500");
+        assert_eq!(shrink_scale(&lines, 100.0, 100.0), 1.0);
     }
 
     #[test]
