@@ -53,6 +53,7 @@ fn shapes_place_their_path_with_the_transformation_and_take_theme_defaults() {
             scale: PictureScale::Tile,
             size: None,
             asset: None,
+            tint: None,
         })
     );
 }

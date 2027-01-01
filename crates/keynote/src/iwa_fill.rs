@@ -30,8 +30,8 @@ pub(crate) fn color(message: &Message<'_>) -> Option<Color> {
 }
 
 /// A fill `{1: colour | 2: gradient | 3: image}`. Gradient: 1 kind (0 linear, 1 radial),
-/// 2 stops {1 colour, 2 position}, 5 {2 angle}. Image: 2 technique (2 = tile), 4 size,
-/// 6 data id.
+/// 2 stops {1 colour, 2 position}, 5 {2 angle}. Image: 2 technique (2 = tile), 3 tint,
+/// 4 size, 6 data id.
 /// Grey of Keynote's default theme picture fill (dir 9 `shapes-move.key`, `shape-style.key`:
 /// a 50% `#009bfd` tint shows as (46, 124, 172)).
 const THEME_GREY: f64 = 0.36;
@@ -87,6 +87,10 @@ pub(crate) fn fill(message: &Message<'_>, data: &DataMap) -> Option<Fill> {
         Some(4) => crate::PictureScale::Fit,
         _ => crate::PictureScale::Fill,
     };
+    let tint = image
+        .message(3)
+        .and_then(|c| color(&c))
+        .filter(|c| entry.is_some() && c.alpha > 0.0);
     let asset = if entry.is_none() {
         data.asset(&image, 6)
     } else {
@@ -98,6 +102,7 @@ pub(crate) fn fill(message: &Message<'_>, data: &DataMap) -> Option<Fill> {
         scale,
         size,
         asset,
+        tint,
     })
 }
 

@@ -155,6 +155,7 @@ pub(crate) fn fill(style: &Element) -> Option<Fill> {
                 scale,
                 size: None,
                 asset: None,
+                tint: None,
             })
         }
         _ => None,

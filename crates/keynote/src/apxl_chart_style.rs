@@ -110,6 +110,7 @@ fn sized_fill(context: &Context<'_, '_>, value: &Element) -> Option<Fill> {
             scale,
             size,
             asset,
+            tint,
         } => {
             let picture = value.find("filtered-image");
             let entry = entry.or_else(|| crate::apxl_media::data_path(picture?, context.ids));
@@ -127,6 +128,7 @@ fn sized_fill(context: &Context<'_, '_>, value: &Element) -> Option<Fill> {
                 scale,
                 size,
                 asset,
+                tint,
             })
         }
         other => Some(other),

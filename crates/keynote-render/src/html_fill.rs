@@ -34,18 +34,24 @@ pub(crate) fn fill_css(fill: &Fill, url: &dyn Fn(&str) -> String) -> String {
             entry: Some(entry),
             scale,
             size,
+            tint,
             ..
         } => {
             let src = escape(&url(entry));
+            // A tint is a layer of its colour over the picture.
+            let over = tint.as_ref().map_or_else(String::new, |t| {
+                let c = crate::css_color::rgba(t);
+                format!("linear-gradient({c},{c}),")
+            });
             let fit = match (scale, size) {
-                (PictureScale::Tile, _) => return format!("background:#000 url('{src}') repeat;"),
+                (PictureScale::Tile, _) => return format!("background:{over}#000 url('{src}') repeat;"),
                 (PictureScale::Original, Some(s)) => format!("center/{}px {}px", s.width, s.height),
                 (PictureScale::Original, None) => "center".to_owned(),
                 (PictureScale::Stretch, _) => "center/100% 100%".to_owned(),
                 (PictureScale::Fit, _) => "center/contain".to_owned(),
                 (PictureScale::Fill, _) => "center/cover".to_owned(),
             };
-            format!("background:url('{src}') {fit} no-repeat;")
+            format!("background:{over}url('{src}') {fit} no-repeat;")
         }
         // A picture of the application's theme is not in the file: grey, and its name kept
         // in a custom property so tools can tell which picture is missing.
