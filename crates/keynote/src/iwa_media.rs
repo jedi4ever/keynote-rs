@@ -68,6 +68,7 @@ impl DataMap {
 /// nearly every picture), field 5 the mask (3006) whose geometry is the visible part.
 pub(crate) fn image(store: &ObjectStore, message: &Message<'_>, data: &DataMap, offset: (f64, f64)) -> Media {
     let frame = iwa_geometry::drawable_frame(message).map(|f| iwa_geometry::shifted(f, offset));
+    let turn = iwa_geometry::drawable_turn(message);
     let crop = message
         .message(5)
         .and_then(|r| r.varint(1))
@@ -92,6 +93,8 @@ pub(crate) fn image(store: &ObjectStore, message: &Message<'_>, data: &DataMap, 
         source: None,
         reflection: crate::iwa_object_info::reflection(store, crate::iwa_opacity::style_ref(message, false)),
         info: crate::iwa_object_info::info(message.message(1).as_ref()),
+        flip: (turn.0, false),
+        rotation: turn.1,
     }
 }
 
@@ -122,6 +125,7 @@ fn cutout(message: &Message<'_>, frame: Option<crate::Frame>) -> Option<Vec<Path
 /// field 28 set on 1,761.
 pub(crate) fn movie(store: &ObjectStore, message: &Message<'_>, data: &DataMap, offset: (f64, f64)) -> Media {
     let frame = iwa_geometry::drawable_frame(message).map(|f| iwa_geometry::shifted(f, offset));
+    let turn = iwa_geometry::drawable_turn(message);
     Media {
         kind: MediaKind::Movie,
         frame,
@@ -145,6 +149,8 @@ pub(crate) fn movie(store: &ObjectStore, message: &Message<'_>, data: &DataMap, 
         source: None,
         reflection: crate::iwa_object_info::reflection(store, movie_style(message)),
         info: crate::iwa_object_info::info(message.message(1).as_ref()),
+        flip: (turn.0, false),
+        rotation: turn.1,
     }
 }
 

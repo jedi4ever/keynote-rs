@@ -32,3 +32,15 @@ pub(crate) fn shifted(frame: crate::Frame, (dx, dy): (f64, f64)) -> crate::Frame
         ..frame
     }
 }
+
+/// Whether a drawable is flipped horizontally (geometry field 3, flag 4) and its angle in
+/// degrees counter-clockwise (field 4): pictures and movies, as for shapes.
+pub(crate) fn drawable_turn(message: &Message<'_>) -> (bool, f64) {
+    let geometry = message.message(1).and_then(|d| d.message(1));
+    let flipped = geometry.as_ref().and_then(|g| g.varint(3));
+    let degrees = geometry.as_ref().and_then(|g| g.float(4)).map_or(0.0, f64::from);
+    (
+        flipped.is_some_and(|f| f & 4 != 0),
+        if degrees.is_finite() { degrees } else { 0.0 },
+    )
+}

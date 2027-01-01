@@ -58,7 +58,7 @@ fn walk(
 }
 
 /// `sf:horizontalFlip`, `sf:verticalFlip` and `sf:angle` (degrees) of a geometry.
-fn transform(geometry: Option<&Element>) -> (bool, bool, f64) {
+pub(crate) fn transform(geometry: Option<&Element>) -> (bool, bool, f64) {
     let flag = |key: &str| geometry.and_then(|g| g.attribute(key)) == Some("true");
     let degrees = geometry.and_then(|g| number(g, "angle")).unwrap_or(0.0);
     (flag("horizontalFlip"), flag("verticalFlip"), degrees)

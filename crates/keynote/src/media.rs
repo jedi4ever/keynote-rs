@@ -40,6 +40,10 @@ pub struct Media {
     pub reflection: Option<crate::Reflection>,
     /// Accessibility description and locking.
     pub info: crate::ObjectInfo,
+    /// Mirrored left-right, top-bottom (before the turn).
+    pub flip: (bool, bool),
+    /// Turned by this many degrees counter-clockwise about the frame's centre.
+    pub rotation: f64,
 }
 
 /// What happens when a movie reaches its end.

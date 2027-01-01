@@ -50,6 +50,7 @@ fn walk(
 
 fn read<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Media> {
     let frame = own_frame(element, ids);
+    let turn = crate::apxl_shape::transform(element.child("geometry"));
     let crop = element
         .child("crop-geometry")
         .and_then(geometry_frame)
@@ -83,6 +84,8 @@ fn read<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Media> {
             source,
             reflection: None,
             info: crate::ObjectInfo::default(),
+            flip: (turn.0, turn.1),
+            rotation: turn.2,
         });
     }
     // What Keynote shows: the adjusted picture (`filtered`, else `leveled`), else the original.
@@ -104,6 +107,8 @@ fn read<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Media> {
         source: None,
         reflection: None,
         info: crate::ObjectInfo::default(),
+        flip: (turn.0, turn.1),
+        rotation: turn.2,
     })
 }
 
