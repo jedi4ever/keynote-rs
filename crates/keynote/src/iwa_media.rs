@@ -98,6 +98,7 @@ pub(crate) fn image(store: &ObjectStore, message: &Message<'_>, data: &DataMap, 
         info: crate::iwa_object_info::info(message.message(1).as_ref()),
         flip: (turn.0, false),
         rotation: turn.1,
+        baseline: message.float(102).map(f64::from),
     }
 }
 
@@ -154,6 +155,7 @@ pub(crate) fn movie(store: &ObjectStore, message: &Message<'_>, data: &DataMap, 
         info: crate::iwa_object_info::info(message.message(1).as_ref()),
         flip: (turn.0, false),
         rotation: turn.1,
+        baseline: None,
     }
 }
 

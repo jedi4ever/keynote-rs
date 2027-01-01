@@ -86,6 +86,7 @@ fn read<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Media> {
             info: crate::ObjectInfo::default(),
             flip: (turn.0, turn.1),
             rotation: turn.2,
+            baseline: None,
         });
     }
     // What Keynote shows: the adjusted picture (`filtered`, else `leveled`), else the original.
@@ -109,6 +110,7 @@ fn read<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Media> {
         info: crate::ObjectInfo::default(),
         flip: (turn.0, turn.1),
         rotation: turn.2,
+        baseline: None,
     })
 }
 

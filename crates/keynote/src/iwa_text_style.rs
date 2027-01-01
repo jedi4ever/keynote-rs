@@ -4,14 +4,13 @@
 use iwork_core::protobuf::Message;
 use iwork_core::ObjectStore;
 
+use crate::iwa_inline::{anchor, Anchor};
 use crate::iwa_paragraph_layout::table;
 use crate::{Alignment, CharStyle, Paragraph};
 
 const PARAGRAPH_STYLE_TYPE: u32 = 2022;
 const CHARACTER_STYLE_TYPE: u32 = 2021;
 const HYPERLINK_TYPE: u32 = 2032;
-/// A slide-number field, anchored at a U+FFFC through the attachment table (storage field 9).
-const SLIDE_NUMBER_TYPE: u32 = 2043;
 const MAX_PARENTS: usize = 32;
 
 /// A style and its parents (style field 1 `super`, its field 3 `parent`).
@@ -77,7 +76,7 @@ fn at(entries: &[(usize, Option<u64>)], index: usize, carry: bool) -> Option<u64
 
 /// Paragraphs (split at `\n` and U+2029) with runs split at character-style boundaries.
 /// Object anchors (U+FFFC) are dropped, except slide-number fields, which become
-/// [`crate::slide_number::SLIDE_NUMBER_MARK`].
+/// [`crate::slide_number::SLIDE_NUMBER_MARK`], and pictures, which become picture runs.
 pub(crate) fn styled_paragraphs(
     store: &ObjectStore,
     data: &crate::iwa_media::DataMap,
@@ -90,14 +89,6 @@ pub(crate) fn styled_paragraphs(
     let char_styles = table(storage, 8);
     let links = table(storage, 11);
     let attachments = table(storage, 9);
-    let slide_number_at = |index: usize| {
-        attachments.iter().any(|(at, id)| {
-            *at == index
-                && id
-                    .and_then(|id| store.get(id))
-                    .is_some_and(|o| o.type_id() == Some(SLIDE_NUMBER_TYPE))
-        })
-    };
     let languages = crate::iwa_text_effects::languages(storage);
     let url = |id: Option<u64>| {
         let link = store
@@ -155,11 +146,16 @@ pub(crate) fn styled_paragraphs(
             paragraphs.push(std::mem::take(paragraph));
             current = None;
             cached = None; // the paragraph style (part of every run's style) may change
-        } else if c != '\u{fffc}' || slide_number_at(index) {
-            let c = if c == '\u{fffc}' {
-                crate::slide_number::SLIDE_NUMBER_MARK
-            } else {
-                c
+        } else {
+            let anchor = (c == '\u{fffc}').then(|| anchor(store, data, &attachments, index));
+            let (c, picture) = match anchor {
+                None => (c, None),
+                Some(Anchor::SlideNumber) => (crate::slide_number::SLIDE_NUMBER_MARK, None),
+                Some(Anchor::Picture(media)) => (c, Some(media)),
+                Some(Anchor::Unread) => {
+                    index += 1; // U+FFFC is one UTF-16 unit
+                    continue;
+                }
             };
             let char_style = at(&char_styles, index, false);
             let mut style = match &cached {
@@ -178,7 +174,10 @@ pub(crate) fn styled_paragraphs(
                 style.effects.language = Some(language);
             }
             let link = url(at(&links, index, false));
-            paragraph.push(c.encode_utf8(&mut [0; 4]), style, link.as_deref());
+            match picture {
+                Some(media) => paragraph.push_picture(media, style, link),
+                None => paragraph.push(c.encode_utf8(&mut [0; 4]), style, link.as_deref()),
+            }
         }
         index += c.encode_utf16(&mut buffer).len();
     }

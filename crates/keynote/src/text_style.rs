@@ -60,15 +60,18 @@ pub enum Alignment {
     Natural,
 }
 
-/// A stretch of text with one character style.
-#[derive(Debug, Clone, PartialEq)]
+/// A stretch of text with one character style, or a picture inside the line.
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Run {
-    /// The text; a line break is U+2028, a tab `\t`.
+    /// The text; a line break is U+2028, a tab `\t`. Empty for a picture.
     pub text: String,
     /// Its character properties.
     pub style: CharStyle,
     /// The hyperlink target, when the run is link text.
     pub link: Option<String>,
+    /// A picture that sits in the line at this place (Keynote 6+ inline attachment, ADR
+    /// 0050): its frame is at (0, 0) with the stored size. Never merged with other runs.
+    pub picture: Option<Box<crate::Media>>,
 }
 
 /// The label in front of a list paragraph.
@@ -143,27 +146,6 @@ pub struct Paragraph {
     /// The writing direction, when stored; `None` = 'natural' (see
     /// [`Paragraph::writing_direction`]).
     pub direction: Option<crate::WritingDirection>,
-}
-
-impl Paragraph {
-    /// The paragraph's plain text.
-    #[must_use]
-    pub fn text(&self) -> String {
-        self.runs.iter().map(|r| r.text.as_str()).collect()
-    }
-
-    /// Appends text, merging with the last run when style and link are the same.
-    pub(crate) fn push(&mut self, text: &str, style: CharStyle, link: Option<&str>) {
-        match self.runs.last_mut() {
-            Some(last) if last.style == style && last.link.as_deref() == link => last.text.push_str(text),
-            _ if text.is_empty() => {}
-            _ => self.runs.push(Run {
-                text: text.to_owned(),
-                style,
-                link: link.map(str::to_owned),
-            }),
-        }
-    }
 }
 
 /// Where text sits vertically in its box.

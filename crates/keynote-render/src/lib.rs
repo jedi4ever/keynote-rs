@@ -75,6 +75,7 @@ mod html_meta;
 mod html_paragraph;
 mod html_paragraph_layout;
 mod html_reflection;
+mod html_run;
 mod html_shadow;
 mod html_shape;
 mod html_show;

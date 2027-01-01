@@ -92,6 +92,7 @@ mod tests {
                 ..CharStyle::default()
             },
             link: None,
+            picture: None,
         }
     }
 

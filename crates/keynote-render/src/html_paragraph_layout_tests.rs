@@ -13,6 +13,7 @@ fn text(text: &str) -> Vec<Run> {
         text: text.to_owned(),
         style: CharStyle::default(),
         link: None,
+        picture: None,
     }]
 }
 
