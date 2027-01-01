@@ -36,8 +36,15 @@ public decks: no `sf:attachment` element), and no public deck has a type 2003 ob
 3. **Drawing** (`keynote-render`): the picture is an inline box in the line at its stored
    size, standing on the baseline, scaled with the text in shrink-to-fit boxes (`--k`), and
    no wider than the text column (kept in proportion), as Keynote's thumbnails show it. Its
-   files are listed by `used_entries_for`.
-4. **Not read yet:** inline text shapes and groups (25 of 337) are still dropped; they
+   files are listed by `used_entries_for`. Instant Alpha outlines and reflections are not
+   applied to pictures in a line.
+4. **Equations.** Pictures with fields 100-103 are equations (100 = source). Field 102 is
+   the height of the equation's baseline above the picture's bottom; `Media::baseline`
+   keeps it and an equation in a line stands on that baseline (checked on two downloaded
+   slides). Keynote shows some inline equations larger than stored (about 1.2 times in two
+   decks), probably because it typesets them from their source; we draw the stored picture
+   at its stored size and leave that difference open.
+5. **Not read yet:** inline text shapes and groups (25 of 337) are still dropped; they
    are counted in the format notes and listed under README "Not yet". Fields 2-5 of 2003
    are 0 in every attachment seen, so their meaning is not known and they are not read.
 

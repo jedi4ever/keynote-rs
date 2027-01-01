@@ -336,6 +336,26 @@ cupertino-files public fixture deck (downloaded for `kn dump` only, never commit
 | Skipped slides are not numbered and do not count | Keynote User Guide, "Show or hide slide numbers" ("Skipped slides aren't numbered"); no deck shows both (coverage deck 59-61) |
 | Paragraph properties (paragraph style 12) field 32: a stroke `{1: colour, 2: width, 5: 4, 6: pattern {1: 2 none}}`; field 6: a colour with alpha 0. *Probably* the paragraph border and background fill; every stored one draws nothing: not read (coverage deck 63-64) | census of 19,254 paragraph styles (32 in 165, 6 in 489) |
 
+## Objects in a line of text
+
+ADR 0050. Census of 318 downloaded decks (counts only), read with `kn dump --fields`;
+checked against Keynote's own slide thumbnails (pair images, looked at and deleted).
+
+| Fact | Source |
+| --- | --- |
+| A text storage (2001) holds U+FFFC where an object sits in the line; its attachment table (field 9, `{1: UTF-16 index, 2: object}`) points at a type 2003 object (or at a slide-number field 2043, see "Object facts") | downloaded decks: 337 type 2003 objects in 28 decks, each at a U+FFFC of a storage's field 9 |
+| 2003: field 1 `{1: drawable}` references the object; fields 2 (varint), 3 (fixed32), 4 (varint), 5 (fixed32) are 0 in all 337, so what they hold is not known | same census |
+| The drawable is a picture (3005) in 312, a text shape (2011) in 21, a group (3008) in 4; none is referenced by anything but its 2003 object (it is not on the slide otherwise). A picture's drawable field 2 references the storage it sits in | same census |
+| The storages sit in text boxes (2011) 306 times and in placeholders (7) 31 times; none in table cells, notes or comments | same census |
+| The picture's stored position is not its place (pictures in 166 pt wide boxes store (22, 162) and similar); its stored size is the size it shows at. A picture wider than its text column (56 of 281 pictures in boxes with a stored width) shows scaled down to the column, in proportion | Keynote's thumbnail of a downloaded slide with six 166 pt wide boxes: licence badges stored 471 x 166 fill the column width; logos stored 80 x 45 show at that size |
+| It stands on the line's baseline like a letter: the line grows to hold it, and a paragraph holding only a picture is a line of its own | same thumbnail; downloaded slides with small pictures between words |
+| Picture fields 100-103 mark an equation: 100 its source (a string: LaTeX, starting with a backslash or `$`, in 100 inline pictures, MathML in 19, other 99), 101 character properties (3 = size, 7 = colour, 46 = fill), 102 a float, 103 a string. 218 of the 312 inline pictures have them; 118 pictures placed on slides have 101-103 without 100 | census of all pictures in the 28 decks (4,337 pictures) |
+| Field 102 is how far the equation's baseline sits above the picture's bottom edge, in points (negative: below it, e.g. a lone superscript 16.5 pt tall stores -2.35); in the line the equation stands on that baseline, not on its bottom edge | Keynote's thumbnails of two downloaded slides: subscripts of equations go below the text's baseline (`E = J_ρω` rests on the baseline of the words before it) once the picture is lowered by 102; with the bottom edge on the baseline every equation sat high |
+| Inline equations that carry their source (field 100) show in some decks larger than their stored size (about 1.2 times in two decks, about the same in two others); equations placed on slides (no field 100) show at their stored size. *Inferred*: Keynote draws an equation from its source with its own typesetting; we draw the stored picture at its stored size | pair images of four downloaded slides |
+| A picture in a shrink-to-fit box keeps its size relative to the text. *Inferred*: the one slide checked (36 inline pictures sit in shrink-to-fit boxes) does not show whether Keynote shrank that box | pair image of one downloaded slide |
+| Inline text shapes and groups are not read yet (25 of 337) | — |
+| No Keynote 2-5 deck available has an object in its text: no `sf:attachment` element in 34 downloaded and 161 public Keynote 2-5 decks; no public deck has a type 2003 object | `index.apxl` census, `kn dump` of the public corpus |
+
 ## Show settings, slide groups, language (ADR 0044)
 
 | Fact | Source |
