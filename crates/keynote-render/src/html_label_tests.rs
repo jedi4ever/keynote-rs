@@ -86,3 +86,20 @@ fn a_scaled_text_label_stays_centred_on_the_text() {
     paragraph.label_scale = Some(1.0);
     assert!(!html(&paragraph).contains("vertical-align"));
 }
+
+/// Keynote 6+ stores a label's width in ems of the text, so in a shrink-to-fit box the text
+/// indent shrinks with the text (own decks: a list shrunk to 0.4 starts its text 46 pt after
+/// the bullet, not the unshrunk 117 pt); the label indent is in points and stays.
+#[test]
+fn a_label_width_in_ems_shrinks_with_the_text() {
+    let mut paragraph = list(ListLabel::Bullet("•".to_owned()));
+    paragraph.label_indent = Some(10.0);
+    paragraph.label_width = Some(1.5);
+    let out = html(&paragraph);
+    assert!(
+        out.contains("padding-left:calc(10.0px + var(--k,1)*30.0px);"),
+        "{out}"
+    );
+    let label = "margin-left:calc(var(--k,1)*-30.0px);width:calc(var(--k,1)*30.0px)";
+    assert!(out.contains(label), "{out}");
+}

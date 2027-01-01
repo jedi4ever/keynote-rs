@@ -53,13 +53,14 @@ pub(crate) fn paragraph_html_marked(
         let indent = paragraph.label_indent.unwrap_or(0.0);
         let size = first.and_then(|s| s.size).unwrap_or(24.0);
         let gap = (0.6 + 0.6 * paragraph.label_scale.unwrap_or(1.0)) * size;
-        let text = match (paragraph.label_width, paragraph.text_indent) {
-            (Some(width), _) if width > 0.0 => indent + width * size,
-            (_, Some(text)) if text > 0.0 => indent + text,
-            _ => indent + gap,
+        // (width, in ems of the text): a width in ems shrinks with the text (`--k`).
+        let (width, ems) = match (paragraph.label_width, paragraph.text_indent) {
+            (Some(width), _) if width > 0.0 => (width * size, true),
+            (_, Some(text)) if text > 0.0 => (text, false),
+            _ => (gap, true),
         };
-        let _ = write!(css, "padding-left:{text:.1}px;");
-        crate::html_label::label_html(paragraph, label, first, text - indent, url)
+        css.push_str(&crate::html_label::text_start_css(indent, width, ems));
+        crate::html_label::label_html(paragraph, label, first, (width, ems), url)
     });
     css.push_str(&crate::html_paragraph_layout::indent_css(
         paragraph,

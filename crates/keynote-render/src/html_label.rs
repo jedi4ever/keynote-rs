@@ -35,7 +35,7 @@ pub(crate) fn label_html(
     paragraph: &Paragraph,
     label: &ListLabel,
     first: Option<&CharStyle>,
-    width: f64,
+    (width, ems): (f64, bool),
     url: Option<&dyn Fn(&str) -> String>,
 ) -> String {
     let size = first.and_then(|s| s.size);
@@ -85,9 +85,22 @@ pub(crate) fn label_html(
             None => (" data-label=\"dot\"".to_owned(), "•".to_owned()),
         },
     };
-    format!(
-        "<span class=\"label\"{mark} style=\"{css}margin-left:-{width:.1}px;width:{width:.1}px\">{content}</span>"
-    )
+    let place = if ems {
+        format!("margin-left:calc(var(--k,1)*-{width:.1}px);width:calc(var(--k,1)*{width:.1}px)")
+    } else {
+        format!("margin-left:-{width:.1}px;width:{width:.1}px")
+    };
+    format!("<span class=\"label\"{mark} style=\"{css}{place}\">{content}</span>")
+}
+
+/// `padding-left` of a list paragraph: the label indent (points) plus the label's `width`,
+/// which shrinks with the text when it is stored in ems (`ems`).
+pub(crate) fn text_start_css(indent: f64, width: f64, ems: bool) -> String {
+    match (ems, indent.abs() < 0.05) {
+        (false, _) => format!("padding-left:{:.1}px;", indent + width),
+        (true, true) => format!("padding-left:calc(var(--k,1)*{width:.1}px);"),
+        (true, false) => format!("padding-left:calc({indent:.1}px + var(--k,1)*{width:.1}px);"),
+    }
 }
 
 #[cfg(test)]
