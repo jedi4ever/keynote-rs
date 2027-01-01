@@ -3,7 +3,8 @@
 
 use crate::apxl_drawables::Context;
 use crate::apxl_geometry::own_frame;
-use crate::chart::{grid_series, Chart, ChartKind};
+use crate::chart::{Chart, ChartKind};
+use crate::chart_grid::grid_series;
 use crate::xml_tree::Element;
 use crate::Frame;
 

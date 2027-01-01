@@ -71,40 +71,75 @@ fn mixed(chart: &Chart, plot: &Plot, svg: &mut Svg<'_>) {
     }
 }
 
+/// One entry per series, one below the other, the block centred in the frame (Keynote
+/// 6+ legends as tall as their entries: w0174's thumbnails).
+fn legend_column(chart: &Chart, legend: &Frame, frame: &Frame, svg: &mut Svg<'_>) {
+    let em = font_size(&chart.style.legend);
+    let widest = chart
+        .series
+        .iter()
+        .map(|s| text_width(&s.name, em))
+        .fold(0.0, f64::max);
+    let left = legend.x - frame.x + (legend.width - 1.65 * em - widest) / 2.0;
+    #[allow(clippy::cast_precision_loss)] // few entries
+    let pitch = legend.height / chart.series.len() as f64;
+    #[allow(clippy::cast_precision_loss)]
+    for (index, series) in chart.series.iter().enumerate() {
+        let middle = legend.y - frame.y + pitch * (index as f64 + 0.5);
+        entry(chart, index, (left, middle), svg);
+        svg.label(
+            left + 1.65 * em,
+            middle,
+            Anchor::Start,
+            &chart.style.legend,
+            &series.name,
+        );
+    }
+}
+
+/// The swatch (or line and symbol) of series `index`, centred on `middle` at `x`.
+fn entry(chart: &Chart, index: usize, (x, middle): (f64, f64), svg: &mut Svg<'_>) {
+    let series = &chart.series[index];
+    let swatch = 0.85 * font_size(&chart.style.legend);
+    let paint = if chart.three_d {
+        crate::html_chart_3d::paint(chart, index)
+    } else if chart.series_kind(index) == ChartKind::Line {
+        series
+            .stroke
+            .as_ref()
+            .map(|s| Fill::Color(s.color))
+            .or(series.color.map(Fill::Color))
+    } else {
+        series.fill.clone().or(series.color.map(Fill::Color))
+    };
+    let top = middle - swatch / 2.0;
+    if !crate::chart_symbol::legend_mark(chart, index, (x, top), swatch, svg) {
+        let fill = svg.paint(paint.as_ref());
+        let _ = write!(
+            svg.body,
+            "<rect x=\"{x:.2}\" y=\"{top:.2}\" width=\"{swatch:.2}\" height=\"{swatch:.2}\" fill=\"{fill}\"/>"
+        );
+    }
+}
+
 /// One entry per series: a square swatch and the name, centred in the legend frame.
 fn legend_svg(chart: &Chart, legend: &Frame, frame: &Frame, svg: &mut Svg<'_>) {
     let names: Vec<&str> = chart.series.iter().map(|s| s.name.as_str()).collect();
     let Some(last) = names.last() else { return };
     let em = font_size(&chart.style.legend);
+    if legend.height >= 2.2 * em && names.len() > 1 {
+        return legend_column(chart, legend, frame, svg);
+    }
     #[allow(clippy::cast_precision_loss)] // few entries
     let pitch = (legend.width / names.len() as f64).min(LEGEND_PITCH * em);
     #[allow(clippy::cast_precision_loss)]
     let total = pitch * (names.len() - 1) as f64 + 1.65 * em + text_width(last, em);
     let start = legend.x - frame.x + (legend.width - total) / 2.0;
     let middle = legend.y - frame.y + legend.height / 2.0;
-    let swatch = 0.85 * em;
     for (index, series) in chart.series.iter().enumerate() {
         #[allow(clippy::cast_precision_loss)]
         let x = start + pitch * index as f64;
-        let paint = if chart.three_d {
-            crate::html_chart_3d::paint(chart, index)
-        } else if chart.series_kind(index) == ChartKind::Line {
-            series
-                .stroke
-                .as_ref()
-                .map(|s| Fill::Color(s.color))
-                .or(series.color.map(Fill::Color))
-        } else {
-            series.fill.clone().or(series.color.map(Fill::Color))
-        };
-        let top = middle - swatch / 2.0;
-        if !crate::chart_symbol::legend_mark(chart, index, (x, top), swatch, svg) {
-            let fill = svg.paint(paint.as_ref());
-            let _ = write!(
-                svg.body,
-                "<rect x=\"{x:.2}\" y=\"{top:.2}\" width=\"{swatch:.2}\" height=\"{swatch:.2}\" fill=\"{fill}\"/>"
-            );
-        }
+        entry(chart, index, (x, middle), svg);
         svg.label(
             x + 1.65 * em,
             middle,

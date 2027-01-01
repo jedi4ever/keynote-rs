@@ -5,7 +5,6 @@ use std::fmt::Write;
 
 use keynote::{Chart, ChartKind};
 
-use crate::chart_format::format_value;
 use crate::chart_plot::Plot;
 use crate::chart_svg::{font_size, Anchor, Svg};
 use crate::html_chart_paint::stroke_attributes;
@@ -25,16 +24,22 @@ pub(crate) fn slot_centres(count: usize, from: f64, to: f64) -> Vec<f64> {
 pub(crate) fn draw(chart: &Chart, plot: &Plot, svg: &mut Svg<'_>) {
     if chart.kind == ChartKind::Bar {
         plot.horizontal_axis(chart, &plot.scale, svg);
-        let fs = font_size(&chart.style.labels);
+        let style = chart
+            .style
+            .category_labels
+            .as_ref()
+            .unwrap_or(&chart.style.labels);
+        let fs = font_size(style);
         let ys = slot_centres(chart.categories.len(), plot.top, plot.bottom);
         for (name, y) in chart.categories.iter().zip(ys) {
-            svg.label(plot.left - 0.6 * fs, y, Anchor::End, &chart.style.labels, name);
+            svg.label(plot.left - 0.6 * fs, y, Anchor::End, style, name);
         }
     } else {
         plot.vertical_axis(chart, svg);
         let xs = slot_centres(chart.categories.len(), plot.left, plot.right);
         plot.category_labels(chart, &xs, svg);
     }
+    crate::chart_guides::category_lines(chart, plot, chart.categories.len(), svg);
     let all: Vec<usize> = (0..chart.series.len()).collect();
     bars(chart, plot, svg, &all);
 }
@@ -112,20 +117,7 @@ pub(crate) fn bars(chart: &Chart, plot: &Plot, svg: &mut Svg<'_>, picked: &[usiz
                 stroke_attributes(series.stroke.as_ref())
             );
             if series.value_labels {
-                let style = &chart.style.labels;
-                let (lx, ly) = if horizontal {
-                    (to_px + 4.0, y + h / 2.0)
-                } else {
-                    (x + w / 2.0, to_px - 4.0)
-                };
-                let anchor = if horizontal { Anchor::Start } else { Anchor::Middle };
-                svg.label(
-                    lx,
-                    ly,
-                    anchor,
-                    style,
-                    &format_value(value, series.label_format.as_ref()),
-                );
+                crate::chart_guides::bar_label(chart, series, value, (from_px, to_px), (x, y, w, h), svg);
             }
         }
     }

@@ -1,6 +1,7 @@
 //! Charts: what is plotted (kind, categories, series values) and how it is painted
 //! (facts: `docs/format/charts.md`; decision: ADR 0023).
 
+pub use crate::chart_axis::{AutoRange, LabelPlace, ValueAxis};
 use crate::{CharStyle, Fill, Frame, Stroke};
 
 /// How a chart plots its series.
@@ -37,6 +38,8 @@ pub struct Chart {
     pub view: Option<crate::ChartView>,
     /// Where the chart sits (plot area with its axis labels), when stored.
     pub frame: Option<Frame>,
+    /// Keynote 6+: `frame` is the plot area itself; axis labels sit outside it.
+    pub frame_is_plot: bool,
     /// Where the legend sits, in slide coordinates, when shown.
     pub legend: Option<Frame>,
     /// The chart's title, when shown.
@@ -72,6 +75,8 @@ pub struct ChartSeries {
     pub second_axis: bool,
     /// Value labels are shown on the bars, points or wedges.
     pub value_labels: bool,
+    /// Where value labels sit on bars.
+    pub label_place: LabelPlace,
     /// The symbol on each value (line, area and scatter series), when shown.
     pub symbol: Option<crate::ChartSymbol>,
     /// Number format of the value labels (pie charts: of the shares when in percent).
@@ -81,25 +86,6 @@ pub struct ChartSeries {
     pub material: Option<crate::Color>,
 }
 
-/// Range settings of the value axis; unset values are worked out from the data.
-#[derive(Debug, Clone, PartialEq, Default)]
-pub struct ValueAxis {
-    /// Lowest value shown, when set by the user.
-    pub min: Option<f64>,
-    /// Highest value shown, when set by the user.
-    pub max: Option<f64>,
-    /// Number of steps between gridlines (Keynote's default theme: 4).
-    pub steps: Option<u32>,
-    /// The axis title, when shown.
-    pub title: Option<String>,
-    /// A second value axis on the right (series with `second_axis`).
-    pub two_axes: bool,
-    /// Number format of the axis labels, when stored.
-    pub format: Option<crate::NumberFormat>,
-    /// Number format of the second axis' labels, when stored.
-    pub second_format: Option<crate::NumberFormat>,
-}
-
 /// Lines, gaps and text of a chart.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct ChartStyle {
@@ -107,8 +93,14 @@ pub struct ChartStyle {
     pub gridlines: Option<Stroke>,
     /// The category axis line (the bottom border of the plot area), when shown.
     pub axis_line: Option<Stroke>,
+    /// The value axis line (left of columns, below bars), when shown.
+    pub value_axis_line: Option<Stroke>,
+    /// Lines between the categories, when shown.
+    pub category_gridlines: Option<Stroke>,
     /// Text of the axis labels.
     pub labels: CharStyle,
+    /// Text of the category labels when it differs from `labels`.
+    pub category_labels: Option<CharStyle>,
     /// Text of the legend.
     pub legend: CharStyle,
     /// Text of value labels on wedges, bars and points.
@@ -131,6 +123,7 @@ impl Chart {
             three_d: false,
             view: None,
             frame: None,
+            frame_is_plot: false,
             legend: None,
             title: None,
             categories: Vec::new(),
@@ -152,46 +145,4 @@ impl Chart {
             kind => kind,
         }
     }
-}
-
-/// Splits a data grid into series: `rows` x `columns` values, row-major. When
-/// `by_row`, each row is a series and the columns are the categories; otherwise the
-/// other way round. Scatter charts take the series two at a time as (x, y).
-pub(crate) fn grid_series(
-    kind: ChartKind,
-    row_names: Vec<String>,
-    column_names: Vec<String>,
-    values: &[Vec<Option<f64>>],
-    by_row: bool,
-) -> (Vec<String>, Vec<ChartSeries>) {
-    let cell = |r: usize, c: usize| values.get(r).and_then(|row| row.get(c)).copied().flatten();
-    let (names, categories) = if by_row {
-        (row_names, column_names)
-    } else {
-        (column_names, row_names)
-    };
-    let value_at = |s: usize, k: usize| if by_row { cell(s, k) } else { cell(k, s) };
-    let line = |s: usize| (0..categories.len()).map(|k| value_at(s, k)).collect::<Vec<_>>();
-    let series = if kind == ChartKind::Scatter {
-        (0..names.len() / 2)
-            .map(|pair| ChartSeries {
-                // Keynote names pair k after name k (its picture of dir 5 slide 17).
-                name: names[pair].clone(),
-                x_values: line(pair * 2),
-                values: line(pair * 2 + 1),
-                ..ChartSeries::default()
-            })
-            .collect()
-    } else {
-        names
-            .iter()
-            .enumerate()
-            .map(|(s, name)| ChartSeries {
-                name: name.clone(),
-                values: line(s),
-                ..ChartSeries::default()
-            })
-            .collect()
-    };
-    (categories, series)
 }

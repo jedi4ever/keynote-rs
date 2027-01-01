@@ -39,6 +39,31 @@ impl Scale {
         Self { min, max, steps }
     }
 
+    /// The Keynote 6+ automatic range: each step rounded up to a multiple of 0.25 x 10^k
+    /// (steps up to 2.5 x 10^k) or of 0.5 x 10^k (larger ones); `min` / `max` set by the
+    /// user win (downloaded decks' thumbnails: 25,103 -> 26000, 2,285 -> 2400, 96 -> 100).
+    pub(crate) fn fit_quarter(
+        low: f64,
+        high: f64,
+        min: Option<f64>,
+        max: Option<f64>,
+        steps: Option<u32>,
+    ) -> Self {
+        let steps = steps.unwrap_or(4).clamp(1, 100);
+        let low = min.unwrap_or_else(|| low.min(0.0));
+        let high = max.unwrap_or_else(|| high.max(0.0));
+        if let (Some(min), Some(max)) = (min, max) {
+            return Self { min, max, steps };
+        }
+        let raw = ((high - low) / f64::from(steps)).max(f64::EPSILON);
+        let power = 10f64.powf(raw.log10().floor());
+        let grain = if raw / power <= 2.5 { 0.25 } else { 0.5 };
+        let step = (raw / power / grain - 1e-9).ceil() * grain * power;
+        let min = min.unwrap_or_else(|| (low / step + 1e-9).floor() * step);
+        let max = max.unwrap_or_else(|| min + step * f64::from(steps));
+        Self { min, max, steps }
+    }
+
     /// From `low` (0 unless below) to exactly `high`, in `steps` equal steps (a chart's
     /// second value axis in Keynote's pictures, ADR 0042).
     pub(crate) fn to_highest(low: f64, high: f64, steps: Option<u32>) -> Self {

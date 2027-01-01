@@ -1,6 +1,6 @@
 //! Value ranges of a chart's axes from its data (ADR 0023, ADR 0042).
 
-use keynote::Chart;
+use keynote::{AutoRange, Chart};
 
 use crate::chart_scale::Scale;
 
@@ -31,7 +31,10 @@ pub(crate) fn data_range(chart: &Chart, pick: &dyn Fn(usize) -> bool, stacked: b
 pub(crate) fn scale_for(chart: &Chart, pick: &dyn Fn(usize) -> bool) -> Scale {
     let (low, high) = data_range(chart, pick, chart.stacked);
     let axis = &chart.value_axis;
-    Scale::fit(low, high, axis.min, axis.max, axis.steps)
+    match axis.auto_range {
+        AutoRange::NiceStep => Scale::fit(low, high, axis.min, axis.max, axis.steps),
+        AutoRange::TwoDigits => Scale::fit_quarter(low, high, axis.min, axis.max, axis.steps),
+    }
 }
 
 /// The second value axis: from 0 (or its lowest value) to its highest value in the first
