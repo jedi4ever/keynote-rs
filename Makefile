@@ -24,6 +24,7 @@ lint-shell:
 	shellcheck scripts/build-web.sh
 	shellcheck tools/e2e/chromedriver.sh
 	shellcheck tools/fonts/fetch_mac_fonts.sh
+	shellcheck tools/pptx/*.sh
 
 lint-md:
 	uvx --quiet --from pymarkdownlnt pymarkdown -d md013,md024,md033 scan README.md AGENTS.md docs
@@ -64,6 +65,15 @@ differential:
 FONTS_DIR ?= fonts-private
 fonts:
 	tools/fonts/fetch_mac_fonts.sh -o $(FONTS_DIR)
+
+# kn pptx checked outside the Rust tests (ADR 0049, docs/pptx.md): the pptx-writer examples
+# and every public deck converted, each through the ECMA-376 schema check and an ONLYOFFICE
+# render (Docker; AGPL, run as a separate program). Never part of `check`; install the
+# checkers once with tools/pptx/setup.sh, else this prints that it skipped.
+.PHONY: pptx-check
+pptx-check:
+	cargo build -q -p keynote-cli
+	tools/pptx/check_decks.sh $(CURDIR)/target/debug/kn
 
 # Rendered slides vs Keynote's thumbnails (headless Chrome; about 15 minutes).
 thumbs:
