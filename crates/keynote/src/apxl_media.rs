@@ -104,7 +104,7 @@ fn read<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Media> {
         playback: None,
         opacity: None,
         shadow: None,
-        cutout: None,
+        cutout: crate::apxl_cutout::cutout(element, frame),
         source: None,
         reflection: None,
         info: crate::ObjectInfo::default(),

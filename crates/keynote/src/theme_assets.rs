@@ -10,8 +10,9 @@ use crate::{Color, Fill, GradientKind};
 
 /// (picture name without its theme folder, lower case; sRGB colours from top to bottom,
 /// evenly spaced).
-const PICTURES: [(&str, &[u32]); 18] = [
+const PICTURES: [(&str, &[u32]); 21] = [
     ("blackboard_10x7", &[0x4e_51_5c, 0x39_3c_49, 0x2c_2e_3b]),
+    ("blackboard_bk", &[0x6d_6e_78]),
     ("blueprint_blue_hd", &[0x3a_39_46]),
     ("chipboard_hd", &[0xb3_a7_99]),
     ("cotton_paper_10x7", &[0xf9_f6_ef]),
@@ -31,6 +32,7 @@ const PICTURES: [(&str, &[u32]); 18] = [
     ("leatherbook_plain_hd", &[0xf4_ed_dd]),
     ("showroom2_1024x768", &[0xdf_e2_e7, 0xef_f0_f4]),
     ("showroom2_hd", &[0xdc_df_e4]),
+    ("showroom_1024x768", &[0xdf_e2_e7, 0xef_f0_f4]),
     (
         "spotlight_10x7",
         &[0x68_68_68, 0x51_51_51, 0x44_44_44, 0x37_37_37, 0x31_31_31],
@@ -38,6 +40,10 @@ const PICTURES: [(&str, &[u32]); 18] = [
     (
         "spotlight_hd",
         &[0x68_68_68, 0x51_51_51, 0x44_44_44, 0x37_37_37, 0x31_31_31],
+    ),
+    (
+        "storyboard_plain",
+        &[0x1a_22_25, 0x1a_20_22, 0x13_17_19, 0x0e_11_12, 0x0c_10_11],
     ),
     ("vintage_cover", &[0x84_88_6a]),
     ("vintage_plain", &[0xe3_db_b4]),
@@ -52,6 +58,12 @@ fn colour(rgb: u32) -> Color {
 /// colour, or a gradient whose first stop is at the top.
 pub(crate) fn stand_in(asset: &str) -> Option<Fill> {
     let name = asset.rsplit('/').next()?.to_ascii_lowercase();
+    // Keynote 2-5 name the file: `Storyboard_plain.tiff`, a copy `Showroom2_1024x768-1.jpg`.
+    let name = name.split('.').next().unwrap_or_default();
+    let name = match name.rsplit_once('-') {
+        Some((stem, copy)) if !copy.is_empty() && copy.bytes().all(|b| b.is_ascii_digit()) => stem,
+        _ => name,
+    };
     let (_, colours) = PICTURES.iter().find(|(known, _)| *known == name)?;
     if let [only] = colours {
         return Some(Fill::Color(colour(*only)));

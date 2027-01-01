@@ -17,14 +17,18 @@ pub(crate) fn slides(
     Ok(parts)
 }
 
-/// A slide background whose picture is missing is unknown (`None`: the slide shows white);
+/// A slide background whose picture is missing is the theme picture's measured stand-in
+/// (`theme_assets`), else unknown (`None`: the slide shows white);
 /// a shape fill keeps its kind without a picture (drawn as a stand-in grey); a master
 /// picture is left out.
 fn drop_missing_pictures(parts: &mut DeckParts, has: &dyn Fn(&str) -> bool) {
     let missing = |fill: &Option<Fill>| matches!(fill, Some(Fill::Image { entry: Some(e), .. }) if !has(e));
     for slide in &mut parts.slides {
         if missing(&slide.background) {
-            slide.background = None;
+            slide.background = match &slide.background {
+                Some(Fill::Image { entry: Some(e), .. }) => crate::theme_assets::stand_in(e),
+                _ => None,
+            };
         }
         clear_shapes(&mut slide.shapes, has);
         name_missing_labels(&mut slide.text, has);

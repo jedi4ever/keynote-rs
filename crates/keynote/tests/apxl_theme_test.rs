@@ -91,3 +91,27 @@ fn master_pictures_missing_from_the_package_are_left_out() {
     assert_eq!(master.media[0].entry.as_deref(), Some("line.png"));
     assert_eq!(master.order, vec![Layer::Shape(0), Layer::Media(0)]);
 }
+
+/// A theme picture that is not in the file and whose look is measured from Keynote's own
+/// thumbnails is drawn as that stand-in, whatever its extension or copy number.
+#[test]
+fn a_missing_theme_background_with_a_measured_look_is_drawn_as_its_stand_in() {
+    let body = format!(
+        r#"<sf:stylesheet sfa:ID="S0"><sf:slide-style sfa:ID="MS"/>{}{}</sf:stylesheet>{}{}"#,
+        picture_style("DARK", "Shared/Storyboard_plain.tiff"),
+        picture_style("COPY", "theme-files/Storyboard_plain-1.jpg"),
+        master(""),
+        slides(&[
+            r#"<key:style-ref sfa:IDREF="DARK"/>"#,
+            r#"<key:style-ref sfa:IDREF="COPY"/>"#
+        ])
+    );
+    let deck = open_with(&body, &[]);
+    for slide in deck.slides() {
+        let Some(Fill::Gradient { stops, .. }) = &slide.background else {
+            panic!("{:?}", slide.background);
+        };
+        assert_eq!(stops.len(), 5);
+        assert!((stops[0].1.red - f64::from(0x1a_u8) / 255.0).abs() < 1e-9);
+    }
+}

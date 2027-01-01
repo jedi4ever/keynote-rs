@@ -32,6 +32,7 @@ mod apxl_chart_3d;
 mod apxl_chart_marks;
 mod apxl_chart_style;
 mod apxl_comment;
+mod apxl_cutout;
 mod apxl_drawables;
 mod apxl_geometry;
 mod apxl_list;
