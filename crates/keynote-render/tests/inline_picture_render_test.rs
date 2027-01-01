@@ -71,7 +71,8 @@ fn deck() -> keynote::Presentation {
         ProtoWriter::new()
             .message(1, &drawable([22.0, 160.0, 80.0, 40.0], 7))
             .message(5, &reference(41))
-            .message(11, &reference(129)),
+            .message(11, &reference(129))
+            .fixed32(102, 6.5f32.to_bits()),
     );
     add(
         41,
@@ -112,6 +113,9 @@ fn an_inline_picture_sits_in_the_line_between_its_neighbours() {
         deck.to_html().contains(".inline-media{"),
         "its box rules are in the page"
     );
+    // An equation (picture field 102: baseline 6.5 above the picture's bottom, 40 - 6.5 = 33.5
+    // from its top) stands on that baseline: 1.5 above the bottom of the visible part (5 + 30).
+    assert!(img.contains(";vertical-align:calc(var(--k,1)*-1.5px)"), "{img}");
 }
 
 #[test]

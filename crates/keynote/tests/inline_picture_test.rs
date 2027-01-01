@@ -87,7 +87,8 @@ fn deck() -> Presentation {
             .message(1, &drawable([22.0, 160.0, 80.0, 40.0], 7, 90.0))
             .message(5, &reference(41))
             .message(11, &reference(129))
-            .message(15, &reference(130)),
+            .message(15, &reference(130))
+            .fixed32(102, 6.5f32.to_bits()),
     );
     add(
         41,
@@ -143,6 +144,11 @@ fn an_inline_picture_is_a_run_at_its_place_with_crop_flip_turn_and_adjusted_data
     );
     assert_eq!(picture.crop, at(10.0, 5.0, 60.0, 30.0));
     assert_eq!(
+        picture.baseline,
+        Some(6.5),
+        "an equation's baseline above its bottom"
+    );
+    assert_eq!(
         (picture.flip, format!("{:.0}", picture.rotation)),
         ((true, false), "90".to_owned())
     );
@@ -166,6 +172,7 @@ fn a_paragraph_holding_only_a_picture_is_kept_without_stray_anchors_in_the_plain
     assert_eq!(second.runs.len(), 1);
     let picture = second.runs[0].picture.as_deref().unwrap();
     assert_eq!(picture.entry.as_deref(), Some("Data/pic-129.png"));
+    assert_eq!(picture.baseline, None);
     assert!(!block.plain_text().contains('\u{fffc}'));
     // `kn html` must copy the picture's file.
     let entries = deck.slides()[0].text[0].styled.iter().flat_map(|p| p.runs.iter());

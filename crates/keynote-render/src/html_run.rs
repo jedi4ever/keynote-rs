@@ -35,7 +35,8 @@ pub(crate) fn runs_html(paragraph: &Paragraph, url: Option<&dyn Fn(&str) -> Stri
 }
 
 /// A picture in the line: a box of the visible part at its stored size standing on the
-/// baseline, scaled with the text of a shrink-to-fit box (`--k`) and never wider than the
+/// baseline (an equation on its own baseline), scaled with the text of a shrink-to-fit box
+/// (`--k`) and never wider than the
 /// column (kept in proportion), as Keynote's thumbnails show it. The full picture sits inside
 /// in shares of that box, so crop, flip and turn hold at any scale. Instant Alpha outlines
 /// are not applied here (a path in points cannot scale with the box).
@@ -48,12 +49,18 @@ fn inline_picture_html(media: &Media, url: &dyn Fn(&str) -> String) -> String {
         return String::new();
     }
     let share = |part: f64, whole: f64| part / whole * 100.0;
+    // An equation stands on its own baseline (picture field 102, from the picture's bottom).
+    let lift = media
+        .baseline
+        .map(|b| b - (frame.y + frame.height - visible.y - visible.height));
+    let lift = lift.map(|l| format!(";vertical-align:calc(var(--k,1)*{}px)", -l));
     format!(
-        "<span class=\"inline-media\" style=\"width:calc(var(--k,1)*{}px);aspect-ratio:{}/{}{}{}{}\">\
+        "<span class=\"inline-media\" style=\"width:calc(var(--k,1)*{}px);aspect-ratio:{}/{}{}{}{}{}\">\
          <img alt=\"{}\" src=\"{}\" style=\"left:{:.3}%;top:{:.3}%;width:{:.3}%;height:{:.3}%{}\"></span>",
         visible.width,
         visible.width,
         visible.height,
+        lift.unwrap_or_default(),
         crate::html_media::opacity_css(media.opacity),
         crate::html_media::turn_css(media.rotation),
         crate::html_shadow::shadow_css(media.shadow.as_ref()),
