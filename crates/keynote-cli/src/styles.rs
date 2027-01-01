@@ -28,6 +28,9 @@ pub(crate) fn describe(paragraph: &Paragraph) -> String {
         if let Some(link) = &run.link {
             style.push(format!("link {link}"));
         }
+        if let Some(picture) = &run.picture {
+            style.push(format!("picture {}", picture.file_name().unwrap_or("not stored")));
+        }
         let _ = write!(
             out,
             "{{{}}}{}",

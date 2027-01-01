@@ -33,7 +33,9 @@ pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
             Some(name) => writeln!(out, "--- slide {} ({name}) ---", index + 1)?,
             None => writeln!(out, "--- slide {} ---", index + 1)?,
         }
-        for (number, block) in slide.text.iter().enumerate() {
+        // A block holding only pictures has no plain text (ADR 0050): skipped unless styled.
+        let blocks = slide.text.iter().filter(|b| styles || !b.paragraphs.is_empty());
+        for (number, block) in blocks.enumerate() {
             if number > 0 {
                 writeln!(out)?;
             }
