@@ -9,6 +9,7 @@ fn list(label: ListLabel) -> Paragraph {
                 ..CharStyle::default()
             },
             link: None,
+            picture: None,
         }],
         label: Some(label),
         ..Paragraph::default()

@@ -85,7 +85,7 @@ pub struct Master {
 /// paragraph is U+2028; object anchors (U+FFFC) are removed and empty paragraphs dropped.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct TextBlock {
-    /// Paragraphs in order, as plain text.
+    /// Paragraphs in order, as plain text (a paragraph holding only a picture is left out).
     pub paragraphs: Vec<String>,
     /// The same paragraphs with runs and styles (Keynote 6+ so far; one unstyled run per
     /// paragraph elsewhere).
@@ -116,6 +116,7 @@ impl TextBlock {
                 text,
                 style: crate::CharStyle::default(),
                 link: None,
+                picture: None,
             }],
             ..crate::Paragraph::default()
         };
@@ -130,11 +131,13 @@ impl TextBlock {
             for run in &mut paragraph.runs {
                 run.text.retain(|c| c != '\u{fffc}');
             }
-            paragraph.runs.retain(|r| !r.text.is_empty());
+            paragraph
+                .runs
+                .retain(|r| !r.text.is_empty() || r.picture.is_some());
         }
         let (mut blank, mut fonts) = (0, Vec::new());
         for paragraph in &mut styled {
-            let empty = paragraph.text().trim().is_empty();
+            let empty = !paragraph.has_content();
             if empty {
                 // Its own style: as read, else that of its (blank) text.
                 let own = paragraph.blank_styles.pop();
@@ -146,8 +149,8 @@ impl TextBlock {
             paragraph.blank_before = if empty { 0 } else { std::mem::take(&mut blank) };
             blank += u32::from(empty);
         }
-        styled.retain(|p| !p.text().trim().is_empty());
-        let paragraphs = styled.iter().map(crate::Paragraph::text).collect();
+        styled.retain(crate::Paragraph::has_content);
+        let paragraphs = Self::plain(&styled);
         Self {
             paragraphs,
             styled,
@@ -157,6 +160,12 @@ impl TextBlock {
             rotation: 0.0,
             title: false,
         }
+    }
+
+    /// Plain text of the paragraphs that hold text (one holding only a picture has none).
+    pub(crate) fn plain(styled: &[crate::Paragraph]) -> Vec<String> {
+        let text = styled.iter().map(crate::Paragraph::text);
+        text.filter(|t| !t.trim().is_empty()).collect()
     }
 
     /// The block placed at `frame`.
@@ -169,6 +178,6 @@ impl TextBlock {
     /// Whether the block has no paragraph.
     #[must_use]
     pub fn is_empty(&self) -> bool {
-        self.paragraphs.is_empty()
+        self.paragraphs.is_empty() && self.styled.is_empty()
     }
 }

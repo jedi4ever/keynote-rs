@@ -137,6 +137,7 @@ mod tests {
                     ..CharStyle::default()
                 },
                 link: None,
+                picture: None,
             }],
             ..Paragraph::default()
         };
@@ -174,6 +175,7 @@ mod tests {
             text: "souligné".to_owned(),
             style,
             link: None,
+            picture: None,
         });
         let mut out = String::new();
         super::paragraph_html(&paragraph, &mut out);
