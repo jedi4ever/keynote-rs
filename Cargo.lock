@@ -876,6 +876,7 @@ dependencies = [
  "iwork-core",
  "iwork-testkit",
  "keynote",
+ "keynote-pptx",
  "keynote-render",
  "pulldown-cmark",
  "serde_json",

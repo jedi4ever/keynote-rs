@@ -20,6 +20,7 @@ Keynote) without Keynote, LibreOffice or a Mac, as a Rust library and the `kn` c
 | A password-protected deck | opened with `--password` (or `KN_PASSWORD`); without it, `kn` says the deck is locked and shows the stored hint |
 
 Out of it: an HTML page per deck (folder or one file), Markdown, a PDF (`kn pdf`), a
+PowerPoint file of static slides (`kn pptx`, [what maps to what](docs/pptx.md)), a
 slideshow movie with a chapter per slide (`kn movie`, stills only), the pictures
 and movies, a viewer (`kn serve`), a
 [web player](https://jedi4ever.github.io/keynote-rs/) that runs in the browser, and a
@@ -91,6 +92,7 @@ target/release/kn dump --fields talk.key
 | `kn html --print` | Also `print.html`, one slide per page: open it and Print -> Save as PDF |
 | `kn html --single-file` | One self-contained HTML file, pictures and movies inlined |
 | `kn pdf` | A PDF, one slide per page at slide size; needs Chrome installed |
+| `kn pptx` | A PowerPoint file: static slides, every object placed on its slide ([mapping](docs/pptx.md)); prints what it could not carry over |
 | `kn movie` | A slideshow movie (stills, a chapter per slide); needs Chrome and `ffmpeg` installed |
 | `kn serve` | A read-only web viewer for the decks in a folder |
 | `kn info` | Generation, container and contents of a presentation |

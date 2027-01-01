@@ -23,6 +23,7 @@ Read:
 Convert:
   html     Every slide as an HTML page, with its pictures and movies
   pdf      The deck as a PDF, one slide per page
+  pptx     The deck as a PowerPoint file
   movie    The deck as a slideshow movie, with a chapter per slide
   serve    A read-only web viewer for the decks in a folder
 
@@ -219,6 +220,46 @@ Output:
 Examples:
   kn pdf talk.key                             Write talk.pdf
   kn pdf --slides 1-10 -o start.pdf talk.key  The first ten slides
+```
+
+## `kn pptx`
+
+```text
+kn pptx - The deck as a PowerPoint file
+
+Usage: kn pptx [-o FILE.pptx] [--slides LIST] FILE
+
+Writes a PowerPoint (.pptx) file with one slide per slide: text boxes (fonts, sizes,
+colours, bold, italic, underline, strike-through, alignment, line spacing, indents,
+bullets and numbers), shapes from their outlines (fills, lines, shadows, opacity),
+pictures (cropped, faded, Instant Alpha outlines; TIFF and PDF pictures as PNG), movies
+and sounds, tables, backgrounds, speaker notes and links. Every object is placed on its
+slide as it is drawn, the master's objects under the slide's own; slides skipped in the
+show stay in the file, hidden. Text is laid out by PowerPoint with the deck's font names,
+so it can wrap differently; boxes Keynote grows with their text get an estimated height.
+
+Not carried over, and counted on one line on standard error: builds, transitions,
+charts, comments, pictures and movies not in the file, Keynote's theme pictures (grey),
+text shadows, outlined text (written filled), right indents, picture bullets (written as
+dots). Contact and curved shadows become drop shadows; title case is written as
+capitalised text; line-end marks are shapes of their own. No masters, layouts or
+placeholders are written.
+
+Arguments:
+  FILE  A .key file or .key bundle folder (Keynote 1 to today)
+
+Options:
+  -o, --output FILE  The file to write (default: FILE with the extension .pptx)
+      --slides LIST  Only these slides, e.g. 1-3,7 or 10- (default: all)
+  -h, --help         Print this help
+
+Output:
+  The .pptx file; a summary line on standard output, and what was not carried over
+  on standard error.
+
+Examples:
+  kn pptx talk.key                              Write talk.pptx
+  kn pptx --slides 1-10 -o start.pptx talk.key  The first ten slides
 ```
 
 ## `kn movie`

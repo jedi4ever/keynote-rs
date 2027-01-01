@@ -15,6 +15,7 @@ path = "src/main.rs"
 [dependencies]
 keynote = { path = "../keynote" }
 keynote-render = { path = "../keynote-render" }
+keynote-pptx = { path = "../keynote-pptx" }
 iwork-core = { path = "../iwork-core" }
 zip.workspace = true
 pulldown-cmark.workspace = true
