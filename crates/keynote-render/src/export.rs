@@ -124,7 +124,7 @@ pub fn print_html(
 </style></head><body class=\"print\"><main class=\"deck\">{}</main><script>{SHRINK_JS}</script>{script}</body></html>",
         escape(title),
         slides_html_for(deck, indices, url).replace(" loading=\"lazy\"", "")
-            .replace("<video controls ", "<video "),
+            .replace("controls preload=\"none\"", "preload=\"none\""),
         w = size.width,
         h = size.height,
     )

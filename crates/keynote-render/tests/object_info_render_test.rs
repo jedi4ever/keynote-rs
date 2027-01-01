@@ -32,7 +32,7 @@ fn reflection(opacity: f32) -> ProtoWriter {
     r
 }
 
-fn html() -> String {
+fn deck() -> keynote::Presentation {
     let mut w = IwaWriter::new();
     let mut add = |id: u64, type_id: u32, payload: &ProtoWriter| {
         w.object(&ArchiveSpec {
@@ -97,8 +97,20 @@ fn html() -> String {
         ("Data/pic-129.png", b"png"),
         ("Data/clip-131.mov", b"mov"),
     ];
-    let deck = open_bytes(zip_package(&files, false)).unwrap();
-    keynote_render::slide_html(&deck, 0, &|entry| entry.to_owned())
+    open_bytes(zip_package(&files, false)).unwrap()
+}
+
+fn html() -> String {
+    keynote_render::slide_html(&deck(), 0, &|entry| entry.to_owned())
+}
+
+/// A printed page shows a movie as its still, without the browser's player controls,
+/// also when the movie has a description (Keynote's thumbnails show the still).
+#[test]
+fn a_described_movie_has_no_controls_in_print() {
+    let print = keynote_render::print_html(&deck(), "t", &[0], &|entry| entry.to_owned(), None);
+    assert!(print.contains("<video aria-label=\"A wave\" preload"), "{print}");
+    assert!(!print.contains("controls"), "{print}");
 }
 
 #[test]

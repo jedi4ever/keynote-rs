@@ -86,9 +86,9 @@ pub(crate) fn label_html(
         },
     };
     let place = if ems {
-        format!("margin-left:calc(var(--k,1)*-{width:.1}px);width:calc(var(--k,1)*{width:.1}px)")
+        format!("margin-left:calc(var(--k,1)*-{width:.1}px);min-width:calc(var(--k,1)*{width:.1}px)")
     } else {
-        format!("margin-left:-{width:.1}px;width:{width:.1}px")
+        format!("margin-left:-{width:.1}px;min-width:{width:.1}px")
     };
     format!("<span class=\"label\"{mark} style=\"{css}{place}\">{content}</span>")
 }

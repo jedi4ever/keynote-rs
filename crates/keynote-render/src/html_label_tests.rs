@@ -31,7 +31,7 @@ fn keynote_2_5_text_starts_its_text_indent_after_the_label() {
     paragraph.text_indent = Some(45.0);
     let out = html(&paragraph);
     assert!(out.contains("padding-left:105.0px;"), "{out}");
-    assert!(out.contains("margin-left:-45.0px;width:45.0px"), "{out}");
+    assert!(out.contains("margin-left:-45.0px;min-width:45.0px"), "{out}");
 }
 
 #[test]
@@ -100,6 +100,17 @@ fn a_label_width_in_ems_shrinks_with_the_text() {
         out.contains("padding-left:calc(10.0px + var(--k,1)*30.0px);"),
         "{out}"
     );
-    let label = "margin-left:calc(var(--k,1)*-30.0px);width:calc(var(--k,1)*30.0px)";
+    let label = "margin-left:calc(var(--k,1)*-30.0px);min-width:calc(var(--k,1)*30.0px)";
     assert!(out.contains(label), "{out}");
+}
+
+/// A label wider than its stored width pushes its text along (Keynote: "10." in a list
+/// whose labels are 0.78 em wide is followed directly by its text, not drawn under it).
+#[test]
+fn a_label_wider_than_its_width_pushes_the_text() {
+    let mut paragraph = list(ListLabel::Number("10.".to_owned()));
+    paragraph.label_width = Some(0.78);
+    let out = html(&paragraph);
+    assert!(out.contains(";min-width:calc(var(--k,1)*"), "{out}");
+    assert!(!out.contains(";width:"), "{out}");
 }
