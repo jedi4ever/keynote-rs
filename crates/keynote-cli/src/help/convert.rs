@@ -1,4 +1,4 @@
-//! Help for the commands that convert: `html`, `movie`, `serve`.
+//! Help for the commands that convert: `html`, `serve` (`pdf`, `movie`: `export.rs`).
 
 use super::{CommandHelp, FILE};
 
@@ -61,48 +61,6 @@ when asked), or with --single-file one file; a summary line on standard output."
         (
             "kn html --single-file -o talk.html talk.key",
             "One self-contained file",
-        ),
-    ],
-};
-
-pub(crate) const MOVIE: CommandHelp = CommandHelp {
-    name: "movie",
-    summary: "The deck as a slideshow movie, with a chapter per slide",
-    usage: &["movie [-o FILE.mov] [--seconds N] [--slides LIST] [--width PX] FILE"],
-    about: "Writes a QuickTime movie (H.264) that shows each slide as a still for N seconds,\n\
-with a chapter per slide named by the slide's title (else `Slide N`), so a player's\n\
-chapter menu jumps between slides. Slides skipped in the show are left out.\n\n\
-It needs two programs you have installed; neither is part of kn: Chrome or Chromium\n\
-draws the slides (as `kn html --print` shows them) and ffmpeg writes the movie. Set\n\
-KN_CHROME or KN_FFMPEG to name them, KN_CHROME_ARGS for extra browser options.\n\n\
-Stills only: builds, transitions, sound and movies on slides do not play (a movie\n\
-shows its poster), and slide timings stored in the deck are not used.",
-    arguments: &[FILE],
-    options: &[
-        (
-            "-o, --output FILE",
-            "The movie to write (default: FILE with the extension .mov; .mp4\n\
-works too)",
-        ),
-        (
-            "--seconds N",
-            "How long each slide shows, e.g. 5 or 2.5 (default: 5)",
-        ),
-        (
-            "--slides LIST",
-            "Only these slides, e.g. 1-3,7 or 10- (default: all)",
-        ),
-        (
-            "--width PX",
-            "Scale the movie to this width (default: the slide's own size)",
-        ),
-    ],
-    output: "The movie file; a summary line on standard output.",
-    examples: &[
-        ("kn movie talk.key", "Write talk.mov, five seconds a slide"),
-        (
-            "kn movie --seconds 8 --width 1280 -o talk.mp4 talk.key",
-            "Eight seconds a slide, 1280 pixels wide, as MP4",
         ),
     ],
 };

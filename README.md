@@ -19,8 +19,8 @@ Keynote) without Keynote, LibreOffice or a Mac, as a Rust library and the `kn` c
 | Any deck, with `kn info` | generation, contents, the document's language and locale, the build history (which Keynote saved it), and the show settings it stores |
 | A password-protected deck | opened with `--password` (or `KN_PASSWORD`); without it, `kn` says the deck is locked and shows the stored hint |
 
-Out of it: an HTML page per deck (folder or one file), Markdown, a print page to save as
-PDF, a slideshow movie with a chapter per slide (`kn movie`, stills only), the pictures
+Out of it: an HTML page per deck (folder or one file), Markdown, a PDF (`kn pdf`), a
+slideshow movie with a chapter per slide (`kn movie`, stills only), the pictures
 and movies, a viewer (`kn serve`), a
 [web player](https://jedi4ever.github.io/keynote-rs/) that runs in the browser, and a
 desktop app. The [capability table](#capabilities) shows what is done and what is partial.
@@ -35,7 +35,7 @@ object titles and captions, paragraph borders and backgrounds, slide numbers in 
 self-playing, links-only and looping shows as stored (present mode plays them, the reader
 knows only the default), collapsed slide groups, passwords in the web player, writing
 or editing decks,
-a native PDF writer, a movie with builds, transitions and sound (`kn movie` shows stills). Theme pictures not in the file are stand-ins (a colour or gradient
+a PDF writer of its own (`kn pdf` prints with your browser), a movie with builds, transitions and sound (`kn movie` shows stills). Theme pictures not in the file are stand-ins (a colour or gradient
 measured from Keynote's thumbnails; an unknown one stays grey), and Keynote 2-5 background
 photos come out darker than Keynote draws them. Several stored values are read on a guess where no public deck shows
 them (marked "inferred" in the [format notes](docs/format/README.md)); a
@@ -90,6 +90,7 @@ target/release/kn dump --fields talk.key
 | `kn html` | Every slide as an HTML page with its media (`-o DIR`, `--slides`, `--thumbnails`) |
 | `kn html --print` | Also `print.html`, one slide per page: open it and Print -> Save as PDF |
 | `kn html --single-file` | One self-contained HTML file, pictures and movies inlined |
+| `kn pdf` | A PDF, one slide per page at slide size; needs Chrome installed |
 | `kn movie` | A slideshow movie (stills, a chapter per slide); needs Chrome and `ffmpeg` installed |
 | `kn serve` | A read-only web viewer for the decks in a folder |
 | `kn info` | Generation, container and contents of a presentation |

@@ -84,7 +84,7 @@ pub(crate) fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
         .unwrap_or_else(|| request.path.with_extension("mov"));
     let output = std::env::current_dir()?.join(output);
 
-    let work = tools::WorkDir::new()?;
+    let work = crate::browser::WorkDir::new("movie")?;
     deck.write_html_dir_with(work.path(), &request.options)
         .map_err(|e| Failure::Runtime(format!("{}: {e}", work.path().display())))?;
     let size = deck.slide_size().unwrap_or(keynote::Size {

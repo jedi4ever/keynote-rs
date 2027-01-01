@@ -3,6 +3,7 @@
 //! `docs/cli.md` is generated from the output (`make cli-docs`; a test fails on drift).
 
 mod convert;
+mod export;
 mod inspect;
 mod other;
 mod read;
@@ -30,13 +31,12 @@ pub(crate) struct CommandHelp {
 
 /// The `FILE` argument most commands take.
 pub(crate) const FILE: (&str, &str) = ("FILE", "A .key file or .key bundle folder (Keynote 1 to today)");
-
 const HELP: (&str, &str) = ("-h, --help", "Print this help");
 
 /// The overview's groups, in order.
 const GROUPS: [(&str, &[&CommandHelp]); 4] = [
     ("Read", &[&read::TEXT, &read::TABLE, &read::MEDIA]),
-    ("Convert", &[&convert::HTML, &convert::MOVIE, &convert::SERVE]),
+    ("Convert", export::CONVERT),
     ("Inspect", &[&inspect::INFO, &inspect::DUMP]),
     ("Other", &[&other::VERSION, &other::UPDATE, &other::HELP]),
 ];

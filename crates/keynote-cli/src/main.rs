@@ -1,5 +1,6 @@
 //! `kn`: inspect and convert Apple Keynote presentations.
 
+mod browser;
 mod dump;
 mod export_zip;
 mod help;
@@ -10,6 +11,7 @@ mod media;
 mod movie;
 mod movie_tools;
 mod password;
+mod pdf;
 mod serve;
 mod styles;
 mod table;
@@ -81,6 +83,7 @@ fn run(args: &[String], out: &mut dyn Write) -> Result<(), Failure> {
         "media" => media::run(rest, out),
         "html" => html::run(rest, out),
         "movie" => movie::run(rest, out),
+        "pdf" => pdf::run(rest, out),
         "serve" => serve::run(rest, out),
         other => Err(Failure::Usage(format!("unknown command `{other}`"))),
     }

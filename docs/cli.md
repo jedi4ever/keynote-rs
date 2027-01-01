@@ -22,6 +22,7 @@ Read:
 
 Convert:
   html     Every slide as an HTML page, with its pictures and movies
+  pdf      The deck as a PDF, one slide per page
   movie    The deck as a slideshow movie, with a chapter per slide
   serve    A read-only web viewer for the decks in a folder
 
@@ -187,6 +188,37 @@ Examples:
   kn html talk.key -o talk-html --slides 1-5   The first five slides into talk-html/
   kn html --print talk.key                     Also talk.html/print.html, to save as PDF
   kn html --single-file -o talk.html talk.key  One self-contained file
+```
+
+## `kn pdf`
+
+```text
+kn pdf - The deck as a PDF, one slide per page
+
+Usage: kn pdf [-o FILE.pdf] [--slides LIST] FILE
+
+Writes a PDF with one slide per page at the slide's own size: what the page of
+`kn html --print` shows, printed for you. Text stays text (it can be searched and
+copied). Slides skipped in the show are left out.
+
+It needs a Chrome or Chromium you have installed; it is not part of kn. Set KN_CHROME
+to name the program, KN_CHROME_ARGS for extra browser options. Fonts come from this
+computer, so text can wrap differently from Keynote.
+
+Arguments:
+  FILE  A .key file or .key bundle folder (Keynote 1 to today)
+
+Options:
+  -o, --output FILE  The PDF to write (default: FILE with the extension .pdf)
+      --slides LIST  Only these slides, e.g. 1-3,7 or 10- (default: all)
+  -h, --help         Print this help
+
+Output:
+  The PDF file; a summary line on standard output.
+
+Examples:
+  kn pdf talk.key                             Write talk.pdf
+  kn pdf --slides 1-10 -o start.pdf talk.key  The first ten slides
 ```
 
 ## `kn movie`
