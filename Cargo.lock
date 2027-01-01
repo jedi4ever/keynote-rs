@@ -885,6 +885,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "keynote-pptx"
+version = "1.0.0"
+dependencies = [
+ "iwork-testkit",
+ "keynote",
+ "keynote-render",
+ "pptx-writer",
+]
+
+[[package]]
 name = "keynote-render"
 version = "1.0.0"
 dependencies = [

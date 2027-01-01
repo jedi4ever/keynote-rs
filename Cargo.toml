@@ -9,6 +9,7 @@ members = [
     "crates/keynote-wasm",
     "crates/differential",
     "crates/pptx-writer",
+    "crates/keynote-pptx",
 ]
 # The desktop app has its own workspace and Cargo.lock (ADR 0018): `make check` needs no
 # webkit2gtk.
