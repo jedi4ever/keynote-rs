@@ -143,6 +143,7 @@ fn a_picture_inside_text_is_counted_as_not_carried_over() {
         flip: (false, false),
         rotation: 0.0,
         baseline: None,
+        mask_turn: 0.0,
     }));
     let counted = with_context(|cx| {
         let _ = run(&r, 12.0, 1.0, cx);

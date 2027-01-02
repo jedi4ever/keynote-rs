@@ -51,15 +51,15 @@ fn walk(
 fn read<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Media> {
     let frame = own_frame(element, ids);
     let turn = crate::apxl_shape::transform(element.child("geometry"));
-    let crop = element
-        .child("crop-geometry")
-        .and_then(geometry_frame)
-        .zip(frame)
-        .map(|(c, f)| Frame {
-            x: c.x - f.x,
-            y: c.y - f.y,
-            ..c
-        });
+    // The mask is stored on the slide with an angle of its own.
+    let mask = element.child("crop-geometry");
+    let mask_angle = crate::apxl_shape::transform(mask).2;
+    let local = mask.and_then(geometry_frame).zip(frame).map(|(c, f)| {
+        let (f, c) = crate::media_mask::on_slide(f, turn.2, c, mask_angle);
+        (f, crate::media_mask::local_mask(f, turn.2, c, mask_angle))
+    });
+    let frame = local.map(|l| l.0).or(frame);
+    let (crop, mask_turn) = (local.map(|l| l.1 .0), local.map_or(0.0, |l| l.1 .1));
     // A second use of the same movie names it with `sf:main-movie-ref` (Keynote 2-4).
     let main_movie = element.find("main-movie").or_else(|| {
         let reference = element.find("main-movie-ref")?;
@@ -87,6 +87,7 @@ fn read<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Media> {
             flip: (turn.0, turn.1),
             rotation: turn.2,
             baseline: None,
+            mask_turn,
         });
     }
     // What Keynote shows: the adjusted picture (`filtered`, else `leveled`), else the original.
@@ -111,6 +112,7 @@ fn read<'a>(element: &'a Element, ids: &Ids<'a>) -> Option<Media> {
         flip: (turn.0, turn.1),
         rotation: turn.2,
         baseline: None,
+        mask_turn,
     })
 }
 

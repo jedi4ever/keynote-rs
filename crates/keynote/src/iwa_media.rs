@@ -70,16 +70,17 @@ impl DataMap {
 pub(crate) fn image(store: &ObjectStore, message: &Message<'_>, data: &DataMap, offset: (f64, f64)) -> Media {
     let frame = iwa_geometry::drawable_frame(message).map(|f| iwa_geometry::shifted(f, offset));
     let turn = iwa_geometry::drawable_turn(message);
-    let crop = message
-        .message(5)
-        .and_then(|r| r.varint(1))
-        .and_then(|id| {
-            store
-                .get(id)
-                .filter(|o| o.type_id() == Some(MASK_TYPE))?
-                .message(0)
-        })
-        .and_then(|mask| iwa_geometry::drawable_frame(&mask));
+    // The mask's frame and angle are in the picture's own, unturned space.
+    let mask = message.message(5).and_then(|r| r.varint(1)).and_then(|id| {
+        store
+            .get(id)
+            .filter(|o| o.type_id() == Some(MASK_TYPE))?
+            .message(0)
+    });
+    let crop = mask.as_ref().and_then(iwa_geometry::drawable_frame);
+    let mask_turn = mask.map_or(0.0, |m| {
+        crate::media_mask::signed(iwa_geometry::drawable_turn(&m).1)
+    });
     let entry = [15, 11, 12]
         .into_iter()
         .find_map(|field| data.entry(message, field));
@@ -99,6 +100,7 @@ pub(crate) fn image(store: &ObjectStore, message: &Message<'_>, data: &DataMap, 
         flip: (turn.0, false),
         rotation: turn.1,
         baseline: message.float(102).map(f64::from),
+        mask_turn,
     }
 }
 
@@ -156,6 +158,7 @@ pub(crate) fn movie(store: &ObjectStore, message: &Message<'_>, data: &DataMap, 
         flip: (turn.0, false),
         rotation: turn.1,
         baseline: None,
+        mask_turn: 0.0,
     }
 }
 

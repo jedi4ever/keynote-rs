@@ -22,7 +22,8 @@ pub struct Media {
     pub entry: Option<String>,
     /// For movies: the package entry of the poster picture, when stored.
     pub poster: Option<String>,
-    /// The visible part, relative to `frame`'s top left, when the object is cropped.
+    /// The visible part (the mask), relative to `frame`'s top left in the picture's own
+    /// unturned space, when the object is cropped.
     pub crop: Option<Frame>,
     /// For movies: how Keynote plays it, when stored.
     pub playback: Option<Playback>,
@@ -48,6 +49,10 @@ pub struct Media {
     /// baseline sits above the picture's bottom edge, in points (below it when negative). In
     /// a line of text the picture stands on that baseline (ADR 0050).
     pub baseline: Option<f64>,
+    /// The mask's own turn in degrees counter-clockwise, on top of `rotation`: `crop` is
+    /// stored in the picture's own, unturned space, and the mask turns with the picture
+    /// and then by this (a mask kept upright on the slide holds minus `rotation`).
+    pub mask_turn: f64,
 }
 
 /// What happens when a movie reaches its end.
@@ -93,17 +98,6 @@ pub(crate) fn movie_time_scale(bytes: &[u8]) -> Option<u32> {
 }
 
 impl Media {
-    /// The visible part on the slide: the crop moved to the slide, else the frame.
-    #[must_use]
-    pub fn visible_frame(&self) -> Option<Frame> {
-        let frame = self.frame?;
-        Some(self.crop.map_or(frame, |c| Frame {
-            x: frame.x + c.x,
-            y: frame.y + c.y,
-            ..c
-        }))
-    }
-
     /// Every package entry this object needs: its entry, its poster and its source.
     pub fn files(&self) -> impl Iterator<Item = &String> {
         self.entry.iter().chain(&self.poster).chain(&self.source)

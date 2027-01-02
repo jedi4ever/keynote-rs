@@ -26,6 +26,7 @@ fn keynote_media(kind: MediaKind, entry: Option<&str>) -> Media {
         flip: (false, false),
         rotation: 0.0,
         baseline: None,
+        mask_turn: 0.0,
     }
 }
 

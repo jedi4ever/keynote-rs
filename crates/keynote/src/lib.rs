@@ -118,6 +118,7 @@ mod iwa_text_layout;
 mod iwa_text_style;
 mod list_number;
 mod media;
+mod media_mask;
 mod object_info;
 mod paragraph_layout;
 mod paragraph_runs;

@@ -41,8 +41,7 @@ in `kn pptx`: builds, transitions, charts, PowerPoint masters and placeholders (
 placed on its slide) and a check in PowerPoint itself,
 a PDF writer of its own (`kn pdf` prints with your browser), a movie with builds, transitions and sound (`kn movie` shows stills). Theme pictures not in the file are stand-ins (a colour or gradient
 measured from Keynote's thumbnails; an unknown one stays grey), and Keynote 2-5 background
-photos come out darker than Keynote draws them. A turned picture behind a mask is drawn with its mask turned
-too (Keynote keeps the mask upright). Several stored values are read on a guess where no public deck shows
+photos come out darker than Keynote draws them. Several stored values are read on a guess where no public deck shows
 them (marked "inferred" in the [format notes](docs/format/README.md)); a
 [coverage deck](docs/coverage-deck.md) is planned to settle them. See the
 [roadmap](docs/specs/roadmap.md) and the [prior art](docs/prior-art.md). Pages and Numbers

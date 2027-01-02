@@ -11,6 +11,7 @@ pub(crate) fn media_html(media: &Media, url: &dyn Fn(&str) -> String, out: &mut 
     let (Some(frame), Some(visible)) = (media.frame, media.visible_frame()) else {
         return;
     };
+    let picture = media.picture_in_visible().unwrap_or_default();
     crate::html_shadow::contact_html(&visible, media.shadow.as_ref(), out);
     let _ = write!(
         out,
@@ -20,7 +21,7 @@ pub(crate) fn media_html(media: &Media, url: &dyn Fn(&str) -> String, out: &mut 
         visible.width,
         visible.height,
         opacity_css(media.opacity),
-        turn_css(media.rotation),
+        turn_css(media.visible_turn()),
         crate::html_shadow::shadow_css(media.shadow.as_ref()),
         crate::html_reflection::reflection_css(
             media.reflection.as_ref(),
@@ -31,11 +32,11 @@ pub(crate) fn media_html(media: &Media, url: &dyn Fn(&str) -> String, out: &mut 
     );
     let inner = format!(
         "style=\"left:{}px;top:{}px;width:{}px;height:{}px{}\"",
-        frame.x - visible.x,
-        frame.y - visible.y,
+        picture.0,
+        picture.1,
         frame.width,
         frame.height,
-        flip_css(media.flip)
+        picture_css(media)
     );
     // Instant Alpha: only the inside of the outline shows.
     let inner = match &media.cutout {
@@ -115,6 +116,21 @@ pub(crate) fn turn_css(degrees: f64) -> String {
         return String::new();
     }
     format!(";transform:rotate({:.2}deg)", -turn)
+}
+
+/// The picture's own transform inside the visible box: its flip, then (behind a mask
+/// with a turn of its own) the turn back by the mask's.
+fn picture_css(media: &Media) -> String {
+    let back = if media.crop.is_some() {
+        turn_css(-media.mask_turn)
+    } else {
+        String::new()
+    };
+    match (back.is_empty(), flip_css(media.flip)) {
+        (true, flip) => flip.to_owned(),
+        (false, "") => back,
+        (false, flip) => format!("{back} {}", flip.trim_start_matches(";transform:")),
+    }
 }
 
 /// `;transform:scale(..)` mirroring a flipped picture about its own centre.
