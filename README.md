@@ -41,7 +41,8 @@ in `kn pptx`: builds, transitions, charts, PowerPoint masters and placeholders (
 placed on its slide) and a check in PowerPoint itself,
 a PDF writer of its own (`kn pdf` prints with your browser), a movie with builds, transitions and sound (`kn movie` shows stills). Theme pictures not in the file are stand-ins (a colour or gradient
 measured from Keynote's thumbnails; an unknown one stays grey), and Keynote 2-5 background
-photos come out darker than Keynote draws them. Several stored values are read on a guess where no public deck shows
+photos come out darker than Keynote draws them. A turned picture behind a mask is drawn with its mask turned
+too (Keynote keeps the mask upright). Several stored values are read on a guess where no public deck shows
 them (marked "inferred" in the [format notes](docs/format/README.md)); a
 [coverage deck](docs/coverage-deck.md) is planned to settle them. See the
 [roadmap](docs/specs/roadmap.md) and the [prior art](docs/prior-art.md). Pages and Numbers
@@ -177,11 +178,11 @@ target/release/kn dump --fields talk.key
   writes the per-folder [report](reports/thumbnails.md) for the public one):
   - the public test set (286 decks, 694 slides with thumbnails): **648 of 694** close, 34
     partial, 12 different;
-  - the maintainer's own decks (65 decks, 14,449 slides, counts only): 12,631 close,
-    1,772 partial, 46 different;
+  - the maintainer's own decks (65 decks, 14,449 slides, counts only): 12,693 close,
+    1,734 partial, 22 different;
   - 318 decks downloaded from public archives (10,504 slides, counts only, never named or
-    committed), which the renderer was not tuned on: 5,769 close (55 %), 3,970
-    partial, 765 different. On the first full run they scored 47 % close
+    committed), which the renderer was not tuned on: 6,180 close (59 %), 3,765
+    partial, 559 different. On the first full run they scored 47 % close
     against 87 % on the maintainer's decks, so expect the second number on decks unlike
     his; the faults found there were fixed one cause at a time.
 
