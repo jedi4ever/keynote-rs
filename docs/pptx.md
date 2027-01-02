@@ -70,6 +70,8 @@ Lengths: one Keynote point is one PowerPoint point (12,700 EMU), so a 1024 x 768
 | contact and curved shadow | drop shadow with the same offset and blur | counted |
 | reflection | `reflection` from the stored opacity, fading over 0.37 of the height, at most 110 pt | the renderer's reach |
 | picture | picture at the visible part, the crop as `srcRect` | |
+| picture or movie flipped or turned | `flipH` / `flipV` and `rot` on its box | Keynote counter-clockwise, DrawingML clockwise; the flip comes first in both |
+| picture turned inside its mask | the mask at its angle, the picture unturned in it | counted: a crop cannot turn the picture in its box |
 | picture opacity | `alphaModFix` | |
 | Instant Alpha outline | the picture's custom geometry | sub-paths turned so holes stay holes under the non-zero rule |
 | TIFF and PDF pictures | PNG | `keynote-render`'s `browser_bytes` |

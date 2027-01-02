@@ -13,6 +13,15 @@ pub(crate) fn transform(f: &keynote::Frame) -> Transform {
     Transform::new(emu(f.x), emu(f.y), emu(f.width.max(0.0)), emu(f.height.max(0.0)))
 }
 
+/// The visible part of a picture or movie, flipped and turned as stored (Keynote turns
+/// counter-clockwise, DrawingML clockwise; the flip comes before the turn in both).
+pub(crate) fn media_transform(m: &keynote::Media, visible: &keynote::Frame) -> Transform {
+    let turn = m.visible_turn() % 360.0;
+    transform(visible)
+        .rotated(if turn == 0.0 { 0.0 } else { -turn })
+        .flipped(m.flip.0, m.flip.1)
+}
+
 /// A Keynote colour (Display P3 converted) as 8-bit sRGB with its opacity.
 pub(crate) fn color(c: &keynote::Color) -> Color {
     let c = c.to_srgb();

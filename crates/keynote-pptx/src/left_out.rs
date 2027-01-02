@@ -36,6 +36,8 @@ pub enum Loss {
     RightIndent,
     /// A picture inside a line of text.
     InlinePicture,
+    /// A picture turned inside its mask: written unturned in the mask.
+    MaskTurn,
 }
 
 impl Loss {
@@ -61,6 +63,10 @@ impl Loss {
             Loss::PictureBullet => ("picture bullet (as a dot)", "picture bullets (as dots)"),
             Loss::RightIndent => ("right indent", "right indents"),
             Loss::InlinePicture => ("picture inside a line of text", "pictures inside lines of text"),
+            Loss::MaskTurn => (
+                "picture turned inside its mask (unturned)",
+                "pictures turned inside their masks (unturned)",
+            ),
         }
     }
 }

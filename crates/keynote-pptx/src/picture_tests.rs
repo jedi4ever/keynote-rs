@@ -114,3 +114,32 @@ fn a_movie_is_embedded_with_a_poster_even_without_one_stored() {
     assert!(matches!(item, Some(Item::Picture(_))), "the poster stands in");
     assert_eq!(left.count(Loss::Movie), 1);
 }
+
+/// Keynote turns counter-clockwise, DrawingML clockwise; the flip comes before the turn in
+/// both. A mask with a turn of its own turns the visible box, and the picture inside stays
+/// unturned (counted): DrawingML's crop cannot turn the picture in its box.
+#[test]
+fn a_flipped_and_turned_picture_or_movie_is_written_flipped_and_turned() {
+    let mut m = keynote_media(MediaKind::Image, Some("pic.png"));
+    (m.flip, m.rotation) = ((true, false), 30.0);
+    let Some(Item::Picture(p)) = with_context(|cx| media(&m, cx)) else {
+        panic!()
+    };
+    let t = p.transform;
+    assert_eq!(
+        (t.rotation, t.flip_horizontal, t.flip_vertical),
+        (-30.0, true, false)
+    );
+    let mut movie = keynote_media(MediaKind::Movie, Some("movie.mp4"));
+    movie.rotation = 90.0;
+    let Some(Item::Movie(v)) = with_context(|cx| media(&movie, cx)) else {
+        panic!()
+    };
+    assert_eq!(format!("{:.0}", v.transform.rotation), "-90");
+    m.crop = Some(frame(50.0, 0.0, 100.0, 100.0));
+    m.mask_turn = -30.0;
+    let (item, left) = with_context(|cx| (media(&m, cx), cx.left_out.clone()));
+    let Some(Item::Picture(p)) = item else { panic!() };
+    assert_eq!(format!("{:.0}", p.transform.rotation.abs()), "0");
+    assert_eq!(left.count(Loss::MaskTurn), 1);
+}

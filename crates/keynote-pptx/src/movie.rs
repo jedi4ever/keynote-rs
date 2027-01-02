@@ -5,7 +5,7 @@ use keynote::Media;
 use pptx_writer::{Image, Item, Movie, Picture};
 
 use crate::context::Context;
-use crate::units::transform;
+use crate::units::media_transform;
 use crate::Loss;
 
 /// One-pixel grey PNG: the poster of a movie that stores none.
@@ -20,7 +20,7 @@ pub(crate) fn movie(m: &Media, cx: &mut Context) -> Option<Item> {
     let poster = m.poster.as_deref().and_then(|p| cx.image(p));
     // Keynote 2-5 reference movies point at the real file (`Media::playable`).
     let file = m.playable().and_then(|e| cx.media(e));
-    let place = transform(&visible);
+    let place = media_transform(m, &visible);
     match (file, poster) {
         (Some(file), poster) => {
             let poster = poster.or_else(|| Image::new(GREY_PNG).ok())?;

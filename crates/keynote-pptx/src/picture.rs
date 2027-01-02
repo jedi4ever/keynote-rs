@@ -6,7 +6,7 @@ use pptx_writer::{Geometry, Item, Path, Picture};
 
 use crate::context::Context;
 use crate::shadow::{reflection, shadow};
-use crate::units::{opacity, transform};
+use crate::units::{media_transform, opacity};
 use crate::Loss;
 
 /// A picture or movie.
@@ -24,7 +24,10 @@ fn picture(m: &Media, cx: &mut Context) -> Option<Item> {
         return None;
     };
     let image = cx.image(entry)?;
-    let mut out = Picture::new(transform(&visible), image).opacity(opacity(m.opacity));
+    let mut out = Picture::new(media_transform(m, &visible), image).opacity(opacity(m.opacity));
+    if m.crop.is_some() && m.mask_turn.abs() > 0.01 {
+        cx.left_out.add(Loss::MaskTurn, 1);
+    }
     if let Some(c) = m.crop.filter(|_| frame.width > 0.0 && frame.height > 0.0) {
         let (w, h) = (frame.width, frame.height);
         out = out.crop(
